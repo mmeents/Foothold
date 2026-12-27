@@ -1,0 +1,180 @@
+﻿using Foothold.Core.Entities;
+using Foothold.Core.Enums;
+using Foothold.Core.Constants;    
+
+namespace Foothold.Core.Extensions {
+  public static class ItemPropertyDefaultsExt {
+
+    public static Dictionary<AItemType, List<ItemPropertyDefault>> DefaultProps = new() {
+
+      {
+        AItemType.OrganizationModel, new List<ItemPropertyDefault>(){
+          new() {Rank = 3, Key = Cx.ItCharter, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.Memo },
+          new() {Rank = 1, Key = Cx.ItRetentionDays, DefaultValue = "3", ValueDataTypeId=(int)ADataType.Int, EditorTypeId=(int)AEditorType.Integer }
+        }
+      },
+//    { AItemType.TeamModel, new List<ItemPropertyDefault>(){ } },
+      {
+        AItemType.TeamMemberModel,  // roll named taskable digital worker. could be a LM or a agent with tools.
+        new List<ItemPropertyDefault>(){
+          new() {Rank = 1, Key = Cx.ItPresence, DefaultValue = "", ValueDataTypeId=(int)ADataType.Int, ReferenceItemTypeId=(int)AItemType.PresModelLmStudioModel, EditorTypeId=(int)AEditorType.LookupType },
+          new() {Rank = 2, Key = Cx.ItSystemPrompt, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.Memo },
+        }
+      },
+//    { AItemType.DeskRolesModel, new List<ItemPropertyDefault>(){ } },
+      {
+        AItemType.DeskRoleModel,  // roll named models that serve as model for templates moving here from static role model to dynamic. 
+        new List<ItemPropertyDefault>(){
+          new() {Rank = 2, Key = Cx.ItRoleCommands, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, ReferenceItemTypeId=(int)AItemType.McpCommands, EditorTypeId=(int)AEditorType.CmdPicker },
+        }
+      },
+      #region Harness defaults.
+      {
+        AItemType.MachineModel, new List<ItemPropertyDefault>(){
+          new() {Rank = 3, Key = Cx.ItMachineName, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.String },
+        }
+      },
+      { AItemType.GatewaysModel, new List<ItemPropertyDefault>(){          
+          new() {Rank = 2, Key = Cx.ItHasClaudePresence, DefaultValue = "0", ValueDataTypeId=(int)ADataType.Boolean, EditorTypeId=(int)AEditorType.Boolean },
+          new() {Rank = 3, Key = Cx.ItHasLmStudioPresence, DefaultValue = "0", ValueDataTypeId=(int)ADataType.Boolean, EditorTypeId=(int)AEditorType.Boolean },
+          new() {Rank = 4, Key = Cx.ItHasGrokPresence, DefaultValue = "0", ValueDataTypeId=(int)ADataType.Boolean, EditorTypeId=(int)AEditorType.Boolean }
+        }
+      },      
+      {
+        AItemType.PresenceLmStudioGatewayModel, new List<ItemPropertyDefault>(){          
+          new() {Rank = 3, Key = Cx.ItUrlBase, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.String },
+          new() {Rank = 2, Key = Cx.ItApiToken, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.Password },
+          new() {Rank = 4, Key = Cx.ItReSync, DefaultValue = "0", ValueDataTypeId=(int)ADataType.Boolean, EditorTypeId=(int)AEditorType.Boolean },
+        }
+      },
+      {
+        AItemType.PresModelLmStudioModel, new List<ItemPropertyDefault>(){
+          new() {Rank = 7, Key = Cx.ItModelDetails, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.Memo },
+          new() {Rank = 8, Key = Cx.ItContextLength, DefaultValue = "100000", ValueDataTypeId=(int)ADataType.Int, EditorTypeId=(int)AEditorType.Integer },
+          new() {Rank = 9, Key = Cx.ItModelName, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.String },          
+          new() {Rank = 10, Key = Cx.ItModelKey, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.String },
+        }
+      },
+//    {  AItemType.PresenceClaudeGatewayModel, new List<ItemPropertyDefault>(){} },
+      {
+        AItemType.PresModelClaudeModel, new List<ItemPropertyDefault>(){
+          new() {Rank = 1, Key = Cx.ItModelKey, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.String },
+          new() {Rank = 2, Key = Cx.ItSkipPermissions, DefaultValue = "1", ValueDataTypeId=(int)ADataType.Boolean, EditorTypeId=(int)AEditorType.Boolean },
+        }
+      },
+      {  // no properties yet.
+        AItemType.PresenceGrokGatewayModel, new List<ItemPropertyDefault>(){
+          new() {Rank = 4, Key = Cx.ItReSync, DefaultValue = "0", ValueDataTypeId=(int)ADataType.Boolean, EditorTypeId=(int)AEditorType.Boolean },
+        }
+      },
+      {
+        AItemType.PresModelGrokModel, new List<ItemPropertyDefault>(){
+          new() {Rank = 1, Key = Cx.ItModelKey, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.String },          
+        }
+      },
+
+      #endregion
+      #region Credentials Vault
+      { AItemType.GitHubCredentialModel, new List<ItemPropertyDefault>(){
+          new() {Rank = 1, Key = Cx.ItGithubUser, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.String },
+          new() {Rank = 2, Key = Cx.ItGithubPAT, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.Password },
+          new() {Rank = 3, Key = Cx.ItExpires, DefaultValue = "", ValueDataTypeId=(int)ADataType.Date, EditorTypeId=(int)AEditorType.Date},
+          new() {Rank = 4, Key = Cx.ItNotes, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.Memo },
+        }
+      },
+      #endregion
+      #region Workgroups start
+
+      {
+        AItemType.WorkGroupModel,  new List<ItemPropertyDefault>(){          
+          new() {Rank = 5, Key = Cx.ItNotes, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.Memo },
+        }
+      },
+       {
+        AItemType.DeskLogModel,  new List<ItemPropertyDefault>(){
+          new() {Rank = 11, Key = Cx.ItEnabled, DefaultValue = "1", ValueDataTypeId=(int)ADataType.Boolean, EditorTypeId=(int)AEditorType.Boolean },
+          new() {Rank = 5, Key = Cx.ItOperator, DefaultValue = "", ValueDataTypeId=(int)ADataType.Int, ReferenceItemTypeId=(int)AItemType.TeamMemberModel, EditorTypeId=(int)AEditorType.LookupType },
+        }
+      },
+      {
+        AItemType.DeskModel,  new List<ItemPropertyDefault>(){
+          new() {Rank = 12, Key = Cx.ItDeskRole, DefaultValue = "0",  ValueDataTypeId=(int)ADataType.Int, ReferenceItemTypeId=(int)AItemType.DeskRoleModel, EditorTypeId=(int)AEditorType.LookupType },
+
+          new() {Rank = 11, Key = Cx.ItEnabled, DefaultValue = "0", ValueDataTypeId=(int)ADataType.Boolean, EditorTypeId=(int)AEditorType.Boolean },
+          new() {Rank = 10, Key = Cx.ItOperator, DefaultValue = "", ValueDataTypeId=(int)ADataType.Int, ReferenceItemTypeId=(int)AItemType.TeamMemberModel, EditorTypeId=(int)AEditorType.LookupType },
+
+          new() {Rank = 9, Key = Cx.ItSystemPromptTemplate, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.Template },
+
+          new() {Rank = 7, Key = Cx.ItOnSuccessSendTo, DefaultValue = "", ValueDataTypeId=(int)ADataType.Int, ReferenceItemTypeId=(int)AItemType.DeskModel, EditorTypeId=(int)AEditorType.LookupType },
+          new() {Rank = 6, Key = Cx.ItOnFailSendTo, DefaultValue = "", ValueDataTypeId=(int)ADataType.Int, ReferenceItemTypeId=(int)AItemType.DeskModel, EditorTypeId=(int)AEditorType.LookupType },
+          new() {Rank = 5, Key = Cx.ItOnPushbackSendTo, DefaultValue = "", ValueDataTypeId=(int)ADataType.Int, ReferenceItemTypeId=(int)AItemType.DeskModel, EditorTypeId=(int)AEditorType.LookupType },
+          new() {Rank = 4, Key = Cx.ItMaxAttempts, DefaultValue = "3", ValueDataTypeId=(int)ADataType.Int, EditorTypeId=(int)AEditorType.Integer },
+          new() {Rank = 2, Key = Cx.ItCurrentTodo, DefaultValue = "", ValueDataTypeId=(int)ADataType.Int, ReferenceItemTypeId=(int)AItemType.TodoModel, EditorTypeId=(int)AEditorType.LookupType },
+         }
+      },
+      {
+        AItemType.TodoModel,  new List<ItemPropertyDefault>(){
+          new() {Rank = 12, Key = Cx.ItConfirmedReady, DefaultValue = "0", ValueDataTypeId=(int)ADataType.Boolean, EditorTypeId=(int)AEditorType.Boolean },
+          new() {Rank = 11, Key = Cx.ItStatus, DefaultValue = ((int)AItemType.TodoNotStarted).ToString(),  ValueDataTypeId=(int)ADataType.Int, ReferenceItemTypeId=(int)AItemType.TodoStatuses, EditorTypeId=(int)AEditorType.LookupType },
+          new() {Rank = 10, Key = Cx.ItReferenceItem, DefaultValue = "", ValueDataTypeId=(int)ADataType.Int, EditorTypeId=(int)AEditorType.Reference },
+          new() {Rank = 9, Key = Cx.ItUserPromptTemplate, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.Template },
+          new() {Rank = 8, Key = Cx.ItFromTodo, DefaultValue = "", ValueDataTypeId=(int)ADataType.Int, ReferenceItemTypeId=(int)AItemType.TodoModel, EditorTypeId=(int)AEditorType.LookupType },
+          new() {Rank = 7, Key = Cx.ItCloseReason, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.Memo },
+          new() {Rank = 6, Key = Cx.ItTodoDepth, DefaultValue= "1", ValueDataTypeId=(int)ADataType.Int, EditorTypeId=(int)AEditorType.Integer },
+        }
+      },
+      {
+        AItemType.TodoAttemptModel,  new List<ItemPropertyDefault>(){
+          new() {Rank = 10, Key = Cx.ItStatus, DefaultValue = AItemType.RunInProgress.AsIntString(),  ValueDataTypeId=(int)ADataType.Int, ReferenceItemTypeId=(int)AItemType.RunStatus, EditorTypeId=(int)AEditorType.LookupType },
+          new() {Rank = 9, Key = Cx.ItContinueTodo, DefaultValue = "", ValueDataTypeId=(int)ADataType.Int, ReferenceItemTypeId=(int)AItemType.TodoModel, EditorTypeId=(int)AEditorType.LookupType },
+          new() {Rank = 8, Key = Cx.ItSystemPrompt, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.Memo },
+          new() {Rank = 7, Key = Cx.ItUserPrompt, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.Memo },
+          new() {Rank = 6, Key = Cx.ItResponse, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.Memo },
+          new() {Rank = 5, Key = Cx.ItOperator, DefaultValue = "", ValueDataTypeId=(int)ADataType.Int, ReferenceItemTypeId=(int)AItemType.TeamModel, EditorTypeId=(int)AEditorType.LookupType },
+        }
+      },
+      #endregion      
+            
+      #region FileSystem Defaults
+      { AItemType.ProjectFolderModel, new List<ItemPropertyDefault>(){
+        new() {Rank = 4, Key = Cx.ItIgnoreFolders, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.Memo },
+        new() {Rank = 5, Key = Cx.ItIgnoreFiles, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.Memo },
+        new() {Rank = 6, Key = Cx.ItIgnoreExts, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.Memo },
+        }
+      },     
+//    { AItemType.RelativeFolderModel, new List<ItemPropertyDefault>(){ } },      
+      { AItemType.GithubRepoModel, new List<ItemPropertyDefault>() {
+          new() {Rank = 19, Key = Cx.ItGithubCreds, DefaultValue = "", ValueDataTypeId=(int)ADataType.Int, ReferenceItemTypeId=(int)AItemType.GitHubCredentialModel, EditorTypeId=(int)AEditorType.LookupType },
+          new() {Rank = 18, Key = Cx.ItRepoUrl, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.String },
+          new() {Rank = 17, Key = Cx.ItRemoteName, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.String },
+          new() {Rank = 16, Key = Cx.ItCurrentBranch, DefaultValue = "0", ValueDataTypeId=(int)ADataType.Int, ReferenceItemTypeId=(int)AItemType.GithubRepoBranchModel, EditorTypeId=(int)AEditorType.LookupType },
+          new() {Rank = 15, Key = Cx.ItLastCommitSha, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.String },
+          new() {Rank = 14, Key = Cx.ItLastStatusChk, DefaultValue = "", ValueDataTypeId=(int)ADataType.DateTime, EditorTypeId=(int)AEditorType.Date },
+          new() {Rank = 13, Key = Cx.ItIsDirty, DefaultValue = "0", ValueDataTypeId=(int)ADataType.Boolean, EditorTypeId=(int)AEditorType.Boolean },
+          new() {Rank = 12, Key = Cx.ItModifiedCount, DefaultValue = "0", ValueDataTypeId=(int)ADataType.Int, EditorTypeId=(int)AEditorType.Integer },          
+          new() {Rank = 10, Key = Cx.ItUntrackedFiles, DefaultValue = "0", ValueDataTypeId=(int)ADataType.Int, EditorTypeId=(int)AEditorType.Integer }
+        }
+      },
+      { 
+        AItemType.GithubRepoBranchModel, new List<ItemPropertyDefault>() {
+          new() {Rank = 20, Key = Cx.ItBranchName, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.String },
+          new() {Rank = 19, Key = Cx.ItFriendlyName, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.String },
+          new() {Rank = 17, Key = Cx.ItIsRemote, DefaultValue = "0", ValueDataTypeId=(int)ADataType.Boolean, EditorTypeId=(int)AEditorType.Boolean },
+          new() {Rank = 16, Key = Cx.ItTrackedBranchName, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.String },
+          new() {Rank = 15, Key = Cx.ItLastCommitSha, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.String },
+          new() {Rank = 14, Key = Cx.ItLastCommitDate, DefaultValue = "", ValueDataTypeId=(int)ADataType.DateTime, EditorTypeId=(int)AEditorType.Date },
+          new() {Rank = 13, Key = Cx.ItLastCommitMessage, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.Memo },
+          new() {Rank = 12, Key = Cx.ItLastCommitAuthor, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.String }          
+        }
+      },
+//    { AItemType.GitFolderModel, new List<ItemPropertyDefault>() { } },
+//    { AItemType.GitFileModel, new List<ItemPropertyDefault>() { } },      
+      #endregion
+      
+    
+
+
+
+    };
+  }
+}

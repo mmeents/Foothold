@@ -1,0 +1,545 @@
+﻿namespace FootholdApp {
+  partial class Form1 {
+    /// <summary>
+    ///  Required designer variable.
+    /// </summary>
+    private System.ComponentModel.IContainer components = null;
+
+    /// <summary>
+    ///  Clean up any resources being used.
+    /// </summary>
+    /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+    protected override void Dispose(bool disposing) {
+      if (disposing && (components != null)) {
+        components.Dispose();
+      }
+      base.Dispose(disposing);
+    }
+
+    #region Windows Form Designer generated code
+
+    /// <summary>
+    ///  Required method for Designer support - do not modify
+    ///  the contents of this method with the code editor.
+    /// </summary>
+    private void InitializeComponent() {
+      components = new System.ComponentModel.Container();
+      System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Form1));
+      scLogRoot = new SplitContainer();
+      scTreeLv1 = new SplitContainer();
+      pnlTreeBottomMenu = new Panel();
+      btnRefreshTree1 = new Button();
+      btnShowErrors = new Button();
+      tvKb = new TreeView();
+      tcRoot = new TabControl();
+      tpItem = new TabPage();
+      btnBrowse = new Button();
+      btnAbortItem = new Button();
+      btnUpdateItem = new Button();
+      lbType = new Label();
+      edItemType = new ComboBox();
+      lbFilePath = new Label();
+      edFilePath = new TextBox();
+      lbItemName = new Label();
+      edItemName = new TextBox();
+      tcItem = new TabControl();
+      tpItemContent = new TabPage();
+      edContent = new FastColoredTextBoxNS.FastColoredTextBox();
+      tpHtml = new TabPage();
+      lbSelectedDetails = new TextBox();
+      tpSettings = new TabPage();
+      tpLogViewer = new TabPage();
+      edLog = new FastColoredTextBoxNS.FastColoredTextBox();
+      pnlLogTop = new Panel();
+      btnRefreshTree2 = new Button();
+      button1 = new Button();
+      tLog = new System.Windows.Forms.Timer(components);
+      ((System.ComponentModel.ISupportInitialize)scLogRoot).BeginInit();
+      scLogRoot.Panel1.SuspendLayout();
+      scLogRoot.Panel2.SuspendLayout();
+      scLogRoot.SuspendLayout();
+      ((System.ComponentModel.ISupportInitialize)scTreeLv1).BeginInit();
+      scTreeLv1.Panel1.SuspendLayout();
+      scTreeLv1.Panel2.SuspendLayout();
+      scTreeLv1.SuspendLayout();
+      pnlTreeBottomMenu.SuspendLayout();
+      tcRoot.SuspendLayout();
+      tpItem.SuspendLayout();
+      tcItem.SuspendLayout();
+      tpItemContent.SuspendLayout();
+      ((System.ComponentModel.ISupportInitialize)edContent).BeginInit();
+      ((System.ComponentModel.ISupportInitialize)edLog).BeginInit();
+      pnlLogTop.SuspendLayout();
+      SuspendLayout();
+      // 
+      // scLogRoot
+      // 
+      scLogRoot.BackColor = SystemColors.ActiveCaption;
+      scLogRoot.Dock = DockStyle.Fill;
+      scLogRoot.Location = new Point(0, 0);
+      scLogRoot.Name = "scLogRoot";
+      scLogRoot.Orientation = Orientation.Horizontal;
+      // 
+      // scLogRoot.Panel1
+      // 
+      scLogRoot.Panel1.BackColor = SystemColors.Control;
+      scLogRoot.Panel1.Controls.Add(scTreeLv1);
+      // 
+      // scLogRoot.Panel2
+      // 
+      scLogRoot.Panel2.BackColor = SystemColors.Control;
+      scLogRoot.Panel2.Controls.Add(edLog);
+      scLogRoot.Panel2.Controls.Add(pnlLogTop);
+      scLogRoot.Size = new Size(1038, 753);
+      scLogRoot.SplitterDistance = 551;
+      scLogRoot.TabIndex = 0;
+      // 
+      // scTreeLv1
+      // 
+      scTreeLv1.BackColor = SystemColors.ActiveCaption;
+      scTreeLv1.Dock = DockStyle.Fill;
+      scTreeLv1.Location = new Point(0, 0);
+      scTreeLv1.Name = "scTreeLv1";
+      // 
+      // scTreeLv1.Panel1
+      // 
+      scTreeLv1.Panel1.BackColor = SystemColors.Control;
+      scTreeLv1.Panel1.Controls.Add(pnlTreeBottomMenu);
+      scTreeLv1.Panel1.Controls.Add(tvKb);
+      // 
+      // scTreeLv1.Panel2
+      // 
+      scTreeLv1.Panel2.BackColor = SystemColors.Control;
+      scTreeLv1.Panel2.Controls.Add(tcRoot);
+      scTreeLv1.Size = new Size(1038, 551);
+      scTreeLv1.SplitterDistance = 346;
+      scTreeLv1.TabIndex = 0;
+      // 
+      // pnlTreeBottomMenu
+      // 
+      pnlTreeBottomMenu.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+      pnlTreeBottomMenu.Controls.Add(btnRefreshTree1);
+      pnlTreeBottomMenu.Controls.Add(btnShowErrors);
+      pnlTreeBottomMenu.Dock = DockStyle.Bottom;
+      pnlTreeBottomMenu.Location = new Point(0, 521);
+      pnlTreeBottomMenu.Name = "pnlTreeBottomMenu";
+      pnlTreeBottomMenu.Size = new Size(346, 30);
+      pnlTreeBottomMenu.TabIndex = 2;
+      // 
+      // btnRefreshTree1
+      // 
+      btnRefreshTree1.Font = new Font("Segoe UI", 7.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
+      btnRefreshTree1.Location = new Point(12, 2);
+      btnRefreshTree1.Name = "btnRefreshTree1";
+      btnRefreshTree1.Size = new Size(88, 24);
+      btnRefreshTree1.TabIndex = 9;
+      btnRefreshTree1.Text = "Reload Tree";
+      btnRefreshTree1.UseVisualStyleBackColor = true;
+      btnRefreshTree1.Click += btnRefreshTree1_Click;
+      // 
+      // btnShowErrors
+      // 
+      btnShowErrors.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+      btnShowErrors.Font = new Font("Segoe UI", 7.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
+      btnShowErrors.Location = new Point(249, 2);
+      btnShowErrors.Name = "btnShowErrors";
+      btnShowErrors.Size = new Size(88, 24);
+      btnShowErrors.TabIndex = 6;
+      btnShowErrors.Text = "Show Errors";
+      btnShowErrors.UseVisualStyleBackColor = true;
+      btnShowErrors.Click += btnShowErrors_Click;
+      // 
+      // tvKb
+      // 
+      tvKb.AllowDrop = true;
+      tvKb.Dock = DockStyle.Fill;
+      tvKb.FullRowSelect = true;
+      tvKb.HideSelection = false;
+      tvKb.Location = new Point(0, 0);
+      tvKb.Margin = new Padding(3, 2, 3, 2);
+      tvKb.Name = "tvKb";
+      tvKb.Size = new Size(346, 551);
+      tvKb.TabIndex = 1;
+      tvKb.BeforeExpand += TvKb_BeforeExpand;
+      tvKb.BeforeSelect += tvKb_BeforeSelect;
+      tvKb.AfterSelect += tvKb_AfterSelect;
+      // 
+      // tcRoot
+      // 
+      tcRoot.Controls.Add(tpItem);
+      tcRoot.Controls.Add(tpSettings);
+      tcRoot.Controls.Add(tpLogViewer);
+      tcRoot.Dock = DockStyle.Fill;
+      tcRoot.Location = new Point(0, 0);
+      tcRoot.Name = "tcRoot";
+      tcRoot.SelectedIndex = 0;
+      tcRoot.Size = new Size(688, 551);
+      tcRoot.TabIndex = 0;
+      // 
+      // tpItem
+      // 
+      tpItem.Controls.Add(btnBrowse);
+      tpItem.Controls.Add(btnAbortItem);
+      tpItem.Controls.Add(btnUpdateItem);
+      tpItem.Controls.Add(lbType);
+      tpItem.Controls.Add(edItemType);
+      tpItem.Controls.Add(lbFilePath);
+      tpItem.Controls.Add(edFilePath);
+      tpItem.Controls.Add(lbItemName);
+      tpItem.Controls.Add(edItemName);
+      tpItem.Controls.Add(tcItem);
+      tpItem.Controls.Add(lbSelectedDetails);
+      tpItem.Location = new Point(4, 29);
+      tpItem.Name = "tpItem";
+      tpItem.Padding = new Padding(3);
+      tpItem.Size = new Size(680, 518);
+      tpItem.TabIndex = 0;
+      tpItem.Text = "Details";
+      tpItem.UseVisualStyleBackColor = true;
+      tpItem.Resize += tpItem_Resize;
+      // 
+      // btnBrowse
+      // 
+      btnBrowse.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+      btnBrowse.Font = new Font("Segoe UI", 7.8F);
+      btnBrowse.Location = new Point(613, 73);
+      btnBrowse.Margin = new Padding(3, 2, 3, 2);
+      btnBrowse.Name = "btnBrowse";
+      btnBrowse.Size = new Size(59, 25);
+      btnBrowse.TabIndex = 60;
+      btnBrowse.Text = "Browse";
+      btnBrowse.UseVisualStyleBackColor = true;
+      // 
+      // btnAbortItem
+      // 
+      btnAbortItem.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+      btnAbortItem.Font = new Font("Segoe UI", 7.8F);
+      btnAbortItem.Location = new Point(608, 107);
+      btnAbortItem.Margin = new Padding(3, 2, 3, 2);
+      btnAbortItem.Name = "btnAbortItem";
+      btnAbortItem.Size = new Size(66, 25);
+      btnAbortItem.TabIndex = 59;
+      btnAbortItem.Text = "Abort";
+      btnAbortItem.UseVisualStyleBackColor = true;
+      btnAbortItem.Click += btnAbortItem_Click;
+      // 
+      // btnUpdateItem
+      // 
+      btnUpdateItem.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+      btnUpdateItem.Font = new Font("Segoe UI", 7.8F);
+      btnUpdateItem.Location = new Point(536, 107);
+      btnUpdateItem.Margin = new Padding(3, 2, 3, 2);
+      btnUpdateItem.Name = "btnUpdateItem";
+      btnUpdateItem.Size = new Size(66, 25);
+      btnUpdateItem.TabIndex = 58;
+      btnUpdateItem.Text = "Update";
+      btnUpdateItem.UseVisualStyleBackColor = true;
+      btnUpdateItem.Click += btnUpdateItem_Click;
+      // 
+      // lbType
+      // 
+      lbType.AutoSize = true;
+      lbType.Location = new Point(55, 107);
+      lbType.Name = "lbType";
+      lbType.Size = new Size(40, 20);
+      lbType.TabIndex = 57;
+      lbType.Text = "Type";
+      // 
+      // edItemType
+      // 
+      edItemType.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+      edItemType.DisplayMember = "Name";
+      edItemType.FormattingEnabled = true;
+      edItemType.Location = new Point(98, 105);
+      edItemType.Margin = new Padding(3, 2, 3, 2);
+      edItemType.MinimumSize = new Size(176, 0);
+      edItemType.Name = "edItemType";
+      edItemType.Size = new Size(432, 28);
+      edItemType.TabIndex = 56;
+      edItemType.ValueMember = "Id";
+      // 
+      // lbFilePath
+      // 
+      lbFilePath.AutoSize = true;
+      lbFilePath.Location = new Point(15, 77);
+      lbFilePath.Name = "lbFilePath";
+      lbFilePath.Size = new Size(64, 20);
+      lbFilePath.TabIndex = 55;
+      lbFilePath.Text = "File Path";
+      // 
+      // edFilePath
+      // 
+      edFilePath.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+      edFilePath.Location = new Point(98, 74);
+      edFilePath.Margin = new Padding(3, 2, 3, 2);
+      edFilePath.Name = "edFilePath";
+      edFilePath.Size = new Size(508, 27);
+      edFilePath.TabIndex = 54;
+      // 
+      // lbItemName
+      // 
+      lbItemName.AutoSize = true;
+      lbItemName.Location = new Point(30, 46);
+      lbItemName.Name = "lbItemName";
+      lbItemName.Size = new Size(49, 20);
+      lbItemName.TabIndex = 53;
+      lbItemName.Text = "Name";
+      // 
+      // edItemName
+      // 
+      edItemName.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+      edItemName.Location = new Point(98, 43);
+      edItemName.Margin = new Padding(3, 2, 3, 2);
+      edItemName.Name = "edItemName";
+      edItemName.Size = new Size(574, 27);
+      edItemName.TabIndex = 52;
+      // 
+      // tcItem
+      // 
+      tcItem.Controls.Add(tpItemContent);
+      tcItem.Controls.Add(tpHtml);
+      tcItem.Dock = DockStyle.Bottom;
+      tcItem.Location = new Point(3, 150);
+      tcItem.Name = "tcItem";
+      tcItem.SelectedIndex = 0;
+      tcItem.Size = new Size(674, 365);
+      tcItem.TabIndex = 51;
+      // 
+      // tpItemContent
+      // 
+      tpItemContent.Controls.Add(edContent);
+      tpItemContent.Location = new Point(4, 29);
+      tpItemContent.Name = "tpItemContent";
+      tpItemContent.Padding = new Padding(3);
+      tpItemContent.Size = new Size(666, 332);
+      tpItemContent.TabIndex = 0;
+      tpItemContent.Text = "Content";
+      tpItemContent.UseVisualStyleBackColor = true;
+      // 
+      // edContent
+      // 
+      edContent.AllowMacroRecording = false;
+      edContent.AutoCompleteBracketsList = new char[]
+  {
+    '(',
+    ')',
+    '{',
+    '}',
+    '[',
+    ']',
+    '"',
+    '"',
+    '\'',
+    '\''
+  };
+      edContent.AutoIndent = false;
+      edContent.AutoIndentCharsPatterns = "^\\s*[\\w\\.]+(\\s\\w+)?\\s*(?<range>=)\\s*(?<range>[^;=]+);\r\n^\\s*(case|default)\\s*[^:]*(?<range>:)\\s*(?<range>[^;]+);";
+      edContent.AutoIndentExistingLines = false;
+      edContent.AutoScrollMinSize = new Size(121, 18);
+      edContent.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+      edContent.BackBrush = null;
+      edContent.CharHeight = 18;
+      edContent.CharWidth = 10;
+      edContent.DefaultMarkerSize = 8;
+      edContent.DisabledColor = Color.FromArgb(100, 180, 180, 180);
+      edContent.Dock = DockStyle.Fill;
+      edContent.FindForm = null;
+      edContent.Font = new Font("Courier New", 9.75F);
+      edContent.GoToForm = null;
+      edContent.Hotkeys = resources.GetString("edContent.Hotkeys");
+      edContent.IsReplaceMode = false;
+      edContent.Location = new Point(3, 3);
+      edContent.Name = "edContent";
+      edContent.Paddings = new Padding(0);
+      edContent.ReplaceForm = null;
+      edContent.SelectionColor = Color.FromArgb(60, 0, 0, 255);
+      edContent.ServiceColors = (FastColoredTextBoxNS.ServiceColors)resources.GetObject("edContent.ServiceColors");
+      edContent.ShowFoldingLines = true;
+      edContent.Size = new Size(660, 326);
+      edContent.TabIndex = 2;
+      edContent.TabLength = 2;
+      edContent.Text = "edContent";
+      edContent.Zoom = 100;
+      // 
+      // tpHtml
+      // 
+      tpHtml.Location = new Point(4, 29);
+      tpHtml.Name = "tpHtml";
+      tpHtml.Padding = new Padding(3);
+      tpHtml.Size = new Size(666, 332);
+      tpHtml.TabIndex = 1;
+      tpHtml.Text = "Html";
+      tpHtml.UseVisualStyleBackColor = true;
+      // 
+      // lbSelectedDetails
+      // 
+      lbSelectedDetails.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+      lbSelectedDetails.BackColor = SystemColors.GradientActiveCaption;
+      lbSelectedDetails.BorderStyle = BorderStyle.None;
+      lbSelectedDetails.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
+      lbSelectedDetails.Location = new Point(6, 6);
+      lbSelectedDetails.Name = "lbSelectedDetails";
+      lbSelectedDetails.ReadOnly = true;
+      lbSelectedDetails.Size = new Size(666, 27);
+      lbSelectedDetails.TabIndex = 50;
+      // 
+      // tpSettings
+      // 
+      tpSettings.Location = new Point(4, 29);
+      tpSettings.Name = "tpSettings";
+      tpSettings.Size = new Size(680, 518);
+      tpSettings.TabIndex = 2;
+      tpSettings.Text = "Settings";
+      tpSettings.UseVisualStyleBackColor = true;
+      // 
+      // tpLogViewer
+      // 
+      tpLogViewer.Location = new Point(4, 29);
+      tpLogViewer.Name = "tpLogViewer";
+      tpLogViewer.Padding = new Padding(3);
+      tpLogViewer.Size = new Size(680, 518);
+      tpLogViewer.TabIndex = 1;
+      tpLogViewer.Text = "Log Viewer";
+      tpLogViewer.UseVisualStyleBackColor = true;
+      // 
+      // edLog
+      // 
+      edLog.AutoCompleteBracketsList = new char[]
+  {
+    '(',
+    ')',
+    '{',
+    '}',
+    '[',
+    ']',
+    '"',
+    '"',
+    '\'',
+    '\''
+  };
+      edLog.AutoIndentCharsPatterns = "^\\s*[\\w\\.]+(\\s\\w+)?\\s*(?<range>=)\\s*(?<range>[^;=]+);\r\n^\\s*(case|default)\\s*[^:]*(?<range>:)\\s*(?<range>[^;]+);";
+      edLog.AutoScrollMinSize = new Size(52, 18);
+      edLog.BackBrush = null;
+      edLog.CharHeight = 18;
+      edLog.CharWidth = 10;
+      edLog.DefaultMarkerSize = 8;
+      edLog.DisabledColor = Color.FromArgb(100, 180, 180, 180);
+      edLog.Dock = DockStyle.Fill;
+      edLog.FindForm = null;
+      edLog.GoToForm = null;
+      edLog.Hotkeys = resources.GetString("edLog.Hotkeys");
+      edLog.IsReplaceMode = false;
+      edLog.Location = new Point(0, 30);
+      edLog.Name = "edLog";
+      edLog.Paddings = new Padding(0);
+      edLog.ReplaceForm = null;
+      edLog.SelectionColor = Color.FromArgb(60, 0, 0, 255);
+      edLog.ServiceColors = (FastColoredTextBoxNS.ServiceColors)resources.GetObject("edLog.ServiceColors");
+      edLog.ShowLineNumbers = false;
+      edLog.Size = new Size(1038, 168);
+      edLog.TabIndex = 1;
+      edLog.Text = "edLog";
+      edLog.Zoom = 100;
+      // 
+      // pnlLogTop
+      // 
+      pnlLogTop.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+      pnlLogTop.Controls.Add(btnRefreshTree2);
+      pnlLogTop.Controls.Add(button1);
+      pnlLogTop.Dock = DockStyle.Top;
+      pnlLogTop.Location = new Point(0, 0);
+      pnlLogTop.Name = "pnlLogTop";
+      pnlLogTop.Size = new Size(1038, 30);
+      pnlLogTop.TabIndex = 0;
+      // 
+      // btnRefreshTree2
+      // 
+      btnRefreshTree2.Font = new Font("Segoe UI", 7.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
+      btnRefreshTree2.Location = new Point(12, 2);
+      btnRefreshTree2.Name = "btnRefreshTree2";
+      btnRefreshTree2.Size = new Size(88, 24);
+      btnRefreshTree2.TabIndex = 8;
+      btnRefreshTree2.Text = "Reload Tree";
+      btnRefreshTree2.UseVisualStyleBackColor = true;
+      btnRefreshTree2.Click += btnRefreshTree1_Click;
+      // 
+      // button1
+      // 
+      button1.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+      button1.Font = new Font("Segoe UI", 7.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
+      button1.Location = new Point(986, 2);
+      button1.Name = "button1";
+      button1.Size = new Size(45, 24);
+      button1.TabIndex = 7;
+      button1.Text = "Hide";
+      button1.UseVisualStyleBackColor = true;
+      button1.Click += tsBtnDismiss_Click;
+      // 
+      // tLog
+      // 
+      tLog.Interval = 997;
+      tLog.Tick += tLog_Tick;
+      // 
+      // Form1
+      // 
+      AutoScaleDimensions = new SizeF(8F, 20F);
+      AutoScaleMode = AutoScaleMode.Font;
+      ClientSize = new Size(1038, 753);
+      Controls.Add(scLogRoot);
+      Name = "Form1";
+      Text = "Form1";
+      FormClosing += Form1_FormClosing;
+      Shown += Form1_Shown;
+      scLogRoot.Panel1.ResumeLayout(false);
+      scLogRoot.Panel2.ResumeLayout(false);
+      ((System.ComponentModel.ISupportInitialize)scLogRoot).EndInit();
+      scLogRoot.ResumeLayout(false);
+      scTreeLv1.Panel1.ResumeLayout(false);
+      scTreeLv1.Panel2.ResumeLayout(false);
+      ((System.ComponentModel.ISupportInitialize)scTreeLv1).EndInit();
+      scTreeLv1.ResumeLayout(false);
+      pnlTreeBottomMenu.ResumeLayout(false);
+      tcRoot.ResumeLayout(false);
+      tpItem.ResumeLayout(false);
+      tpItem.PerformLayout();
+      tcItem.ResumeLayout(false);
+      tpItemContent.ResumeLayout(false);
+      ((System.ComponentModel.ISupportInitialize)edContent).EndInit();
+      ((System.ComponentModel.ISupportInitialize)edLog).EndInit();
+      pnlLogTop.ResumeLayout(false);
+      ResumeLayout(false);
+    }
+
+    #endregion
+
+    private SplitContainer scLogRoot;
+    private Panel pnlLogTop;
+    private FastColoredTextBoxNS.FastColoredTextBox edLog;
+    private System.Windows.Forms.Timer tLog;
+    private SplitContainer scTreeLv1;
+    private TreeView tvKb;
+    private Panel pnlTreeBottomMenu;
+    private Button btnRefreshTree1;
+    private Button btnShowErrors;
+    private Button btnRefreshTree2;
+    private Button button1;
+    private TabControl tcRoot;
+    private TabPage tpItem;
+    private TabPage tpSettings;
+    private TabPage tpLogViewer;
+    private TextBox lbSelectedDetails;
+    private TabControl tcItem;
+    private TabPage tpItemContent;
+    private TabPage tpHtml;
+    private FastColoredTextBoxNS.FastColoredTextBox edContent;
+    private Label lbItemName;
+    private TextBox edItemName;
+    private Label lbFilePath;
+    private TextBox edFilePath;
+    private Button btnBrowse;
+    private Button btnAbortItem;
+    private Button btnUpdateItem;
+    private Label lbType;
+    private ComboBox edItemType;
+  }
+}

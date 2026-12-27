@@ -1,0 +1,67 @@
+﻿using Foothold.Core.Extensions;
+using Foothold.Core.Service;
+
+namespace Foothold.Tests.Service {
+
+  /// <summary>Paths only: nothing here has to exist, except for the link test.</summary>
+  [TestClass]
+  public sealed class FileGuardTests {
+    private static readonly string Root = Path.Combine(Path.GetTempPath(), "FootholdGuard", "proj");
+
+    [DataTestMethod]
+    [DataRow("src/main.cs")]
+    [DataRow("appsettings.json")]
+    [DataRow(".env.example")]
+    [DataRow("environment.ts")]
+    [DataRow("keys/KeyMap.cs")]
+    [DataRow("src/../readme.md")]
+    public void Allows(string relative) => Assert.IsNull(Check(relative), relative);
+
+    [DataTestMethod]
+    [DataRow(".env")]
+    [DataRow("web/.ENV.production")]
+    [DataRow("certs/site.PFX")]
+    [DataRow("deploy/id_rsa")]
+    [DataRow(".aws/config")]
+    [DataRow("secrets.json")]
+    [DataRow("src/../.env")]
+    [DataRow("../other/readme.md")]
+    [DataRow("../proj2/readme.md")]
+    public void Blocks(string relative) => Assert.IsNotNull(Check(relative), relative);
+
+    [TestMethod]
+    public void AppKeys_AreBlockedEvenInsideAProject() =>
+      Assert.IsNotNull(FileGuard.WhyBlocked(
+        Path.Combine(AppPathExt.KeysAppPath, "key-1.xml"), [AppPathExt.CommonAppPath]));
+
+    /// <summary>These open .env on NTFS under another name.</summary>
+    [TestMethod]
+    public void WindowsAliases_AreBlocked() {
+      if (!OperatingSystem.IsWindows()) return;
+      Assert.IsNotNull(Check(".env::$DATA"));
+      Assert.IsNotNull(Check(".env."));
+      Assert.IsNotNull(Check(".env "));
+    }
+
+    [TestMethod]
+    public void Links_AreNotFollowed() {
+      var root = Path.Combine(Path.GetTempPath(), "FootholdTests", Guid.NewGuid().ToString("N"));
+      var outside = root + "-outside";
+      Directory.CreateDirectory(root);
+      Directory.CreateDirectory(outside);
+      try {
+        try {
+          Directory.CreateSymbolicLink(Path.Combine(root, "link"), outside);
+        } catch (IOException) {
+          Assert.Inconclusive("Creating a link on Windows needs developer mode or an elevated prompt.");
+        }
+        Assert.IsNotNull(FileGuard.WhyBlocked(Path.Combine(root, "link", "a.txt"), [root]));
+      } finally {
+        Directory.Delete(root, recursive: true);
+        Directory.Delete(outside, recursive: true);
+      }
+    }
+
+    private static string? Check(string relative) => FileGuard.WhyBlocked(Path.Combine(Root, relative), [Root]);
+  }
+}
