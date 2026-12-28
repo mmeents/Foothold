@@ -23,6 +23,8 @@
     public string? Content { get; set; }
     /// <summary>Why Content is missing or incomplete.</summary>
     public string? ContentNote { get; set; }
+    /// <summary>Of the whole text, not just this page, so it is the same on every page until someone edits it.</summary>
+    public string? ContentHash { get; set; }
     public int StartLine { get; set; }
     public int EndLine { get; set; }
     public int TotalLines { get; set; }

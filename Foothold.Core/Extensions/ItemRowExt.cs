@@ -1,0 +1,58 @@
+﻿using Foothold.Core.Entities;
+using Foothold.Core.Enums;
+using Microsoft.EntityFrameworkCore;
+using System.Security.Cryptography;
+using System.Text;
+
+namespace Foothold.Core.Extensions {
+
+  /// <summary>Saves what lives in the database, each change and its ChangeLog row in one transaction.</summary>
+  public static class ItemRowExt {
+
+    /// <summary>For items without a file of their own. Scanned files and folders go through SaveFileItem.</summary>
+    public static async Task<Item> SaveItemRow(this FootholdDb context, int itemId, int sessionId, int commandId,
+        string name, string? filePath, int itemTypeId, string? content, CancellationToken cancellationToken = default) {
+
+      var row = await context.Items.FirstOrDefaultAsync(i => i.Id == itemId, cancellationToken)
+        ?? throw new InvalidOperationException($"Item with id {itemId} not found");
+
+      void Log(string field, string? before, string? after) =>
+        context.AddChange(itemId, sessionId, commandId, field, before, after);
+      Log(ChangeLogExt.Name, row.Name, name);
+      Log(ChangeLogExt.FilePath, row.FilePath, filePath);
+      Log(ChangeLogExt.ItemType, row.ItemTypeId.ToString(), itemTypeId.ToString());
+      Log(ChangeLogExt.Content, row.Content, content);
+
+      row.Name = name;
+      row.FilePath = filePath;
+      row.ItemTypeId = itemTypeId;
+      row.Content = content;
+      row.ContentHash = string.IsNullOrWhiteSpace(content) ? null :
+        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(content)))[..16];
+      row.Modified = DateTime.UtcNow;
+      await context.SaveChangesAsync(cancellationToken);
+      return row;
+    }
+
+    /// <summary>A password's change is logged without its values.</summary>
+    /// <param name="value">For a password this is the encrypted text.</param>
+    public static async Task<ItemProperty> SavePropertyRow(this FootholdDb context, int propertyId, int sessionId, int commandId,
+        string? value, int? referenceItemTypeId, CancellationToken cancellationToken = default) {
+
+      var row = await context.ItemProperties.FirstOrDefaultAsync(p => p.Id == propertyId, cancellationToken)
+        ?? throw new InvalidOperationException($"Property {propertyId} not found");
+
+      // The type's default counts too, because a property's own editor can be changed.
+      const int password = (int)AEditorType.Password;
+      var secret = row.EditorTypeId == password || await context.ItemPropertyDefaults
+        .AnyAsync(d => d.Id == row.ItemPropertyDefaultId && d.EditorTypeId == password, cancellationToken);
+
+      context.AddChange(row.ItemId, sessionId, commandId, row.Name, row.Value, value, secret);
+      row.Value = value;
+      row.ValueHash = value.ComputeHash();
+      row.ReferenceItemTypeId = referenceItemTypeId;   // the reference editor can change this
+      await context.SaveChangesAsync(cancellationToken);
+      return row;
+    }
+  }
+}

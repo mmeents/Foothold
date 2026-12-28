@@ -115,7 +115,7 @@ namespace Foothold.Tests {
       await Scan();
       Directory.Delete(_root, recursive: true);
 
-      await Assert.ThrowsExceptionAsync<DirectoryNotFoundException>(() => Scan());
+      await Assert.ThrowsAsync<DirectoryNotFoundException>(() => Scan());
       Assert.IsNotNull(await Live("a.txt"));
     }
 

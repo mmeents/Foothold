@@ -1,0 +1,94 @@
+using Foothold.Core.Constants;
+using Foothold.Core.Enums;
+using Foothold.Core.Extensions;
+using Foothold.Core.Handlers.Items;
+using Foothold.Core.Models;
+using Foothold.Tests.Support;
+
+namespace Foothold.Tests.Handlers.Items {
+
+  [TestClass]
+  public sealed class SearchContentTests {
+    private TempProject _project = null!;
+
+    [TestInitialize]
+    public async Task CreateProject() => _project = await TempProject.Create();
+
+    [TestCleanup]
+    public void DeleteProject() => _project.Dispose();
+
+    [TestMethod]
+    public async Task Search_SaysWhichLinesOfWhichFiles() {
+      var a = await _project.Add("src/a.cs", "one\r\nint Total = 1;\r\nthree\r\nreturn total;\r\n");
+      var b = await _project.Add("src/sub/b.txt", "total");
+      await _project.Add("c.cs", "nothing here");
+
+      var found = await Search("total");
+      Assert.AreEqual((2, (int?)null), (found.Total, found.Next));
+      CollectionAssert.AreEqual(new[] { a, b }, found.Items.Select(i => i.Id).ToArray());
+      CollectionAssert.AreEqual(new[] { new ContentLineDto(2, "int Total = 1;"), new ContentLineDto(4, "return total;") }, found.Items[0].Lines);
+
+      Assert.AreEqual(1, (await Search("Total", matchCase: true)).Items.Single().LineCount);
+      Assert.AreEqual(a, (await Search("total", name: ".cs")).Items.Single().Id);
+      Assert.AreEqual(b, (await Search("total", await _project.IdOf("src/sub"))).Items.Single().Id);
+      Assert.AreEqual(b, (await Search("total", b)).Items.Single().Id);
+    }
+
+    /// <summary>An agent searches right after an edit, before any scan.</summary>
+    [TestMethod]
+    public async Task Search_SeesAnEditAtOnce() {
+      var id = await _project.Add("a.txt", "before");
+      await TestHost.Send(new ReplaceContentCommand(id, "before", "after"));
+      Assert.AreEqual(id, (await Search("after")).Items.Single().Id);
+      Assert.AreEqual(0, (await Search("before")).Total);
+    }
+
+    [TestMethod]
+    public async Task Search_NeverLooksInsideSecrets() {
+      await _project.Add(".env", "TOKEN=hunter2");
+      Assert.AreEqual(0, (await Search("hunter2")).Total);
+    }
+
+    [TestMethod]
+    public async Task Search_Everywhere_IncludesNotes() {
+      var word = "w" + Guid.NewGuid().ToString("N");
+      var file = await _project.Add("a.txt", word);
+      var todo = (await TestHost.Send(new CreateItemCommand(TestHost.Session.MachineId, (int)AItemType.TodoModel, "Todo", null, "first\r\n" + word)))!;
+      var found = await Search(word, 0);
+      CollectionAssert.AreEqual(new[] { file, todo.Id }, found.Items.Select(i => i.Id).ToArray());
+      Assert.AreEqual(2, found.Items[1].Lines.Single().Line);
+      Assert.AreEqual(1, (await Search(word)).Total);        // in the project: only the file
+    }
+
+    [TestMethod]
+    public async Task Search_PagesAndStaysWithinOneResponse() {
+      var line = new string('x', 300) + "needle" + new string('"', 300);
+      for (var n = 0; n < 60; n++) _project.Write($"f{n:00}.txt", string.Join("\n", Enumerable.Repeat(line, 30)));
+      await _project.Scan();
+
+      var ids = new List<int>();
+      int? next = 1;
+      while (next != null) {
+        var page = await Search("needle", start: next.Value, max: 100);
+        Assert.AreEqual(60, page.Total);
+        Assert.IsTrue(page.McpLength() <= Cx.resultMcpMaxCharLength);
+        Assert.IsTrue(page.Next == null || page.Next > next, "Paging went nowhere.");
+        Assert.IsTrue(page.Items.All(i => i.LineCount == 30 && i.Lines.All(l => l.Text.Contains("needle"))));
+        ids.AddRange(page.Items.Select(i => i.Id));
+        next = page.Next;
+      }
+      Assert.AreEqual((60, 60), (ids.Count, ids.Distinct().Count()));
+    }
+
+    [TestMethod]
+    public async Task WhatCannotBeSearched_IsRefused() {
+      foreach (var text in new[] { null, "", "  ", "a\nb" })
+        await Assert.ThrowsAsync<ArgumentException>(() => TestHost.Send(new SearchContentQuery(text)));
+      await Assert.ThrowsAsync<InvalidOperationException>(() => Search("a", TestHost.Session.MachineId));
+      await Assert.ThrowsAsync<InvalidOperationException>(() => Search("a", -1));
+    }
+
+    private Task<ContentHitsDto> Search(string text, int? inItem = null, string name = "", bool matchCase = false, int max = 0, int start = 0) =>
+      TestHost.Send(new SearchContentQuery(text, inItem ?? _project.ProjectId, name, matchCase, max, start));
+  }
+}

@@ -60,6 +60,62 @@ namespace Foothold.Core.Migrations
                     b.ToTable("AppSettings");
                 });
 
+            modelBuilder.Entity("Foothold.Core.Entities.ChangeLog", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<byte[]>("After")
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<string>("AfterHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<byte[]>("Before")
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<string>("BeforeHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<int>("CommandId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedUtc")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("GETUTCDATE()");
+
+                    b.Property<string>("Field")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("ItemId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ReviewedUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("SessionId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedUtc")
+                        .HasFilter("[ReviewedUtc] IS NULL");
+
+                    b.HasIndex("ItemId", "Id");
+
+                    b.HasIndex("SessionId", "Id");
+
+                    b.ToTable("ChangeLogs", (string)null);
+                });
+
             modelBuilder.Entity("Foothold.Core.Entities.CommandDef", b =>
                 {
                     b.Property<int>("Id")
@@ -98,9 +154,97 @@ namespace Foothold.Core.Migrations
                     b.HasData(
                         new
                         {
-                            Id = 11,
+                            Id = 200,
+                            Code = "CmdGetItem",
+                            Description = "Reads any item by id: a file's text, a folder's contents, a todo, and its properties. Long items come in pages. Call again with startLine = NextLine or startNode = NextNode until they are gone. ContentHash is what the edit tools take as expectedHash.",
+                            Group = "query",
+                            McpCode = "getItem"
+                        },
+                        new
+                        {
+                            Id = 210,
+                            Code = "CmdUpdateItemContent",
+                            Description = "Overwrites all of an item's content. For anything smaller use replaceContent, which can't lose the rest of it.",
+                            Group = "edit",
+                            McpCode = "updateItemContent"
+                        },
+                        new
+                        {
+                            Id = 211,
+                            Code = "CmdAppendItemContent",
+                            Description = "Adds lines to the end of an item's content: a file, or the notes of any other item. Returns a new ContentHash for the next edit.",
+                            Group = "edit",
+                            McpCode = "appendItemContent"
+                        },
+                        new
+                        {
+                            Id = 212,
+                            Code = "CmdReplaceContent",
+                            Description = "Replaces text in an item's content: a file, or the notes of any other item, such as a todo. oldText must match exactly one place, so include the lines around it if it repeats. Returns the changed lines and a new ContentHash for the next edit.",
+                            Group = "edit",
+                            McpCode = "replaceContent"
+                        },
+                        new
+                        {
+                            Id = 214,
+                            Code = "CmdDeleteItemContentLines",
+                            Description = "Deletes lines startLine to endLine from an item's content, both included. Line numbers move with every edit, so read them again first if anything changed. Returns the lines around the gap and a new ContentHash.",
+                            Group = "edit",
+                            McpCode = "deleteItemContentLines"
+                        },
+                        new
+                        {
+                            Id = 311,
+                            Code = "CmdGetItemType",
+                            Description = "Lists item types, not items. 0 lists the lookup groups and the tree types with how many items each has. A group's id lists its values, such as the todo statuses. For the items of a type use search with byType.",
+                            Group = "query",
+                            McpCode = "getItemTypes"
+                        },
+                        new
+                        {
+                            Id = 411,
+                            Code = "CmdListProjects",
+                            Description = "Lists the project folders on every machine, with their ids.",
+                            Group = "query",
+                            McpCode = "listProjects"
+                        },
+                        new
+                        {
+                            Id = 744,
+                            Code = "CmdAddFile",
+                            Description = "Makes a new file with its text, in a project folder or a folder inside one. Never overwrites: for a file that exists use the edit tools. Returns the new item's id and the ContentHash for its first edit.",
+                            Group = "edit",
+                            McpCode = "addFile"
+                        },
+                        new
+                        {
+                            Id = 755,
+                            Code = "CmdAddFolder",
+                            Description = "Makes a new folder in a project folder or a folder inside one. Returns its id, which addFile takes as parentId.",
+                            Group = "edit",
+                            McpCode = "addFolder"
+                        },
+                        new
+                        {
+                            Id = 777,
+                            Code = "CmdSearch",
+                            Description = "Finds items by part of their name, by type, or both: files, folders, desks, todos. Total says how many matched. Call again with start = Next until it is gone. For text inside files use searchContent.",
+                            Group = "query",
+                            McpCode = "search"
+                        },
+                        new
+                        {
+                            Id = 778,
+                            Code = "CmdSearchContent",
+                            Description = "Finds text inside files, and in the notes of other items, with the line numbers. Takes the text literally, as part of one line, and ignores case. Set inItemId to a project, folder or file to look only there, and nameContains to something like .cs. Pages by item: call again with start = Next until it is gone.",
+                            Group = "query",
+                            McpCode = "searchContent"
+                        },
+                        new
+                        {
+                            Id = 911,
                             Code = "CmdHelp",
-                            Description = "Displays help information",
+                            Description = "Explains how Foothold is organized and which tool to use. Start here.",
                             Group = "query",
                             McpCode = "help"
                         });

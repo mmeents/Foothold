@@ -40,6 +40,7 @@ namespace Foothold.Core.Extensions {
 
         AItemType.ProjectFolderModel => 1,
         AItemType.RelativeFolderModel => 1,
+        AItemType.RelativeFileModel => 17,
 
         AItemType.GithubRepoModel => 21,
         AItemType.GithubRepoBranchModel => 13,

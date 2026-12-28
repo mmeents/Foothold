@@ -1,5 +1,5 @@
-﻿using Foothold.Core.Constants;
-using Foothold.Core.Enums;
+﻿using Foothold.Core.Enums;
+using Foothold.Core.Extensions;
 using Foothold.Core.Handlers.Items;
 using Foothold.Core.Handlers.Pipeline;
 using Foothold.Core.Service;
@@ -41,12 +41,10 @@ namespace Foothold.Core.Handlers.Projects {
       var root = ScanFilter.Normalize(folder.FilePath);
       if (!Directory.Exists(root)) throw new DirectoryNotFoundException($"Project root not found: {root}");  // archives nothing
 
-      var ignore = await db.ItemProperties.AsNoTracking()
-        .Where(p => p.ItemId == folder.Id
-          && (p.Name == Cx.ItIgnoreFolders || p.Name == Cx.ItIgnoreFiles || p.Name == Cx.ItIgnoreExts))
-        .ToDictionaryAsync(p => p.Name, p => p.Value, cancellationToken);
-      var filter = ScanFilter.Create(ignore.GetValueOrDefault(Cx.ItIgnoreFolders),
-        ignore.GetValueOrDefault(Cx.ItIgnoreFiles), ignore.GetValueOrDefault(Cx.ItIgnoreExts));
+      // Held until the commit, so a file that addFile is making right now isn't added here as well.
+      await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+      await db.LockScans(session.MachineId, cancellationToken);
+      var filter = await db.ReadScanFilter(folder.Id, cancellationToken);
 
       var otherRoots = await db.Items.AsNoTracking()
         .Where(i => i.MachineId == folder.MachineId && i.Id != folder.Id && !i.IsArchived
@@ -64,6 +62,7 @@ namespace Foothold.Core.Handlers.Projects {
       var r = ProjectFolderReconciler.Run(folder, root, filter, rows, nested, cancellationToken);
       db.Items.AddRange(r.Added);
       await db.SaveChangesAsync(cancellationToken);     // one save: the whole scan lands or none of it does
+      await transaction.CommitAsync(cancellationToken);
 
       var changed = r.Added.Concat(r.Updated).Concat(r.Archived).ToList();
       var parentIds = changed.Where(i => i.ParentId != null).Select(i => i.ParentId!.Value).Concat(r.OldParentIds).ToHashSet();

@@ -17,7 +17,7 @@ namespace Foothold.Core.Handlers.Sessions {
     public int OrgId { get; set; } = 0;
     public int MachineId { get; set; } = 0;
     public int SessionId { get; set; } = 0;
-    public DateTime CreatedAt { get; set; } = DateTime.Now;
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
   }
 
   public class GetAppSessionCommandHandler : IRequestHandler<GetAppSessionCommand, AppSessionResponse?> {

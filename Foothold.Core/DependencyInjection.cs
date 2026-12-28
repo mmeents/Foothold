@@ -1,14 +1,15 @@
-﻿using MediatR;
-using System;
+﻿using Foothold.Core.Constants;
+using Foothold.Core.Extensions;
+using Foothold.Core.Handlers.Pipeline;
+using Foothold.Core.Service;
+using Foothold.Core.Tools;
+using MediatR;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.AspNetCore.DataProtection;
-using Foothold.Core.Service;
-using Foothold.Core.Extensions;
-using Foothold.Core.Handlers.Pipeline;
+using System;
 using System.IO;
-using Foothold.Core.Constants;
 
 namespace Foothold.Core {
   public static class DependencyInjection {
@@ -34,11 +35,19 @@ namespace Foothold.Core {
       services.AddScoped<ICryptoService, CryptoService>();
       services.AddSingleton<IItemCacheService, ItemCacheService>();
       services.AddSingleton<IItemTypeLookupComboProvider, ItemTypeLookupComboProvider>();
-      services.AddSingleton<IAppSessionService, AppSessionService>();
+      services.AddSingleton<IAppSessionService, AppSessionService>();     
 
       services.AddHostedService<MediatorLogHostedService>();
       return services;
     }
+
+    public static IServiceCollection AddFootholdMCPCore(this IServiceCollection services, IConfiguration configuration) {
+      AddFootholdCore<FootholdDb>(services, configuration);
+      services.AddSingleton<ISummaryToolsHandler, SummaryToolsHandler>();
+      services.AddHostedService<FootholdMcpHostedService>();
+      return services;
+    }
+
 
 
   }

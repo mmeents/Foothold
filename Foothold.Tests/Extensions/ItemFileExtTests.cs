@@ -3,7 +3,7 @@ using Foothold.Core.Extensions;
 using Foothold.Core.Handlers.Projects;
 using Foothold.Tests.Support;
 using System.Text;
-
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 namespace Foothold.Tests.Extensions {
 
   /// <summary>Saves through to real files, then scans to prove that the row already matches the disk.</summary>
@@ -69,7 +69,7 @@ namespace Foothold.Tests.Extensions {
     public async Task RenameOntoAnotherFile_ChangesNothing() {
       var id = await _project.Add("a.txt", "a");
       await _project.Add("b.txt", "b");
-      await Assert.ThrowsExceptionAsync<IOException>(() => Save(id, "b.txt", "new"));
+      await Assert.ThrowsAsync<IOException>(() => Save(id, "b.txt", "new"));
 
       Assert.AreEqual("a", File.ReadAllText(_project.Full("a.txt")));
       Assert.AreEqual("b", File.ReadAllText(_project.Full("b.txt")));
@@ -80,7 +80,7 @@ namespace Foothold.Tests.Extensions {
     public async Task NameThatIsAPath_IsRefused() {
       var id = await _project.Add("a.txt", "a");
       foreach (var name in new[] { "../a.txt", "x/a.txt", "", "..", "a.txt." }) {
-        await Assert.ThrowsExceptionAsync<ArgumentException>(() => Save(id, name, null));
+        await Assert.ThrowsAsync<ArgumentException>(() => Save(id, name, null));
       }
       Assert.IsTrue(File.Exists(_project.Full("a.txt")));
     }
@@ -88,13 +88,14 @@ namespace Foothold.Tests.Extensions {
     [TestMethod]
     public async Task AnotherMachinesFile_IsRefused() {
       var id = await _project.Add("a.txt", "a");
-      await Assert.ThrowsExceptionAsync<InvalidOperationException>(
-        () => TestHost.Query(db => db.SaveFileItem(id, TestHost.Session.MachineId + 1, "a.txt", "new")));
+      var session = TestHost.Session;
+      await Assert.ThrowsAsync<InvalidOperationException>(
+        () => TestHost.Query(db => db.SaveFileItem(id, session.MachineId + 1, session.SessionId, "a.txt", "new")));
       Assert.AreEqual("a", File.ReadAllText(_project.Full("a.txt")));
     }
 
     private static Task<Item> Save(int id, string name, string? text) =>
-      TestHost.Query(db => db.SaveFileItem(id, TestHost.Session.MachineId, name, text));
+      TestHost.Query(db => db.SaveFileItem(id, TestHost.Session.MachineId, TestHost.Session.SessionId, name, text));
 
     private async Task ExpectQuietScan() {
       var scan = await TestHost.Send(new ScanProjectFolderCommand(_project.ProjectId));

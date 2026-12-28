@@ -6,6 +6,7 @@ namespace Foothold.Core {
     protected FootholdDb(DbContextOptions options) : base(options) { }
     public FootholdDb(DbContextOptions<FootholdDb> options) : base(options) { }
     public DbSet<AppSetting> AppSettings => Set<AppSetting>();
+    public DbSet<ChangeLog> ChangeLogs => Set<ChangeLog>();
     public DbSet<CommandDef> CommandDefs => Set<CommandDef>();
     public DbSet<DataType> DataTypes => Set<DataType>();
     public DbSet<EditorType> EditorTypes => Set<EditorType>();

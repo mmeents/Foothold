@@ -22,6 +22,7 @@
 
   <ItemGroup>
     <PackageReference Include="Dax-FCTB" Version="2.16.26.120" />
+    <PackageReference Include="MessagePack" Version="4.1.2" />
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.16" />
 	<PackageReference Include="MediatR" Version="12.5.0" />
 	<PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.16" />
@@ -34,6 +35,12 @@
 		<PrivateAssets>all</PrivateAssets>
 		<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 	</PackageReference>
+	<PackageReference Include="MSTest.Analyzers" Version="4.5.3">
+	  <PrivateAssets>all</PrivateAssets>
+	  <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+	</PackageReference>
+	<PackageReference Include="MSTest.TestAdapter" Version="4.5.3" />
+	<PackageReference Include="MSTest.TestFramework" Version="4.5.3" />
   </ItemGroup>
 
   <ItemGroup>

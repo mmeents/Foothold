@@ -1,5 +1,6 @@
 ﻿using Foothold.Core.Entities;
 using Foothold.Core.Enums;
+using Foothold.Core.Models;
 using Foothold.Core.Service;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,10 +11,11 @@ namespace Foothold.Core.Extensions {
     /// Renames a scanned file or folder and/or replaces a file's text, on disk and in its row together. The row
     /// ends up as the scanner would write it, so the scan that follows finds nothing to do. If this stops half
     /// way the disk is right and that scan repairs the row.
-    /// No FileGuard here: the form is the owner's own editor. A tool that calls this for an agent has to check it.
+    /// No FileGuard check on the save: the form is the owner's own editor. A tool that calls this for an agent has
+    /// to check it. The ChangeLog does ask FileGuard, and logs a protected file without its text.
     /// </summary>
     /// <param name="text">The new text, or null to leave the content alone.</param>
-    public static async Task<Item> SaveFileItem(this FootholdDb context, int itemId, int machineId,
+    public static async Task<Item> SaveFileItem(this FootholdDb context, int itemId, int machineId, int sessionId,
         string name, string? text, CancellationToken cancellationToken = default) {
 
       var row = await context.Items.FirstOrDefaultAsync(i => i.Id == itemId && !i.IsArchived, cancellationToken)
@@ -30,6 +32,8 @@ namespace Foothold.Core.Extensions {
       if (name != row.Name) {
         var path = Path.Combine(Path.GetDirectoryName(row.FilePath)!, CheckName(name));
         if (isFile) File.Move(row.FilePath, path); else Directory.Move(row.FilePath, path);
+        // Logged after the move, with the row: a move often fails because the name is taken, and it loses no text.
+        context.AddChange(row.Id, sessionId, ChangeLogExt.FromApp, ChangeLogExt.Name, row.Name, name);
         row.Name = name;
         row.FilePath = path;
         row.Extension = isFile ? ExtensionOf(name) : null;
@@ -39,7 +43,12 @@ namespace Foothold.Core.Extensions {
       }
 
       if (text != null) {
-        await TextFileWriter.WriteAsync(row.FilePath, text, cancellationToken);
+        var page = new ItemPageDto { MachineId = row.MachineId, FilePath = row.FilePath };
+        var secret = await context.WhyFileBlocked(page, machineId, cancellationToken) != null;
+        await TextFileWriter.WriteAsync(row.FilePath, text, async (before, after) => {
+          context.AddChange(row.Id, sessionId, ChangeLogExt.FromApp, ChangeLogExt.Content, before, after, secret);
+          await context.SaveChangesAsync(cancellationToken);
+        }, cancellationToken);
         var file = new FileInfo(row.FilePath);
         row.SizeInBytes = file.Length;
         row.Created = file.CreationTimeUtc;
@@ -50,7 +59,7 @@ namespace Foothold.Core.Extensions {
       return row;
     }
 
-    private static string CheckName(string name) {
+    internal static string CheckName(string name) {
       if (string.IsNullOrWhiteSpace(name) || name != name.Trim() || name.EndsWith('.')
           || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
         throw new ArgumentException($"'{name}' can't be used as a file or folder name.");
@@ -58,7 +67,7 @@ namespace Foothold.Core.Extensions {
     }
 
     // Same rule as ProjectFolderReconciler: the column holds 20 characters.
-    private static string? ExtensionOf(string name) =>
+    internal static string? ExtensionOf(string name) =>
       Path.GetExtension(name) is { Length: > 0 and <= 20 } ext ? ext : null;
   }
 }

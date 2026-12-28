@@ -9,7 +9,7 @@ namespace Foothold.Tests.Service {
   public sealed class FileGuardTests {
     private static readonly string Root = Path.Combine(Path.GetTempPath(), "FootholdGuard", "proj");
 
-    [DataTestMethod]
+    [TestMethod]
     [DataRow("src/main.cs")]
     [DataRow("appsettings.json")]
     [DataRow(".env.example")]
@@ -18,7 +18,7 @@ namespace Foothold.Tests.Service {
     [DataRow("src/../readme.md")]
     public void Allows(string relative) => Assert.IsNull(Check(relative), relative);
 
-    [DataTestMethod]
+    [TestMethod]
     [DataRow(".env")]
     [DataRow("web/.ENV.production")]
     [DataRow("certs/site.PFX")]

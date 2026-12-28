@@ -7,8 +7,6 @@ namespace Foothold.Core.Entities {
 
   // Represents a mcp command definition in the system. used with DeskRoles to name the commands
   // that should be presented to the agent for the desk.
-  // Version 154 is last version they were in the WeItemType enum, so we keep the legacy id for
-  // reference and upgrade purposes.  Upgrade on the fly as used. (RoleCmds upgrades as needed.)
   public class CommandDef {
     public int Id { get; set; } = 0;    
     public string Code { get; set; } = string.Empty;
@@ -44,40 +42,192 @@ namespace Foothold.Core.Entities {
     }
   }
 
+  // Ids are stored in desk roles: never renumber or reuse one.
   public enum ACmd {
-    CmdHelp = 11,   // in Summary Tools.                
-  
+    // Discovery & Core Lookups
+    /// <summary>HTTP 200 OK — Fetch full item payload.</summary>
+    CmdGetItem = 200,
+    /// <summary>311 Info — Fetch item type classification/metadata.</summary>
+    CmdGetItemType = 311,
+    /// <summary>411 Directory — List available projects.</summary>
+    CmdListProjects = 411,
+    /// <summary>777 Jackpot — Search items by name.</summary>
+    CmdSearch = 777,
+    /// <summary>778 (+1) — Search inside files and notes.</summary>
+    CmdSearchContent = 778,
+    /// <summary>911 Emergency — Get tool help and command usage.</summary>
+    CmdHelp = 911,
+
+    // Item Mutation & Content Editing (2xx HTTP Success / Creation)
+    /// <summary>Base 210 — Overwrite item content.</summary>
+    CmdUpdateItemContent = 210,
+    /// <summary>211 (+1) — Append lines to the end of item content.</summary>
+    CmdAppendItemContent = 211,
+    /// <summary>212 Swap — Replace matching content in place.</summary>
+    CmdReplaceContent = 212,
+    /// <summary>204/214 No Content — Delete specific lines from item content.</summary>
+    CmdDeleteItemContentLines = 214,
+
+    // Filesystem (7xx Unix Permissions)
+    /// <summary>chmod 744 — Make a new file in a project.</summary>
+    CmdAddFile = 744,
+    /// <summary>chmod 755 — Make a new folder in a project.</summary>
+    CmdAddFolder = 755,
+
+    /*
+    /// <summary>201 Created — Update an item's display name.</summary>
+    CmdUpdateItemName = 201,
+    /// <summary>202 Accepted — Update a custom property on an item.</summary>
+    CmdUpdateItemProperty = 202,
+    /// <summary>222 Twin Digits — Clone an existing item.</summary>
+    CmdDuplicateItem = 222,
+
+    // Patterns & Draws (3xx Casino / Symmetry / Obsolete)
+    /// <summary>Base 300 — Create a new generative pattern blueprint.</summary>
+    CmdAddPattern = 300,
+    /// <summary>303 (3D) — Add a dimension axis to a pattern.</summary>
+    CmdAddPatDimension = 303,
+    /// <summary>305 Slots — Add a selectable option to a pattern dimension.</summary>
+    CmdAddPatDimOption = 305,
+    /// <summary>321 Blackjack ("Hit me") — Pull the next candidate draw.</summary>
+    CmdGetNextDraw = 321,
+    /// <summary>369 Tesla/Harmony — Accept and lock in the current draw.</summary>
+    CmdAcceptDraw = 369,
+    /// <summary>386 ("86'd" / Legacy) — Reject and discard the current draw.</summary>
+    CmdRejectDraw = 386,
+
+    // Todo Workflow & Quality Gates (4xx Approvals & Rejections)
+    /// <summary>Base 400 — Mark a todo item as ready for execution.</summary>
+    CmdSetTodoReady = 400,
+    /// <summary>401 Cleared (#1) — Pass quality review.</summary>
+    CmdReviewPass = 401,
+    /// <summary>403 Forbidden — Reject a todo item back to backlog.</summary>
+    CmdRejectTodo = 403,
+    /// <summary>404 Not Found — Fail quality review (standards not met).</summary>
+    CmdReviewFail = 404,
+    /// <summary>420 ("42" Answer to Everything) — Complete a todo item.</summary>
+    CmdCompleteTodo = 420,
+
+    // Org, Desks & Teams (5xx Workday & 6xx Rosters)
+    /// <summary>Base 500 — Define a role on an organization desk.</summary>
+    CmdAddOrgDeskRole = 500,
+    /// <summary>505 Workspace — Create an organization desk.</summary>
+    CmdAddOrgDesk = 505,
+    /// <summary>509 ("9-to-5" / "5-to-9") — Assign a todo to a desk.</summary>
+    CmdAddDeskTodo = 509,
+    /// <summary>Base 600 — Create a new agent team.</summary>
+    CmdAddTeam = 600,
+    /// <summary>611 (11 players on a squad) — Add a member to a team.</summary>
+    CmdAddTeamMember = 611,
+
+    // Filesystem & Git Operations (7xx Unix Permissions & Repo Ops)
+    /// <summary>chmod 700 — Register a project root directory.</summary>
+    CmdAddProjectRoot = 700,
+    /// <summary>790 Repo Init — Link a GitHub repository.</summary>
+    CmdAddGithubRepo = 790,
+    /// <summary>791 Copy — Clone a repository locally.</summary>
+    CmdDoGitClone = 791,
+    /// <summary>792 Sync — Refresh local Git working tree status.</summary>
+    CmdDoGitRefreshStatus = 792,
+    /// <summary>793 Branch — Checkout a Git branch or commit.</summary>
+    CmdDoGitCheckout = 793,
+
+    // Archival (8xx "86'd" / Deep Freeze)
+    /// <summary>860 ("86 it") — Archive and shelve an item.</summary>
+    CmdArchiveItem = 860,
+    /// <summary>861 (+1) — Restore an archived item.</summary>
+    CmdUnarchiveItem = 861,
+
+    // Surveys & Polling (1xxx "100%" Consensus)
+    /// <summary>Base 1000 — Create a new survey.</summary>
+    CmdAddSurvey = 1000,
+    /// <summary>1010 — Add a question to a survey.</summary>
+    CmdAddQuestion = 1010,
+    /// <summary>1020 — Add an answer option to a survey question.</summary>
+    CmdAddOption = 1020,
+    /// <summary>1100 (100% Open) — Open a survey for submissions.</summary>
+    CmdOpenSurvey = 1100,
+    /// <summary>1104 (4 = Stop) — Close a survey to new submissions.</summary>
+    CmdCloseSurvey = 1104,
+    /// <summary>1111 (Tally bars) — Retrieve aggregated survey results.</summary>
+    CmdSurveyResults = 1111,
+    /// <summary>Base 1200 — Start a new survey submission.</summary>
+    CmdAddSubmission = 1200,
+    /// <summary>1201 (+1) — Record an answer for a submission.</summary>
+    CmdAddAnswer = 1201,
+    /// <summary>1204 (204 No Content) — Skip a survey question.</summary>
+    CmdSkipAnswer = 1204,  */
   }
 
-  
   public static class ACmdExts {
-    public static string McpCode(this ACmd cmdType) {
-      return cmdType switch {
-        ACmd.CmdHelp => CmdExts.CmdHelp,  // fill in till we have a server.
-        _ => $"No description available for {cmdType}"
-      };
-    }
-    public static string Group(this ACmd cmdType) {
-      return cmdType switch {
-        ACmd.CmdHelp => CmdExts.CmdGroupQuery, 
+    // One line per command. Forgetting one stops the seed data from building, so it can't go unnoticed.
+    private static (string Name, string Group, string Desc) Info(this ACmd cmd) => cmd switch {
+      ACmd.CmdHelp => (CmdExts.CmdHelp, CmdExts.CmdGroupQuery, CmdExts.CmdHelpDesc),
+      ACmd.CmdListProjects => (CmdExts.CmdListProjects, CmdExts.CmdGroupQuery, CmdExts.CmdListProjectsDesc),
+      ACmd.CmdSearch => (CmdExts.CmdSearch, CmdExts.CmdGroupQuery, CmdExts.CmdSearchDesc),
+      ACmd.CmdSearchContent => (CmdExts.CmdSearchContent, CmdExts.CmdGroupQuery, CmdExts.CmdSearchContentDesc),
+      ACmd.CmdGetItem => (CmdExts.CmdGetItem, CmdExts.CmdGroupQuery, CmdExts.CmdGetItemDesc),
+      ACmd.CmdGetItemType => (CmdExts.CmdGetItemType, CmdExts.CmdGroupQuery, CmdExts.CmdGetItemTypeDesc),
+      ACmd.CmdReplaceContent => (CmdExts.CmdReplaceContent, CmdExts.CmdGroupEdit, CmdExts.CmdReplaceContentDesc),
+      ACmd.CmdAppendItemContent => (CmdExts.CmdAppendItemContent, CmdExts.CmdGroupEdit, CmdExts.CmdAppendItemContentDesc),
+      ACmd.CmdDeleteItemContentLines => (CmdExts.CmdDeleteItemContentLines, CmdExts.CmdGroupEdit, CmdExts.CmdDeleteItemContentLinesDesc),
+      ACmd.CmdUpdateItemContent => (CmdExts.CmdUpdateItemContent, CmdExts.CmdGroupEdit, CmdExts.CmdUpdateItemContentDesc),
+      ACmd.CmdAddFile => (CmdExts.CmdAddFile, CmdExts.CmdGroupEdit, CmdExts.CmdAddFileDesc),
+      ACmd.CmdAddFolder => (CmdExts.CmdAddFolder, CmdExts.CmdGroupEdit, CmdExts.CmdAddFolderDesc),
+      _ => throw new InvalidOperationException($"{cmd} is missing from ACmdExts.Info.")
+    };
 
-        _ => "DefaultGroup"
-      };
-    }
-    public static string Described(this ACmd cmdType) {
-      return cmdType switch {
-        ACmd.CmdHelp => CmdExts.CmdHelpDesc,  
-
-        _ => $"No description available for {cmdType}"
-      };
-    }
-
+    public static string McpCode(this ACmd cmd) => cmd.Info().Name;
+    public static string Group(this ACmd cmd) => cmd.Info().Group;
+    public static string Described(this ACmd cmd) => cmd.Info().Desc;
   }
 
+  // Constants because the McpTool attribute needs them. Agents read the descriptions to choose a tool.
   public static class CmdExts {
-    public static string CmdGroupQuery = "query";
-    public static string CmdHelp = "help";
-    public static string CmdHelpDesc = "Displays help information";
+    public const string CmdGroupQuery = "query";
+
+    public const string CmdHelp = "help";
+    public const string CmdHelpDesc = "Explains how Foothold is organized and which tool to use. Start here.";
+    public const string CmdListProjects = "listProjects";
+    public const string CmdListProjectsDesc = "Lists the project folders on every machine, with their ids.";
+    public const string CmdSearch = "search";
+    public const string CmdSearchDesc = "Finds items by part of their name, by type, or both: files, folders, desks, todos. " +
+      "Total says how many matched. Call again with start = Next until it is gone. For text inside files use searchContent.";
+    public const string CmdSearchContent = "searchContent";
+    public const string CmdSearchContentDesc = "Finds text inside files, and in the notes of other items, with the line numbers. " +
+      "Takes the text literally, as part of one line, and ignores case. Set inItemId to a project, folder or file to look only there, and " +
+      "nameContains to something like .cs. Pages by item: call again with start = Next until it is gone.";
+
+    public const string CmdGetItem = "getItem";
+    public const string CmdGetItemDesc = "Reads any item by id: a file's text, a folder's contents, a todo, and its properties. " +
+      "Long items come in pages. Call again with startLine = NextLine or startNode = NextNode until they are gone. " +
+      "ContentHash is what the edit tools take as expectedHash.";
+    public const string CmdGetItemType = "getItemTypes";
+
+    public const string CmdGetItemTypeDesc = "Lists item types, not items. 0 lists the lookup groups and the tree types with how many " +
+      "items each has. A group's id lists its values, such as the todo statuses. For the items of a type use search with byType.";
+
+
+    public const string CmdGroupEdit = "edit";
+    public const string CmdReplaceContent = "replaceContent";
+    public const string CmdReplaceContentDesc = "Replaces text in an item's content: a file, or the notes of any other item, such as a todo. " +
+      "oldText must match exactly one place, so include the lines around it if it repeats. " +
+      "Returns the changed lines and a new ContentHash for the next edit.";
+    public const string CmdAppendItemContent = "appendItemContent";
+    public const string CmdAppendItemContentDesc = "Adds lines to the end of an item's content: a file, or the notes of any other item. " +
+      "Returns a new ContentHash for the next edit.";
+    public const string CmdDeleteItemContentLines = "deleteItemContentLines";
+    public const string CmdDeleteItemContentLinesDesc = "Deletes lines startLine to endLine from an item's content, both included. " +
+      "Line numbers move with every edit, so read them again first if anything changed. Returns the lines around the gap and a new ContentHash.";
+    public const string CmdUpdateItemContent = "updateItemContent";
+    public const string CmdUpdateItemContentDesc = "Overwrites all of an item's content. For anything smaller use replaceContent, " +
+      "which can't lose the rest of it.";
+    public const string CmdAddFile = "addFile";
+    public const string CmdAddFileDesc = "Makes a new file with its text, in a project folder or a folder inside one. Never overwrites: " +
+      "for a file that exists use the edit tools. Returns the new item's id and the ContentHash for its first edit.";
+    public const string CmdAddFolder = "addFolder";
+    public const string CmdAddFolderDesc = "Makes a new folder in a project folder or a folder inside one. Returns its id, which addFile takes as parentId.";
+
   }
 
 }

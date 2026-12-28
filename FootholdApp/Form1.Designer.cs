@@ -31,6 +31,7 @@
       btnRefreshTree1 = new Button();
       btnShowErrors = new Button();
       tvKb = new TreeView();
+      ilTreeImages = new ImageList(components);
       tcRoot = new TabControl();
       tpItem = new TabPage();
       btnBrowse = new Button();
@@ -155,14 +156,59 @@
       tvKb.Dock = DockStyle.Fill;
       tvKb.FullRowSelect = true;
       tvKb.HideSelection = false;
+      tvKb.ImageIndex = 0;
+      tvKb.ImageList = ilTreeImages;
       tvKb.Location = new Point(0, 0);
       tvKb.Margin = new Padding(3, 2, 3, 2);
       tvKb.Name = "tvKb";
+      tvKb.SelectedImageIndex = 0;
       tvKb.Size = new Size(346, 551);
       tvKb.TabIndex = 1;
       tvKb.BeforeExpand += TvKb_BeforeExpand;
       tvKb.BeforeSelect += tvKb_BeforeSelect;
       tvKb.AfterSelect += tvKb_AfterSelect;
+      // 
+      // ilTreeImages
+      // 
+      ilTreeImages.ColorDepth = ColorDepth.Depth32Bit;
+      ilTreeImages.ImageStream = (ImageListStreamer)resources.GetObject("ilTreeImages.ImageStream");
+      ilTreeImages.TransparentColor = Color.Transparent;
+      ilTreeImages.Images.SetKeyName(0, "transparent.png");
+      ilTreeImages.Images.SetKeyName(1, "folder.png");
+      ilTreeImages.Images.SetKeyName(2, "callsheet.png");
+      ilTreeImages.Images.SetKeyName(3, "filemodel.png");
+      ilTreeImages.Images.SetKeyName(4, "DiModel.png");
+      ilTreeImages.Images.SetKeyName(5, "InterfaceModel.png");
+      ilTreeImages.Images.SetKeyName(6, "propertyModel.png");
+      ilTreeImages.Images.SetKeyName(7, "MethodModel.png");
+      ilTreeImages.Images.SetKeyName(8, "paramModel.png");
+      ilTreeImages.Images.SetKeyName(9, "ClassModel.png");
+      ilTreeImages.Images.SetKeyName(10, "HandlerModel.png");
+      ilTreeImages.Images.SetKeyName(11, "DblCabnet.png");
+      ilTreeImages.Images.SetKeyName(12, "deliverable.png");
+      ilTreeImages.Images.SetKeyName(13, "story.png");
+      ilTreeImages.Images.SetKeyName(14, "EntityProperty.png");
+      ilTreeImages.Images.SetKeyName(15, "importBrick.png");
+      ilTreeImages.Images.SetKeyName(16, "globe.png");
+      ilTreeImages.Images.SetKeyName(17, "scroll.png");
+      ilTreeImages.Images.SetKeyName(18, "scene.png");
+      ilTreeImages.Images.SetKeyName(19, "character.png");
+      ilTreeImages.Images.SetKeyName(20, "Galactic-Senate--Streamline-Font-Awesome.png");
+      ilTreeImages.Images.SetKeyName(21, "Ai-Settings-Cog-Spark--Streamline-Micro.png");
+      ilTreeImages.Images.SetKeyName(22, "Mail-Send--Streamline-Micro.png");
+      ilTreeImages.Images.SetKeyName(23, "Inbox-Open--Streamline-Micro.png");
+      ilTreeImages.Images.SetKeyName(24, "narration.png");
+      ilTreeImages.Images.SetKeyName(25, "GatwayWeave.png");
+      ilTreeImages.Images.SetKeyName(26, "beat.png");
+      ilTreeImages.Images.SetKeyName(27, "performance.png");
+      ilTreeImages.Images.SetKeyName(28, "dungeon-solid-full.png");
+      ilTreeImages.Images.SetKeyName(29, "icons8-locked-16.png");
+      ilTreeImages.Images.SetKeyName(30, "icons8-music-16.png");
+      ilTreeImages.Images.SetKeyName(31, "icons8-bank-16.png");
+      ilTreeImages.Images.SetKeyName(32, "icons8-at-sign-16.png");
+      ilTreeImages.Images.SetKeyName(33, "icons8-picture-16.png");
+      ilTreeImages.Images.SetKeyName(34, "icons8-color-wheel-16.png");
+      ilTreeImages.Images.SetKeyName(35, "icons8-slider-16.png");
       // 
       // tcRoot
       // 
@@ -486,6 +532,7 @@
       AutoScaleMode = AutoScaleMode.Font;
       ClientSize = new Size(1038, 753);
       Controls.Add(scLogRoot);
+      Icon = (Icon)resources.GetObject("$this.Icon");
       Name = "Form1";
       Text = "Form1";
       FormClosing += Form1_FormClosing;
@@ -541,5 +588,6 @@
     private Button btnUpdateItem;
     private Label lbType;
     private ComboBox edItemType;
+    private ImageList ilTreeImages;
   }
 }

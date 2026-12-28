@@ -40,6 +40,7 @@ namespace Foothold.Core.Extensions {
         })
         .FirstOrDefaultAsync(cancellationToken);
       if (page == null) return null;
+      if (page.Modified is { } modified) page.Modified = DateTime.SpecifyKind(modified, DateTimeKind.Utc);   // SQL drops the kind
 
       var stored = page.Content;
       page.Content = null;
@@ -61,6 +62,7 @@ namespace Foothold.Core.Extensions {
         (stored, page.ContentNote) = await context.ReadFile(page, machineId, cancellationToken);
       }
       var hasLines = wantsLines && !string.IsNullOrEmpty(stored);
+      if (wantsLines && stored != null) page.ContentHash = ContentHash.Of(stored);
 
       if (startLine == 1 && startNode == 1) await context.TakeProperties(page, budget, cancellationToken);
       if (wantsNodes) {
@@ -160,20 +162,25 @@ namespace Foothold.Core.Extensions {
 
     private static async Task<(string? Text, string? Problem)> ReadFile(
         this FootholdDb context, ItemPageDto file, int machineId, CancellationToken cancellationToken) {
+      var blocked = await context.WhyFileBlocked(file, machineId, cancellationToken);
+      return blocked != null ? (null, blocked) : await TextFileReader.ReadAsync(file.FilePath!, cancellationToken);
+    }
+
+    /// <summary>Null when an agent may read and edit the file, otherwise the reason it may not.</summary>
+    internal static async Task<string?> WhyFileBlocked(
+        this FootholdDb context, ItemPageDto file, int machineId, CancellationToken cancellationToken) {
 
       if (file.MachineId == null || file.MachineId != machineId) {
-        return (null, $"The file is on machine {file.MachineName ?? "(not set)"}, so it can't be read from here.");
+        return $"The file is on machine {file.MachineName ?? "(not set)"}, so it can't be reached from here.";
       }
-      if (string.IsNullOrWhiteSpace(file.FilePath)) return (null, "The item has no file path.");
+      if (string.IsNullOrWhiteSpace(file.FilePath)) return "The item has no file path.";
 
       var roots = await context.Items.AsNoTracking()
         .Where(i => i.MachineId == machineId && !i.IsArchived && i.FilePath != null
           && i.ItemTypeId == (int)AItemType.ProjectFolderModel)
         .Select(i => i.FilePath!)
         .ToListAsync(cancellationToken);
-
-      var blocked = FileGuard.WhyBlocked(file.FilePath, roots);
-      return blocked != null ? (null, blocked) : await TextFileReader.ReadAsync(file.FilePath, cancellationToken);
+      return FileGuard.WhyBlocked(file.FilePath, roots);
     }
   }
 }

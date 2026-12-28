@@ -2,8 +2,25 @@
 ### Note: In early development.
 Being so means changes may evolve drastically between commits and versions. 
 
+### Foothold 1.6.3 12/28/2026
+ - Adds a new command to the app to display the current session ID and its associated human presence model ID.
+ - Updates the session handler to log any discrepancies between the session ID and the human presence model ID for debugging purposes.
+ - Enhances the Foothold.Tests Suite with additional test cases for the new command and session logging functionality.
+ - Adds Properties Tab and the Lookup handlers
+ - Works out save to disk and primary editors. 
+ - Adds Settings and CommandDef to the DbContext for persistence.
+ - Adds 4 new edit commands to the app;
+	- ReplaceContent
+	- AppendItemContent
+	- DeleteItemContentLines
+	- UpdateItemContent 
+ - Adds ChangeLog table to hold before and after content changes. 
 
-### Foothold 1.5.3 12/28/2026
+### Foothold 1.6.1 12/27/2026
+ - Adds Mcp App with first 5 tools. (GetItem, GetItemType, ListProjects, Search, Help)
+ - Reorganizes the CommandDef enum.
+
+### Foothold 1.5.3 12/26/2026
  - Adds a new command to the app to display the current session ID and its associated human presence model ID.
  - Updates the session handler to log any discrepancies between the session ID and the human presence model ID for debugging purposes.
  - Enhances the Foothold.Tests Suite with additional test cases for the new command and session logging functionality.
@@ -11,12 +28,12 @@ Being so means changes may evolve drastically between commits and versions.
  - Works out save to disk and primary editors. 
  - Adds Settings and CommandDef to the DbContext for persistence.
 
-### Foothold 1.5.2 12/27/2026
+### Foothold 1.5.2 12/26/2026
  - Fixes a bug where the human presence model missed a set, and now assigns its ID to the session.
  - Adds Foothold.Tests Suite to test the app session handler and other core functionalities.
  - Migration to update enum descriptions.
 	
-### Foothold 1.5.1 12/26/2026
+### Foothold 1.5.1 12/25/2026
  - Name changes from Agen to Foothold. 
  - Project gets a repo.  
  - App Gets watchers on projects and auto refresh of the tree to start like DaemonsMCP.

@@ -5,11 +5,10 @@ using Foothold.Core.Extensions;
 using Foothold.Core.Handlers.Sessions;
 using Foothold.Core.Handlers.Items;
 using Foothold.Core.Models;
+using Foothold.Core.Service;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using System.Security.Cryptography;
-using System.Text;
 
 namespace FootholdApp.Extensions {
   public static class AppExts {
@@ -79,19 +78,11 @@ namespace FootholdApp.Extensions {
       if (_serviceScopeFactory is null) throw new InvalidOperationException("Call Initialize first.");
       await using var scope = _serviceScopeFactory.CreateAsyncScope();
       var context = scope.ServiceProvider.GetRequiredService<FootholdDb>();
-      var existing = await context.Items.FindAsync(new object[] { item.Id }, CancellationToken.None);
-      if (existing == null) throw new InvalidOperationException($"Item with id {item.Id} not found");
-      existing.Name = item.Name;
-      existing.FilePath = item.FilePath;
-      existing.ItemTypeId = item.ItemTypeId;
-      existing.Content = item.Content;
-      existing.ContentHash = string.IsNullOrWhiteSpace(item.Content) ? null :
-        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(item.Content)))[..16];
-      existing.Modified = DateTime.UtcNow;
-      await context.SaveChangesAsync(CancellationToken.None);   // only the changed columns are written
-
-      item.ContentHash = existing.ContentHash;
-      item.Modified = existing.Modified;
+      var session = scope.ServiceProvider.GetRequiredService<IAppSessionService>();
+      var row = await context.SaveItemRow(item.Id, session.SessionId, ChangeLogExt.FromApp,
+        item.Name, item.FilePath, item.ItemTypeId, item.Content);
+      item.ContentHash = row.ContentHash;
+      item.Modified = row.Modified;
     }
 
     /// <summary>Renames and/or rewrites the file on disk, then copies the new row values back to item.</summary>
@@ -99,7 +90,8 @@ namespace FootholdApp.Extensions {
       if (_serviceScopeFactory is null) throw new InvalidOperationException("Call Initialize first.");
       await using var scope = _serviceScopeFactory.CreateAsyncScope();
       var context = scope.ServiceProvider.GetRequiredService<FootholdDb>();
-      var row = await context.SaveFileItem(item.Id, machineId, item.Name, text);
+      var session = scope.ServiceProvider.GetRequiredService<IAppSessionService>();
+      var row = await context.SaveFileItem(item.Id, machineId, session.SessionId, item.Name, text);
       item.Name = row.Name;
       item.FilePath = row.FilePath;
       item.Extension = row.Extension;
@@ -113,13 +105,10 @@ namespace FootholdApp.Extensions {
       if (_serviceScopeFactory is null) throw new InvalidOperationException("Call Initialize first.");
       await using var scope = _serviceScopeFactory.CreateAsyncScope();
       var context = scope.ServiceProvider.GetRequiredService<FootholdDb>();
-      var existing = await context.ItemProperties.FindAsync(new object[] { property.Id }, CancellationToken.None)
-        ?? throw new InvalidOperationException($"Property {property.Id} not found");
-      existing.Value = property.Value;
-      existing.ValueHash = property.Value.ComputeHash();
-      existing.ReferenceItemTypeId = property.ReferenceItemTypeId;   // the reference editor can change this
-      await context.SaveChangesAsync(CancellationToken.None);
-      property.ValueHash = existing.ValueHash;
+      var session = scope.ServiceProvider.GetRequiredService<IAppSessionService>();
+      var row = await context.SavePropertyRow(property.Id, session.SessionId, ChangeLogExt.FromApp,
+        property.Value, property.ReferenceItemTypeId);
+      property.ValueHash = row.ValueHash;
     }
   }
 }

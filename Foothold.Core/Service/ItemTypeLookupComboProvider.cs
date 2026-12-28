@@ -43,14 +43,13 @@ namespace Foothold.Core.Service {
       return $"unknown key {value}";
     }
 
-    private List<ItemLookup>? _typesCache;
+    
 
     /// <summary>The types an item in the tree can have.</summary>
-    public async Task<IEnumerable<ItemLookup>> GetTypesAsync() {
-      if (_typesCache != null) return _typesCache;
+    public async Task<IEnumerable<ItemLookup>> GetTypesAsync() {    
       using var scope = _scopeFactory.CreateScope();
       var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
-      return await mediator.Send(new GetItemsByItemTypeQuery((int)AItemType.ActiveItemTypes));
+      return (await mediator.Send(new GetItemsByItemTypeQuery((int)AItemType.ActiveItemTypes))).ToList();      
     }
 
     /// <summary>For a group such as TodoStatuses, the types in it. For any other type, the items of that type.</summary>

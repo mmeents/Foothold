@@ -2,6 +2,7 @@
 using Foothold.Core.Entities;
 using Foothold.Core.Enums;
 using Foothold.Core.Extensions;
+using Foothold.Core.Handlers.Projects;
 using Foothold.Core.Models;
 using Foothold.Core.Service;
 using FootholdApp.Components;
@@ -49,6 +50,8 @@ namespace FootholdApp {
       tLog.Enabled = true;
       await LoadItemTypesCache();
       await _tree.InitializeAsync();
+      _changesTab.Start();
+      _logViewer.Start();
     }
 
 
@@ -73,6 +76,14 @@ namespace FootholdApp {
       _itemPropertiesTab = new PropertiesTab(_ssf);
       _itemPropertiesTab.OnPostEvent += PropertiesTab_OnPostEvent;
       tcItem.TabPages.Add(_itemPropertiesTab);
+      _changesTab.Error += ex => DoLogMessage("Changes: " + ex.Message);
+      tcRoot.TabPages.Add(_changesTab);
+      _changesTab.ItemsChanged += ids => _ = _tree.RefreshItemsAsync(ids);
+      _logViewer.Error += ex => DoLogMessage("Log viewer: " + ex.Message);
+      tpLogViewer.Controls.Add(_logViewer);
+      var treeMenu = new ContextMenuStrip();
+      treeMenu.Items.Add("Add project folder...", null, async (_, _) => await AddProjectFolderAsync());
+      tvKb.ContextMenuStrip = treeMenu;
     }
 
     private async Task LoadItemTypesCache() {
@@ -92,7 +103,7 @@ namespace FootholdApp {
     private readonly ConcurrentQueue<string> _logQueue = new();
 
     private void DoLogMessage(string message) {
-      _logQueue.Enqueue($"[{DateTime.Now:HH:mm:ss}] {message}");
+      _logQueue.Enqueue($"[{DateTime.UtcNow:HH:mm:ss}] {message}");
     }
 
     private void tLog_Tick(object sender, EventArgs e) {
@@ -280,6 +291,8 @@ namespace FootholdApp {
     #region Properties Tab
     private const int PropertyLabelRight = 130;
     private PropertiesTab _itemPropertiesTab = null!;
+    private readonly ChangesTab _changesTab = new();
+    private readonly LogViewer _logViewer = new();
     private bool HasEdits => ItemTabDirty || _itemPropertiesTab.IsEditing;
 
     private void SetupPropertiesTabForItem(ItemDto item) {
@@ -406,7 +419,18 @@ namespace FootholdApp {
       ItemTabDirty = false;
     }
     #endregion
-
+    #region Project Folders
+    private async Task AddProjectFolderAsync() {
+      using var dialog = new FolderBrowserDialog { Description = "Project folder", UseDescriptionForTitle = true };
+      if (dialog.ShowDialog(this) != DialogResult.OK) return;
+      try {
+        var item = await AppExts.Send(new AddProjectFolderCommand(dialog.SelectedPath));
+        DoLogMessage($"Added project folder {item.Id} {item.FilePath}");
+      } catch (Exception ex) {
+        MessageBox.Show(ex.Message, "Add project folder");
+      }
+    }
+    #endregion
 
   }
 }
