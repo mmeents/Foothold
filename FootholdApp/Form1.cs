@@ -78,12 +78,10 @@ namespace FootholdApp {
       tcItem.TabPages.Add(_itemPropertiesTab);
       _changesTab.Error += ex => DoLogMessage("Changes: " + ex.Message);
       tcRoot.TabPages.Add(_changesTab);
-      _changesTab.ItemsChanged += ids => _ = _tree.RefreshItemsAsync(ids);
+      _changesTab.ItemsChanged += (ids, isRenamed) => _ = isRenamed ? _tree.RefreshAsync() : _tree.RefreshItemsAsync(ids);
       _logViewer.Error += ex => DoLogMessage("Log viewer: " + ex.Message);
       tpLogViewer.Controls.Add(_logViewer);
-      var treeMenu = new ContextMenuStrip();
-      treeMenu.Items.Add("Add project folder...", null, async (_, _) => await AddProjectFolderAsync());
-      tvKb.ContextMenuStrip = treeMenu;
+      _ = new ItemMenu(tvKb, _tree, DoLogMessage);     // the tree keeps it alive through its events
     }
 
     private async Task LoadItemTypesCache() {
@@ -259,12 +257,12 @@ namespace FootholdApp {
         var textChanged = _shownText != null && text != _shownText;
         await AppExts.SaveScannedItemAsync(item, _machineId, textChanged ? text : null);
         if (textChanged) _shownText = text;
-        _inSetupTpItems = true;
-        foreach (Binding b in edFilePath.DataBindings) b.ReadValue();   // the path follows a rename
-        _inSetupTpItems = false;
       } else {
         await AppExts.UpdateItemAsync(item);
       }
+      _inSetupTpItems = true;
+      foreach (Binding b in edFilePath.DataBindings) b.ReadValue();   // the path follows a rename
+      _inSetupTpItems = false;
       _CurrentItemBackup = item.Clone();
       ItemTabDirty = false;
       _pendingFresh = null;
@@ -417,18 +415,6 @@ namespace FootholdApp {
         _selectedNode.Item.ItemTypeId = _CurrentItemBackup.ItemTypeId;
       }
       ItemTabDirty = false;
-    }
-    #endregion
-    #region Project Folders
-    private async Task AddProjectFolderAsync() {
-      using var dialog = new FolderBrowserDialog { Description = "Project folder", UseDescriptionForTitle = true };
-      if (dialog.ShowDialog(this) != DialogResult.OK) return;
-      try {
-        var item = await AppExts.Send(new AddProjectFolderCommand(dialog.SelectedPath));
-        DoLogMessage($"Added project folder {item.Id} {item.FilePath}");
-      } catch (Exception ex) {
-        MessageBox.Show(ex.Message, "Add project folder");
-      }
     }
     #endregion
 

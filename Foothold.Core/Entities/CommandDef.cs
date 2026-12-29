@@ -74,11 +74,13 @@ namespace Foothold.Core.Entities {
     /// <summary>chmod 755 — Make a new folder in a project.</summary>
     CmdAddFolder = 755,
 
-    /*
+    // Names and properties
     /// <summary>201 Created — Update an item's display name.</summary>
     CmdUpdateItemName = 201,
     /// <summary>202 Accepted — Update a custom property on an item.</summary>
     CmdUpdateItemProperty = 202,
+
+    /*
     /// <summary>222 Twin Digits — Clone an existing item.</summary>
     CmdDuplicateItem = 222,
 
@@ -172,6 +174,8 @@ namespace Foothold.Core.Entities {
       ACmd.CmdAppendItemContent => (CmdExts.CmdAppendItemContent, CmdExts.CmdGroupEdit, CmdExts.CmdAppendItemContentDesc),
       ACmd.CmdDeleteItemContentLines => (CmdExts.CmdDeleteItemContentLines, CmdExts.CmdGroupEdit, CmdExts.CmdDeleteItemContentLinesDesc),
       ACmd.CmdUpdateItemContent => (CmdExts.CmdUpdateItemContent, CmdExts.CmdGroupEdit, CmdExts.CmdUpdateItemContentDesc),
+      ACmd.CmdUpdateItemName => (CmdExts.CmdUpdateItemName, CmdExts.CmdGroupEdit, CmdExts.CmdUpdateItemNameDesc),
+      ACmd.CmdUpdateItemProperty => (CmdExts.CmdUpdateItemProperty, CmdExts.CmdGroupEdit, CmdExts.CmdUpdateItemPropertyDesc),
       ACmd.CmdAddFile => (CmdExts.CmdAddFile, CmdExts.CmdGroupEdit, CmdExts.CmdAddFileDesc),
       ACmd.CmdAddFolder => (CmdExts.CmdAddFolder, CmdExts.CmdGroupEdit, CmdExts.CmdAddFolderDesc),
       _ => throw new InvalidOperationException($"{cmd} is missing from ACmdExts.Info.")
@@ -222,6 +226,12 @@ namespace Foothold.Core.Entities {
     public const string CmdUpdateItemContent = "updateItemContent";
     public const string CmdUpdateItemContentDesc = "Overwrites all of an item's content. For anything smaller use replaceContent, " +
       "which can't lose the rest of it.";
+    public const string CmdUpdateItemName = "updateItemName";
+    public const string CmdUpdateItemNameDesc = "Renames any item. A file or folder is renamed on disk too, and what is inside a folder follows. " +
+      "Doesn't move anything, and doesn't change the text of files that mention the old name: find those with searchContent.";
+    public const string CmdUpdateItemProperty = "updateItemProperty";
+    public const string CmdUpdateItemPropertyDesc = "Sets one of an item's properties, by the name getItem lists it under. " +
+      "Where the value comes from a list, such as a todo's Status, give the id. A wrong one is refused with the choices. Passwords can't be set.";
     public const string CmdAddFile = "addFile";
     public const string CmdAddFileDesc = "Makes a new file with its text, in a project folder or a folder inside one. Never overwrites: " +
       "for a file that exists use the edit tools. Returns the new item's id and the ContentHash for its first edit.";

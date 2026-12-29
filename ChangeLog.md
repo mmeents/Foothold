@@ -2,7 +2,12 @@
 ### Note: In early development.
 Being so means changes may evolve drastically between commits and versions. 
 
-### Foothold 1.6.5 121/28/2026 4am signoff.
+
+### Foothold 1.6.6 12/28/2026 
+ - Adds update Name and Property commands to Mcp
+ - Adds Name, Property, Delete, Archive, Refresh context menus to treeview in app.
+
+### Foothold 1.6.5 12/28/2026 4am signoff.
  - Folks this thing is a beast. and operational. 
  - Two forms of logging, Mediator logging that is every request response and every change before and after.
  - logs and app refresh on timers you can sit back and wach it build in the direction you want to go.

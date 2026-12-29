@@ -1,0 +1,110 @@
+using Foothold.Core.Entities;
+using Foothold.Core.Enums;
+using Foothold.Core.Extensions;
+using Foothold.Core.Handlers.ItemTypes;
+using Foothold.Core.Handlers.Pipeline;
+using Foothold.Core.Models;
+using Foothold.Core.Service;
+using MediatR;
+using Microsoft.EntityFrameworkCore;
+using System.Globalization;
+
+namespace Foothold.Core.Handlers.Items {
+
+  /// <summary>
+  /// Sets a property by name. The value goes through the same rules as the app's editor for it, so a lookup only
+  /// takes what its list offers. Passwords are refused.
+  /// </summary>
+  /// <param name="Value">Empty clears it. MCPSharp can't tell that from forgotten, so the result says so.</param>
+  public record UpdateItemPropertyCommand(int ItemId, string? Name, string? Value) : IMcpRequest, IRequest<UpdatedPropertyDto>;
+
+  public class UpdateItemPropertyCommandHandler(FootholdDb context, IMediator mediator, IAppSessionService session)
+    : IRequestHandler<UpdateItemPropertyCommand, UpdatedPropertyDto> {
+
+    private const int MaxListed = 25;
+
+    private sealed record Found(int Id, string Name, int? EditorTypeId, int? DataTypeId, int? ReferenceItemTypeId, bool IsSecret);
+
+    public async Task<UpdatedPropertyDto> Handle(UpdateItemPropertyCommand request, CancellationToken cancellationToken) {
+      const int password = (int)AEditorType.Password;
+      if (!await context.Items.AnyAsync(i => i.Id == request.ItemId && !i.IsArchived, cancellationToken))
+        throw new InvalidOperationException($"Item {request.ItemId} was not found.");
+      var properties = await context.ItemProperties.AsNoTracking()
+        .Where(p => p.ItemId == request.ItemId)
+        .OrderBy(p => p.Rank).ThenBy(p => p.Id)
+        .Select(p => new Found(p.Id, p.Name, p.EditorTypeId, p.ValueDataTypeId, p.ReferenceItemTypeId,
+          p.EditorTypeId == password || (p.ItemPropertyDefault != null && p.ItemPropertyDefault.EditorTypeId == password)))
+        .ToListAsync(cancellationToken);
+
+      var name = request.Name?.Trim() ?? "";
+      var property = properties.FirstOrDefault(p => p.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
+        ?? throw new InvalidOperationException(properties.Count == 0
+          ? $"Item {request.ItemId} has no properties."
+          : $"There is no property named '{name}'. This item has: {string.Join(", ", properties.Select(p => p.Name))}.");
+      if (property.IsSecret) throw new InvalidOperationException($"'{property.Name}' is a secret. Only the owner can set it, in the app.");
+
+      var (value, referenceTypeId) = await Check(request.ItemId, property, request.Value ?? "", cancellationToken);
+      await context.SavePropertyRow(property.Id, session.SessionId, (int)ACmd.CmdUpdateItemProperty, value, referenceTypeId, cancellationToken);
+      return new UpdatedPropertyDto(request.ItemId, property.Name, value, value.Length == 0 ? "The property is now empty." : null);
+    }
+
+    private async Task<(string Value, int? ReferenceTypeId)> Check(int itemId, Found property, string value, CancellationToken cancellationToken) {
+      var trimmed = value.Trim();
+      if (trimmed.Length == 0) return ("", property.ReferenceItemTypeId);
+
+      switch ((AEditorType)(property.EditorTypeId ?? (int)AEditorType.String)) {
+        case AEditorType.Boolean:
+          var isTrue = trimmed == "1" || trimmed.Equals("true", StringComparison.OrdinalIgnoreCase);
+          if (!isTrue && trimmed != "0" && !trimmed.Equals("false", StringComparison.OrdinalIgnoreCase)) throw Wrong("true or false");
+          return (isTrue.ToString(), property.ReferenceItemTypeId);
+
+        case AEditorType.Integer or AEditorType.Decimal:
+          if (property.DataTypeId == (int)ADataType.Decimal || property.EditorTypeId == (int)AEditorType.Decimal) {
+            if (!decimal.TryParse(trimmed, NumberStyles.Number, CultureInfo.InvariantCulture, out var number)) throw Wrong("a number");
+            return (number.ToString(CultureInfo.InvariantCulture), property.ReferenceItemTypeId);
+          }
+          if (!long.TryParse(trimmed, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var whole)
+              || (property.DataTypeId == (int)ADataType.Int && whole != (int)whole)) throw Wrong("a whole number");
+          return (whole.ToString(CultureInfo.InvariantCulture), property.ReferenceItemTypeId);
+
+        case AEditorType.Date:
+          if (!DateTime.TryParse(trimmed, CultureInfo.InvariantCulture, out _)) throw Wrong("a date, such as 2026-12-31");
+          return (trimmed, property.ReferenceItemTypeId);
+
+        case AEditorType.LookupType when trimmed != "0":           // 0 is how some defaults say none
+          await CheckListed(itemId, property, [trimmed], cancellationToken);
+          return (trimmed, property.ReferenceItemTypeId);
+
+        case AEditorType.CmdPicker:
+          var ids = trimmed.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct().ToArray();
+          await CheckListed(itemId, property, ids, cancellationToken);
+          return (string.Join(",", ids), property.ReferenceItemTypeId);
+
+        case AEditorType.Reference when trimmed != "0":
+          var id = int.TryParse(trimmed, out var parsed) ? parsed : throw Wrong("an item id");
+          var typeId = await context.Items.Where(i => i.Id == id && !i.IsArchived)
+            .Select(i => (int?)i.ItemTypeId).FirstOrDefaultAsync(cancellationToken)
+            ?? throw new InvalidOperationException($"'{property.Name}' refers to an item, and item {id} was not found.");
+          return (id.ToString(), typeId);                          // the editor lists the items of this type
+
+        default:
+          return (TextFileWriter.ToLf(value).Replace("\n", Environment.NewLine), property.ReferenceItemTypeId);   // text boxes need \r\n
+      }
+
+      ArgumentException Wrong(string expected) => new($"'{property.Name}' takes {expected}, not '{PageBudget.Cut(trimmed, 100)}'.");
+    }
+
+    // The same query that fills the app's list.
+    private async Task CheckListed(int itemId, Found property, string[] values, CancellationToken cancellationToken) {
+      var options = property.ReferenceItemTypeId is not (null or 0)
+        ? (await mediator.Send(new GetItemsByItemTypeQuery(property.ReferenceItemTypeId.Value, itemId), cancellationToken)).ToList()
+        : [];
+      var allowed = options.Select(o => Convert.ToString(o.Value, CultureInfo.InvariantCulture)).ToHashSet();
+      var wrong = values.FirstOrDefault(v => !allowed.Contains(v));
+      if (wrong == null) return;
+      var list = string.Join(", ", options.Take(MaxListed).Select(o => $"{o.Value} {o.DisplayText}"));
+      throw new ArgumentException($"'{wrong}' is not a choice for '{property.Name}'. " +
+        (options.Count == 0 ? "There is nothing to choose from yet." : $"Give the id of one of: {list}{(options.Count > MaxListed ? ", ..." : "")}."));
+    }
+  }
+}

@@ -14,6 +14,8 @@ namespace Foothold.Core.Extensions {
     public const string ItemType = "ItemType";
     /// <summary>The item is new. Always logged, so an empty file and a folder show up too.</summary>
     public const string Added = "Added";
+    /// <summary>The item was removed in the app. Before has a deleted file's text.</summary>
+    public const string Removed = "Removed";
 
     /// <summary>
     /// Adds a row when the value really changes. The caller saves it: together with the change when that is in the
@@ -24,7 +26,7 @@ namespace Foothold.Core.Extensions {
     public static void AddChange(this FootholdDb context, int itemId, int sessionId, int commandId, string field,
         string? before, string? after, bool secret = false) {
 
-      if ((before ?? "") == (after ?? "") && field != Added) return;
+      if ((before ?? "") == (after ?? "") && field is not (Added or Removed)) return;
       context.ChangeLogs.Add(new ChangeLog {
         ItemId = itemId,
         SessionId = sessionId,

@@ -1,0 +1,147 @@
+using Foothold.Core.Enums;
+using Foothold.Core.Extensions;
+using Foothold.Core.Handlers.Items;
+using Foothold.Core.Handlers.Projects;
+using FootholdApp.Extensions;
+using FootholdApp.Models;
+
+namespace FootholdApp.Components {
+
+  /// <summary>
+  /// The tree's right-click menu. Every entry is one On(...) line in the constructor: its text, the items it is for
+  /// and what it does. The menu is built from those when it opens, so there is nothing to hide, and errors are
+  /// handled here once.
+  /// </summary>
+  public sealed class ItemMenu {
+    private sealed record Entry(int Group, string Text, Func<ItemNode, bool> Fits, Func<ItemNode, Task> Run);
+
+    private static readonly Dictionary<AItemType, string> Labels = new() {
+      [AItemType.DeskModel] = "desk",
+      [AItemType.TodoModel] = "todo",
+      [AItemType.WorkGroupModel] = "work group",
+      [AItemType.DeskRoleModel] = "desk role",
+      [AItemType.TeamMemberModel] = "team member",
+      [AItemType.GitHubCredentialModel] = "GitHub credential"
+    };
+
+    private readonly TreeView _tv;
+    private readonly ItemTreeSync _tree;
+    private readonly Action<string> _log;
+    private readonly ContextMenuStrip _strip = new();
+    private readonly List<Entry> _entries = [];
+    private TreeNode? _clicked;
+
+    public ItemMenu(TreeView tv, ItemTreeSync tree, Action<string> log) {
+      _tv = tv;
+      _tree = tree;
+      _log = log;
+
+      // Groups are separated by a line. Within one, entries keep this order.
+      foreach (var (type, label) in Labels)
+        On(1, $"Add {label}...", n => TypeOf(n).AddableTypes().Contains(type), n => AddChildAsync(n, type, label));
+      On(1, "Add file...", HoldsFiles, AddFileAsync);
+      On(1, "Add folder...", HoldsFiles, AddFolderAsync);
+      On(1, "Add project folder...", n => TypeOf(n) is AItemType.OrganizationModel or AItemType.MachineModel, AddProjectFolderAsync);
+
+      On(2, "Refresh", _ => true, _tree.ReloadAsync);
+
+      On(3, "Delete file...", n => TypeOf(n) == AItemType.RelativeFileModel,
+        n => RemoveAsync(n, "Move this file to the recycle bin?"));
+      On(3, "Delete folder...", n => TypeOf(n) == AItemType.RelativeFolderModel,
+        n => RemoveAsync(n, "Move this folder and everything in it to the recycle bin?"));
+      On(3, "Remove project...", n => TypeOf(n) == AItemType.ProjectFolderModel,
+        n => RemoveAsync(n, "Take this project out of Foothold? Its files stay where they are."));
+      On(3, "Archive...", n => CanArchive(n),
+        n => RemoveAsync(n, "Archive this item and everything below it?"));
+
+      _tv.MouseDown += (_, e) => {
+        if (e.Button != MouseButtons.Right) return;
+        _clicked = _tv.GetNodeAt(e.Location);
+        if (_clicked != null) _tv.SelectedNode = _clicked;       // a tree doesn't do this by itself
+      };
+      _strip.Opening += Strip_Opening;
+      _tv.ContextMenuStrip = _strip;
+    }
+
+    private void On(int group, string text, Func<ItemNode, bool> fits, Func<ItemNode, Task> run) =>
+      _entries.Add(new Entry(group, text, fits, run));
+
+    private void Strip_Opening(object? sender, System.ComponentModel.CancelEventArgs e) {
+      var clicked = _clicked;
+      _clicked = null;                                           // the menu key opens it without a click
+      _strip.Items.Clear();
+      // The selection doesn't follow the click when the user chose to stay with unsaved edits.
+      if (_tv.SelectedNode is not ItemNode { Item: not null } node || (clicked != null && !ReferenceEquals(clicked, node))) {
+        e.Cancel = true;
+        return;
+      }
+      foreach (var group in _entries.Where(x => x.Fits(node)).GroupBy(x => x.Group).OrderBy(g => g.Key)) {
+        if (_strip.Items.Count > 0) _strip.Items.Add(new ToolStripSeparator());
+        foreach (var entry in group) _strip.Items.Add(entry.Text, null, async (_, _) => await RunAsync(entry, node));
+      }
+      e.Cancel = _strip.Items.Count == 0;                        // it starts out cancelled when the menu was empty before
+    }
+
+    private async Task RunAsync(Entry entry, ItemNode node) {
+      var title = entry.Text.TrimEnd('.');
+      try {
+        await entry.Run(node);
+      } catch (Exception ex) {
+        _log($"{title} failed for item {node.Item?.Id}: {ex.Message}");
+        MessageBox.Show(_tv.FindForm(), ex.Message, title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+      }
+    }
+
+    #region Which items
+    private static AItemType TypeOf(ItemNode node) => (AItemType)node.Item!.ItemTypeId;
+
+    private static bool HoldsFiles(ItemNode node) => TypeOf(node) is AItemType.ProjectFolderModel or AItemType.RelativeFolderModel;
+
+    private static bool CanArchive(ItemNode node) {
+      var type = TypeOf(node);
+      var parent = (node.Parent as ItemNode)?.Item?.ItemTypeId;
+      return !type.IsOnDisk() && type != AItemType.ProjectFolderModel && type.CanBeRemoved((AItemType?)parent);
+    }
+    #endregion
+
+    #region What they do
+    private async Task AddChildAsync(ItemNode node, AItemType type, string label) {
+      if (NamePrompt.Ask(_tv.FindForm(), $"Add {label} to {node.Item!.Name}") is not { } name) return;
+      var item = await AppExts.Send(new AddChildItemCommand(node.Item.Id, type, name));
+      await ShowChildAsync(node, item.Id);
+    }
+
+    private async Task AddFileAsync(ItemNode node) {
+      if (NamePrompt.Ask(_tv.FindForm(), $"Add file to {node.Item!.Name}") is not { } name) return;
+      await ShowChildAsync(node, (await AppExts.Send(new AddFileCommand(node.Item.Id, name, ""))).Id);
+    }
+
+    private async Task AddFolderAsync(ItemNode node) {
+      if (NamePrompt.Ask(_tv.FindForm(), $"Add folder to {node.Item!.Name}") is not { } name) return;
+      await ShowChildAsync(node, (await AppExts.Send(new AddFolderCommand(node.Item.Id, name))).Id);
+    }
+
+    private async Task AddProjectFolderAsync(ItemNode node) {
+      using var dialog = new FolderBrowserDialog { Description = "Project folder", UseDescriptionForTitle = true };
+      if (dialog.ShowDialog(_tv.FindForm()) != DialogResult.OK) return;
+      var item = await AppExts.Send(new AddProjectFolderCommand(dialog.SelectedPath));
+      _log($"Added project folder {item.Id} {item.FilePath}");
+    }
+
+    private async Task RemoveAsync(ItemNode node, string question) {
+      var name = node.Item!.Name;
+      var answer = MessageBox.Show(_tv.FindForm(), $"{question}\n\n{node.Item.FilePath ?? name}", name,
+        MessageBoxButtons.OKCancel, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
+      if (answer != DialogResult.OK) return;
+      var count = await AppExts.Send(new RemoveItemCommand(node.Item.Id));
+      _tree.RemoveItem(node.Item.Id);
+      _log($"Removed {name}{(count > 1 ? $" and {count - 1} below it" : "")}.");
+    }
+
+    private async Task ShowChildAsync(ItemNode parent, int itemId) {
+      await _tree.ExpandAsync(parent, fresh: true);
+      if (_tree.FindChild(parent, itemId) is { } child) _tv.SelectedNode = child;
+    }
+    #endregion
+  }
+}

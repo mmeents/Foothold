@@ -44,6 +44,8 @@ namespace Foothold.Core.Handlers.Projects {
       // Held until the commit, so a file that addFile is making right now isn't added here as well.
       await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
       await db.LockScans(session.MachineId, cancellationToken);
+      if (!await db.Items.AnyAsync(i => i.Id == folder.Id && !i.IsArchived, cancellationToken))
+        throw new InvalidOperationException($"Project folder {folder.Id} was just removed.");   // while this waited
       var filter = await db.ReadScanFilter(folder.Id, cancellationToken);
 
       var otherRoots = await db.Items.AsNoTracking()

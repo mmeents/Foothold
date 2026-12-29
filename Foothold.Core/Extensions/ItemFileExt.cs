@@ -16,7 +16,7 @@ namespace Foothold.Core.Extensions {
     /// </summary>
     /// <param name="text">The new text, or null to leave the content alone.</param>
     public static async Task<Item> SaveFileItem(this FootholdDb context, int itemId, int machineId, int sessionId,
-        string name, string? text, CancellationToken cancellationToken = default) {
+        string name, string? text, int commandId = ChangeLogExt.FromApp, CancellationToken cancellationToken = default) {
 
       var row = await context.Items.FirstOrDefaultAsync(i => i.Id == itemId && !i.IsArchived, cancellationToken)
         ?? throw new InvalidOperationException($"Item {itemId} not found.");
@@ -31,22 +31,38 @@ namespace Foothold.Core.Extensions {
       // was written but before the row had the new path, it would archive this item and add another.
       if (name != row.Name) {
         var path = Path.Combine(Path.GetDirectoryName(row.FilePath)!, CheckName(name));
-        if (isFile) File.Move(row.FilePath, path); else Directory.Move(row.FilePath, path);
+        // Held until the commit, so a scan can't see the new name on disk before the rows have it.
+        await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
+        await context.LockScans(machineId, cancellationToken);
+        if (isFile) {
+          File.Move(row.FilePath, path);
+        } else {
+          Directory.Move(row.FilePath, path);
+          // What is below it moved too. Without this an agent couldn't open those files until the next scan.
+          var prefix = ScanFilter.AsPrefix(row.FilePath);
+          var below = await context.Items
+            .Where(i => i.MachineId == machineId && i.FilePath != null && i.FilePath.StartsWith(prefix)
+              && (i.ItemTypeId == (int)AItemType.RelativeFileModel || i.ItemTypeId == (int)AItemType.RelativeFolderModel
+                || i.ItemTypeId == (int)AItemType.ProjectFolderModel))
+            .ToListAsync(cancellationToken);
+          foreach (var item in below) item.FilePath = Path.Combine(path, item.FilePath![prefix.Length..]);
+        }
         // Logged after the move, with the row: a move often fails because the name is taken, and it loses no text.
-        context.AddChange(row.Id, sessionId, ChangeLogExt.FromApp, ChangeLogExt.Name, row.Name, name);
+        context.AddChange(row.Id, sessionId, commandId, ChangeLogExt.Name, row.Name, name);
         row.Name = name;
         row.FilePath = path;
         row.Extension = isFile ? ExtensionOf(name) : null;
         row.Created = File.GetCreationTimeUtc(path);    // Windows can give a reused name its old created time
         row.Indexed = null;
         await context.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
       }
 
       if (text != null) {
         var page = new ItemPageDto { MachineId = row.MachineId, FilePath = row.FilePath };
         var secret = await context.WhyFileBlocked(page, machineId, cancellationToken) != null;
         await TextFileWriter.WriteAsync(row.FilePath, text, async (before, after) => {
-          context.AddChange(row.Id, sessionId, ChangeLogExt.FromApp, ChangeLogExt.Content, before, after, secret);
+          context.AddChange(row.Id, sessionId, commandId, ChangeLogExt.Content, before, after, secret);
           await context.SaveChangesAsync(cancellationToken);
         }, cancellationToken);
         var file = new FileInfo(row.FilePath);

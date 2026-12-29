@@ -81,6 +81,7 @@ namespace FootholdApp.Extensions {
       var session = scope.ServiceProvider.GetRequiredService<IAppSessionService>();
       var row = await context.SaveItemRow(item.Id, session.SessionId, ChangeLogExt.FromApp,
         item.Name, item.FilePath, item.ItemTypeId, item.Content);
+      item.FilePath = row.FilePath;
       item.ContentHash = row.ContentHash;
       item.Modified = row.Modified;
     }

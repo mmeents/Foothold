@@ -21,6 +21,8 @@ namespace Foothold.Core.Tools {
     Task<string> AppendItemContent(int id, string text, string contentHash);
     Task<string> DeleteItemContentLines(int id, int startLine, int endLine, string contentHash);
     Task<string> UpdateItemContent(int id, string text, string contentHash);
+    Task<string> UpdateItemName(int id, string name);
+    Task<string> UpdateItemProperty(int id, string property, string value);
     Task<string> AddFile(int parentId, string name, string text);
     Task<string> AddFolder(int parentId, string name);
   }
@@ -54,6 +56,12 @@ namespace Foothold.Core.Tools {
 
     public Task<string> UpdateItemContent(int id, string text, string contentHash) =>
       RunTool(ACmd.CmdUpdateItemContent, new UpdateItemContentCommand(id, text, contentHash));
+
+    public Task<string> UpdateItemName(int id, string name) =>
+      RunTool(ACmd.CmdUpdateItemName, new UpdateItemNameCommand(id, name));
+
+    public Task<string> UpdateItemProperty(int id, string property, string value) =>
+      RunTool(ACmd.CmdUpdateItemProperty, new UpdateItemPropertyCommand(id, property, value));
 
     public Task<string> AddFile(int parentId, string name, string text) =>
       RunTool(ACmd.CmdAddFile, new AddFileCommand(parentId, name, text));

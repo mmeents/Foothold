@@ -162,6 +162,22 @@ namespace Foothold.Core.Migrations
                         },
                         new
                         {
+                            Id = 201,
+                            Code = "CmdUpdateItemName",
+                            Description = "Renames any item. A file or folder is renamed on disk too, and what is inside a folder follows. Doesn't move anything, and doesn't change the text of files that mention the old name: find those with searchContent.",
+                            Group = "edit",
+                            McpCode = "updateItemName"
+                        },
+                        new
+                        {
+                            Id = 202,
+                            Code = "CmdUpdateItemProperty",
+                            Description = "Sets one of an item's properties, by the name getItem lists it under. Where the value comes from a list, such as a todo's Status, give the id. A wrong one is refused with the choices. Passwords can't be set.",
+                            Group = "edit",
+                            McpCode = "updateItemProperty"
+                        },
+                        new
+                        {
                             Id = 210,
                             Code = "CmdUpdateItemContent",
                             Description = "Overwrites all of an item's content. For anything smaller use replaceContent, which can't lose the rest of it.",

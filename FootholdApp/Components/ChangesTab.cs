@@ -1,4 +1,5 @@
-﻿using Foothold.Core.Handlers.Changes;
+﻿using Foothold.Core.Extensions;
+using Foothold.Core.Handlers.Changes;
 using Foothold.Core.Models;
 using Foothold.Core.Service;
 using FootholdApp.Extensions;
@@ -44,7 +45,8 @@ namespace FootholdApp.Components {
     /// Ids of items that changed since the last poll, in this process or another. For database items this is the
     /// only sign of an agent's edit: there is no file for the watcher to see.
     /// </summary>
-    public event Action<IReadOnlyCollection<int>>? ItemsChanged;
+    /// <remarks>True when a name or path is among the changes: then the paths of items further down changed as well.</remarks>
+    public event Action<IReadOnlyCollection<int>, bool>? ItemsChanged;
 
     public ChangesTab() {
       Text = Title;
@@ -97,13 +99,14 @@ namespace FootholdApp.Components {
           var changes = await AppExts.Send(new GetUnreviewedChangesQuery());
           if (IsDisposed) return;
           var isFirst = _mark == null;           // the tree was loaded just before
-          var changedItems = changes.Where(c => !_known.Contains(c.Id))
-            .SelectMany(c => new[] { c.ItemId, c.ParentId ?? c.ItemId }).ToHashSet();   // a new item isn't in the tree, its parent is
+          var fresh = changes.Where(c => !_known.Contains(c.Id)).ToList();
+          var isRenamed = fresh.Any(c => c.Field is ChangeLogExt.Name or ChangeLogExt.FilePath);
+          var changedItems = fresh.SelectMany(c => new[] { c.ItemId, c.ParentId ?? c.ItemId }).ToHashSet();   // a new item isn't in the tree, its parent is
           _known = changes.Select(c => c.Id).ToHashSet();
           Fill(changes);
           Text = mark.Count == 0 ? Title : $"{Title} ({mark.Count})";
           _mark = mark;
-          if (!isFirst && changedItems.Count > 0) ItemsChanged?.Invoke(changedItems);
+          if (!isFirst && changedItems.Count > 0) ItemsChanged?.Invoke(changedItems, isRenamed);
         }
         _failing = false;
       } catch (Exception ex) {

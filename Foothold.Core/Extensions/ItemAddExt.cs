@@ -110,7 +110,7 @@ namespace Foothold.Core.Extensions {
       };
     }
 
-    private static async Task<bool> IsIgnored(this FootholdDb context, string path, bool isFolder, int machineId,
+    internal static async Task<bool> IsIgnored(this FootholdDb context, string path, bool isFolder, int machineId,
         CancellationToken cancellationToken) {
 
       var projects = await context.Items.AsNoTracking()

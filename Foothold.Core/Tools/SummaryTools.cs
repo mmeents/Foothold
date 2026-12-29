@@ -75,6 +75,19 @@ namespace Foothold.Core.Tools {
       [Description("ContentHash from getItem or the last edit. Required unless the content is empty")] string expectedHash
     ) => await GetTools().UpdateItemContent(itemId, text, expectedHash);
 
+    [McpTool(CmdExts.CmdUpdateItemName, CmdExts.CmdUpdateItemNameDesc)]
+    public static async Task<string> UpdateItemName(
+      [Description("Item id to rename")] int itemId,
+      [Description("The new name. For a file with its extension, no path")] string name
+    ) => await GetTools().UpdateItemName(itemId, name);
+
+    [McpTool(CmdExts.CmdUpdateItemProperty, CmdExts.CmdUpdateItemPropertyDesc)]
+    public static async Task<string> UpdateItemProperty(
+      [Description("Item id that has the property")] int itemId,
+      [Description("The property's name")] string property,
+      [Description("The new value. Empty clears it")] string value
+    ) => await GetTools().UpdateItemProperty(itemId, property, value);
+
     [McpTool(CmdExts.CmdAddFile, CmdExts.CmdAddFileDesc)]
     public static async Task<string> AddFile(
       [Description("Item id of the project folder or folder to put it in")] int parentId,

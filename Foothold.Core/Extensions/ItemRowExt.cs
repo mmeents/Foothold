@@ -1,4 +1,5 @@
-﻿using Foothold.Core.Entities;
+﻿using Foothold.Core.Constants;
+using Foothold.Core.Entities;
 using Foothold.Core.Enums;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Cryptography;
@@ -9,12 +10,27 @@ namespace Foothold.Core.Extensions {
   /// <summary>Saves what lives in the database, each change and its ChangeLog row in one transaction.</summary>
   public static class ItemRowExt {
 
-    /// <summary>For items without a file of their own. Scanned files and folders go through SaveFileItem.</summary>
+    /// <summary>
+    /// For items without a file of their own. Scanned files and folders go through SaveFileItem.
+    /// A new name takes the path along, unless that was changed too, and a new path takes along the paths below it.
+    /// Only the item itself is logged: its FilePath row says what happened to the rest.
+    /// </summary>
     public static async Task<Item> SaveItemRow(this FootholdDb context, int itemId, int sessionId, int commandId,
         string name, string? filePath, int itemTypeId, string? content, CancellationToken cancellationToken = default) {
 
       var row = await context.Items.FirstOrDefaultAsync(i => i.Id == itemId, cancellationToken)
         ?? throw new InvalidOperationException($"Item with id {itemId} not found");
+
+      if (name != row.Name) {
+        if (string.IsNullOrWhiteSpace(name) || name.Length > Cx.NameFieldMaxLength)
+          throw new ArgumentException($"A name needs 1 to {Cx.NameFieldMaxLength} characters.");
+        if (row.ItemTypeId == (int)AItemType.MachineModel)
+          throw new InvalidOperationException("A machine can't be renamed: Foothold finds it by this name when it starts.");
+        if ((filePath ?? "") == (row.FilePath ?? "")) filePath = row.PathAfterRename(name);
+      }
+      if (filePath != row.FilePath && !string.IsNullOrWhiteSpace(filePath) && !string.IsNullOrWhiteSpace(row.FilePath)
+          && row.ItemTypeId != (int)AItemType.ProjectFolderModel)
+        await context.MovePathsBelow(itemId, row.FilePath, filePath, cancellationToken);
 
       void Log(string field, string? before, string? after) =>
         context.AddChange(itemId, sessionId, commandId, field, before, after);
