@@ -1,6 +1,8 @@
+using Foothold.Core.Constants;
 using Foothold.Core.Entities;
 using Foothold.Core.Enums;
 using Foothold.Core.Extensions;
+using Foothold.Core.Handlers.Gateways;
 using Foothold.Core.Handlers.ItemTypes;
 using Foothold.Core.Handlers.Pipeline;
 using Foothold.Core.Models;
@@ -27,8 +29,9 @@ namespace Foothold.Core.Handlers.Items {
 
     public async Task<UpdatedPropertyDto> Handle(UpdateItemPropertyCommand request, CancellationToken cancellationToken) {
       const int password = (int)AEditorType.Password;
-      if (!await context.Items.AnyAsync(i => i.Id == request.ItemId && !i.IsArchived, cancellationToken))
-        throw new InvalidOperationException($"Item {request.ItemId} was not found.");
+      var type = await context.Items.Where(i => i.Id == request.ItemId && !i.IsArchived)
+        .Select(i => (int?)i.ItemTypeId).FirstOrDefaultAsync(cancellationToken)
+        ?? throw new InvalidOperationException($"Item {request.ItemId} was not found.");
       var properties = await context.ItemProperties.AsNoTracking()
         .Where(p => p.ItemId == request.ItemId)
         .OrderBy(p => p.Rank).ThenBy(p => p.Id)
@@ -44,8 +47,19 @@ namespace Foothold.Core.Handlers.Items {
       if (property.IsSecret) throw new InvalidOperationException($"'{property.Name}' is a secret. Only the owner can set it, in the app.");
 
       var (value, referenceTypeId) = await Check(request.ItemId, property, request.Value ?? "", cancellationToken);
+      await CheckGateway(request.ItemId, (AItemType)type, property.Name, value, cancellationToken);
       await context.SavePropertyRow(property.Id, session.SessionId, (int)ACmd.CmdUpdateItemProperty, value, referenceTypeId, cancellationToken);
-      return new UpdatedPropertyDto(request.ItemId, property.Name, value, value.Length == 0 ? "The property is now empty." : null);
+      var note = await mediator.Send(new AfterPropertySaveCommand(request.ItemId, [property.Name], (int)ACmd.CmdUpdateItemProperty), cancellationToken);
+      return new UpdatedPropertyDto(request.ItemId, property.Name, value, note ?? (value.Length == 0 ? "The property is now empty." : null));
+    }
+
+    // Two properties do more than hold a value: one archives, which is the owner's, and one says where a secret is sent.
+    private async Task CheckGateway(int itemId, AItemType type, string name, string value, CancellationToken cancellationToken) {
+      if (type == AItemType.GatewaysModel && !value.AsBoolean() && GatewayKind.All.Any(k => k.Switch == name))
+        throw new InvalidOperationException("Turning a gateway off archives it and its models. Only the owner can do that, in the app.");
+      if (type == AItemType.PresenceLmStudioGatewayModel && name == Cx.ItUrlBase
+          && await context.ItemProperties.AnyAsync(p => p.ItemId == itemId && p.Name == Cx.ItApiToken && p.Value != null && p.Value != "", cancellationToken))
+        throw new InvalidOperationException($"The gateway's {Cx.ItApiToken} is sent to this address. Only the owner can change it, in the app.");
     }
 
     private async Task<(string Value, int? ReferenceTypeId)> Check(int itemId, Found property, string value, CancellationToken cancellationToken) {

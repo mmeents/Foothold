@@ -3,6 +3,14 @@
 Being so means changes may evolve drastically between commits and versions. 
 
 
+### Foothold 1.6.7 12/18/2026
+ - Adds Gateway Syncs for Grok Build, LM Studio and Claude Code.
+ - Starts a Main Buildout Branch to accumulate until project status moves from main first build out to later review and features.
+ - Verified I was able to get the models on Lm Studio, Grok Build and Codes models are hard coded but all are listed.
+ - Verified Credentials are addable, Desk Roles and Desks addable. 
+ - All updates are logged as changes including app users which is wild...
+ - Still need to set up the lines.
+  
 ### Foothold 1.6.6 12/28/2026 
  - Adds update Name and Property commands to Mcp
  - Adds Name, Property, Delete, Archive, Refresh context menus to treeview in app.

@@ -33,6 +33,9 @@ namespace Foothold.Core {
         .SetDefaultKeyLifetime(TimeSpan.FromDays(Cx.KeyLifetimeDays));
 
       services.AddScoped<ICryptoService, CryptoService>();
+      services.AddScoped<IGatewayService, LmStudioGateway>();
+      services.AddScoped<IGatewayService, ClaudeGateway>();
+      services.AddScoped<IGatewayService, GrokGateway>();
       services.AddSingleton<IItemCacheService, ItemCacheService>();
       services.AddSingleton<IItemTypeLookupComboProvider, ItemTypeLookupComboProvider>();
       services.AddSingleton<IAppSessionService, AppSessionService>();     

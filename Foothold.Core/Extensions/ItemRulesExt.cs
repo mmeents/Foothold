@@ -12,13 +12,16 @@ namespace Foothold.Core.Extensions {
       AItemType.DeskRolesModel => [AItemType.DeskRoleModel],
       AItemType.WorkGroupModel => [AItemType.DeskModel, AItemType.WorkGroupModel],
       AItemType.DeskModel => [AItemType.TodoModel],
+      AItemType.PresenceClaudeGatewayModel => [AItemType.PresModelClaudeModel],     // the others list their own
       _ => []
     };
 
-    /// <summary>False for what the first session builds. Only that session does, so nothing would bring it back.</summary>
+    /// <summary>False for what the first session builds, since nothing would bring it back, and for gateways.</summary>
     public static bool CanBeRemoved(this AItemType type, AItemType? parent) => type switch {
       AItemType.OrganizationModel or AItemType.MachineModel => false,
       AItemType.GatewaysModel or AItemType.PresenceAppUiGatewayModel or AItemType.PresModelHumanModel => false,
+      // These follow their switches on the Gateways item.
+      AItemType.PresenceLmStudioGatewayModel or AItemType.PresenceClaudeGatewayModel or AItemType.PresenceGrokGatewayModel => false,
       AItemType.CredentialStoreModel or AItemType.TeamModel or AItemType.DeskRolesModel or AItemType.DeskLogModel => false,
       AItemType.WorkGroupModel => parent != AItemType.MachineModel,
       _ => true

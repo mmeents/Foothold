@@ -16,6 +16,8 @@ namespace Foothold.Core.Extensions {
     public const string Added = "Added";
     /// <summary>The item was removed in the app. Before has a deleted file's text.</summary>
     public const string Removed = "Removed";
+    /// <summary>A gateway's model keys, one a line, before and after a sync.</summary>
+    public const string Models = "Models";
 
     /// <summary>
     /// Adds a row when the value really changes. The caller saves it: together with the change when that is in the
