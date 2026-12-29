@@ -32,6 +32,18 @@ namespace Foothold.Core.Extensions {
     }
 
     /// <summary>
+    /// The path under a new parent. It only follows when it was in the old parent's folder, and a project folder's
+    /// is where the files really are.
+    /// </summary>
+    internal static string? PathAfterMove(this Item row, string? oldParentPath, string? newParentPath) {
+      if (string.IsNullOrWhiteSpace(row.FilePath) || string.IsNullOrWhiteSpace(oldParentPath) || string.IsNullOrWhiteSpace(newParentPath)
+          || row.ItemTypeId == (int)AItemType.ProjectFolderModel) return row.FilePath;
+      var isInside = string.Equals(Path.GetDirectoryName(row.FilePath), Path.TrimEndingDirectorySeparator(oldParentPath),
+        StringComparison.OrdinalIgnoreCase);
+      return isInside ? Path.Combine(newParentPath, Path.GetFileName(row.FilePath)) : row.FilePath;
+    }
+
+    /// <summary>
     /// Moves the paths of everything below an item. Goes by parent, not by path, and stops at project folders:
     /// what is in those is where the disk says it is. The caller saves.
     /// </summary>

@@ -4,6 +4,7 @@ using Foothold.Core.Enums;
 using Foothold.Core.Extensions;
 using Foothold.Core.Handlers.Items;
 using Foothold.Core.Handlers.Projects;
+using Foothold.Core.Handlers.Todos;
 using Foothold.Tests.Support;
 using Microsoft.EntityFrameworkCore;
 
@@ -97,6 +98,56 @@ namespace Foothold.Tests.Handlers.Items {
       await TestHost.Send(new ScanProjectFolderCommand(again.Id));
       Assert.AreEqual(file, await project.IdOf("docs/a.txt"));
     }
+
+    [TestMethod]
+    public async Task RemoveCompleted_LeavesEveryOtherTodo() {
+      var (desk, todos) = await DeskWithEveryStatus();
+      Assert.AreEqual(new ClearedDeskDto(1, 1), await TestHost.Send(new ClearDeskCommand(desk, OnlyCompleted: true)));
+      await ExpectOnDesk(desk, todos.Where(t => t.Key != AItemType.TodoCompleteForward).Select(t => t.Value));
+    }
+
+    [TestMethod]
+    public async Task EmptyDesk_LeavesOnlyWhatIsBeingWorkedOn() {
+      var (desk, todos) = await DeskWithEveryStatus();
+      var attempt = await TestHost.Send(new CreateItemCommand(todos[AItemType.TodoFailedForward], (int)AItemType.TodoAttemptModel,
+        "Take 1", null, null, TestHost.Session.MachineId));
+      Assert.AreEqual(new ClearedDeskDto(4, 1), await TestHost.Send(new ClearDeskCommand(desk, OnlyCompleted: false)));
+      await ExpectOnDesk(desk, [todos[AItemType.TodoInProgress]]);
+      Assert.IsNull(await TestHost.Send(new GetItemQuery(attempt!.Id)), "a todo's attempts go with it");
+      var ids = todos.Values.ToList();
+      Assert.AreEqual(4, await TestHost.Query(db => db.ChangeLogs.CountAsync(c => c.Field == ChangeLogExt.Removed && ids.Contains(c.ItemId))));
+      Assert.AreEqual(new ClearedDeskDto(0, 1), await TestHost.Send(new ClearDeskCommand(desk, OnlyCompleted: false)));
+    }
+
+    [TestMethod]
+    public async Task EmptyDesk_KeepsTheCurrentTodoOnlyWhileItIsOpen() {
+      var desk = await Add(Installed(AItemType.WorkGroupModel), AItemType.DeskModel);
+      var todo = await Add(desk, AItemType.TodoModel);
+      await InApp.Save(desk, Cx.ItCurrentTodo, todo.ToString());
+      Assert.AreEqual(new ClearedDeskDto(0, 1), await TestHost.Send(new ClearDeskCommand(desk, OnlyCompleted: false)));
+      await InApp.Save(todo, Cx.ItStatus, ((int)AItemType.TodoAbortedPushBack).ToString());
+      Assert.AreEqual(new ClearedDeskDto(1, 0), await TestHost.Send(new ClearDeskCommand(desk, OnlyCompleted: false)));
+    }
+
+    [TestMethod]
+    public async Task OnlyADesk_CanBeCleared() =>
+      await Assert.ThrowsAsync<InvalidOperationException>(() =>
+        TestHost.Send(new ClearDeskCommand(Installed(AItemType.WorkGroupModel), OnlyCompleted: false)));
+
+    private static async Task<(int Desk, Dictionary<AItemType, int> Todos)> DeskWithEveryStatus() {
+      var desk = await Add(Installed(AItemType.WorkGroupModel), AItemType.DeskModel);
+      var todos = new Dictionary<AItemType, int>();
+      foreach (var status in new[] { AItemType.TodoNotStarted, AItemType.TodoInProgress, AItemType.TodoCompleteForward,
+          AItemType.TodoAbortedPushBack, AItemType.TodoFailedForward }) {
+        todos[status] = await Add(desk, AItemType.TodoModel);
+        await InApp.Save(todos[status], Cx.ItStatus, ((int)status).ToString());
+      }
+      return (desk, todos);
+    }
+
+    private static async Task ExpectOnDesk(int desk, IEnumerable<int> todos) =>
+      CollectionAssert.AreEquivalent(todos.ToList(),
+        await TestHost.Query(db => db.Items.Where(i => i.ParentId == desk && !i.IsArchived).Select(i => i.Id).ToListAsync()));
 
     private static int Installed(AItemType type) => TestHost.FreshInstall.Single(i => i.Type == type).Id;
 

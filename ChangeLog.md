@@ -2,6 +2,11 @@
 ### Note: General Buildout Branch
 Being so means changes may evolve drastically between commits and versions. 
 
+### Foothold 1.6.11 12/29/2026
+ - No new migrations since 1.6.9 App only changes.
+ - Add Drag N Drop to the app.
+ - Adds EmptyDesk and Remove Completed Todo commands to App.  
+
 ### Foothold 1.6.10 12/29/2026  
  - Checked and verified was able to run all 3 lines, here they are independent. 
  - Now you need to add a desk and todo to provide tool access for them via the checkin tool.  

@@ -65,17 +65,7 @@ namespace Foothold.Core.Handlers.Items {
       context.AddChange(item.Id, session.SessionId, ChangeLogExt.FromApp, ChangeLogExt.Removed, text, null, isSecret);
 
       item.IsArchived = true;
-      var count = 1;
-      var parents = new List<int> { item.Id };
-      while (parents.Count > 0) {
-        var level = parents;
-        var children = await context.Items
-          .Where(i => i.ParentId != null && level.Contains(i.ParentId.Value) && !i.IsArchived)
-          .ToListAsync(cancellationToken);
-        foreach (var child in children) child.IsArchived = true;
-        count += children.Count;
-        parents = children.Select(c => c.Id).ToList();
-      }
+      var count = 1 + await context.ArchiveBelow([item.Id], cancellationToken);
       await context.SaveChangesAsync(cancellationToken);
 
       if (type.IsOnDisk()) Recycle(item.FilePath!, type);                    // before the commit: if it fails, nothing changed

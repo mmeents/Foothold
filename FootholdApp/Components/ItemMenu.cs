@@ -3,6 +3,7 @@ using Foothold.Core.Extensions;
 using Foothold.Core.Handlers.Gateways;
 using Foothold.Core.Handlers.Items;
 using Foothold.Core.Handlers.Projects;
+using Foothold.Core.Handlers.Todos;
 using Foothold.Core.Service;
 using FootholdApp.Extensions;
 using FootholdApp.Models;
@@ -50,6 +51,8 @@ namespace FootholdApp.Components {
       On(2, "Refresh", _ => true, _tree.ReloadAsync);
       On(2, "Sync models", n => GatewayKind.Of(n.Item!.ItemTypeId) != null, SyncModelsAsync);
 
+      On(3, "Remove completed todos", n => TypeOf(n) == AItemType.DeskModel, n => ClearDeskAsync(n, onlyCompleted: true));
+      On(3, "Empty desk...", n => TypeOf(n) is AItemType.DeskModel or AItemType.DeskLogModel, n => ClearDeskAsync(n, onlyCompleted: false));
       On(3, "Delete file...", n => TypeOf(n) == AItemType.RelativeFileModel,
         n => RemoveAsync(n, "Move this file to the recycle bin?"));
       On(3, "Delete folder...", n => TypeOf(n) == AItemType.RelativeFolderModel,
@@ -156,6 +159,19 @@ namespace FootholdApp.Components {
       var count = await AppExts.Send(new RemoveItemCommand(node.Item.Id));
       _tree.RemoveItem(node.Item.Id);
       _log($"Removed {name}{(count > 1 ? $" and {count - 1} below it" : "")}.");
+    }
+
+    private async Task ClearDeskAsync(ItemNode node, bool onlyCompleted) {
+      var name = node.Item!.Name;
+      if (!onlyCompleted) {
+        var answer = MessageBox.Show(_tv.FindForm(), "Archive every todo on this desk, finished or not? One that is being worked on stays.", name,
+          MessageBoxButtons.OKCancel, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
+        if (answer != DialogResult.OK) return;
+      }
+      var result = await AppExts.Send(new ClearDeskCommand(node.Item.Id, onlyCompleted));
+      var working = result.Working > 0 ? $" {result.Working} in progress stayed." : "";
+      _log($"Archived {result.Archived} {(onlyCompleted ? "completed " : "")}todos of {name}.{working}");
+      if (result.Archived > 0) await _tree.ReloadAsync(node);
     }
 
     private async Task ShowChildAsync(ItemNode parent, int itemId) {

@@ -91,6 +91,7 @@ namespace Foothold.Core.Extensions {
     public static bool IsFolderType(this int itemTypeId) {      
       return itemTypeId switch {
         (int)AItemType.OrganizationModel => true,
+        (int)AItemType.MachineModel => true,
         (int)AItemType.DeskRolesModel => true,
         (int)AItemType.TeamModel => true,
         (int)AItemType.WorkGroupModel => true,
@@ -104,6 +105,7 @@ namespace Foothold.Core.Extensions {
     public static bool IsAParentFolder(this int itemTypeId) {
       return itemTypeId switch {
         //(int)AItemType.OrganizationModel => true,
+        (int)AItemType.MachineModel => true,
         (int)AItemType.DeskRolesModel => true,
         (int)AItemType.TeamModel => true,
         (int)AItemType.WorkGroupModel => true,

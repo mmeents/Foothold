@@ -14,6 +14,7 @@ using System.Collections.Concurrent;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Text;
+using System.Windows.Shapes;
 
 namespace FootholdApp {
   public partial class Form1 : Form {
@@ -92,6 +93,7 @@ namespace FootholdApp {
       _logViewer.Error += ex => DoLogMessage("Log viewer: " + ex.Message);
       tpLogViewer.Controls.Add(_logViewer);
       _ = new ItemMenu(tvKb, _tree, DoLogMessage);     // the tree keeps it alive through its events
+      _ = new ItemDragDrop(tvKb, _tree, DoLogMessage, () => HasEdits);
     }
 
     private async Task LoadItemTypesCache() {
@@ -265,8 +267,9 @@ namespace FootholdApp {
       if (IsScanned(item)) {
         var text = edContent.Text;
         var textChanged = _shownText != null && text != _shownText;
-        await AppExts.SaveScannedItemAsync(item, _machineId, textChanged ? text : null);
-        if (textChanged) _shownText = text;
+        var fileText = textChanged ? TabKeeper.Restore(_fileText, _shownText!, text) : null;
+        await AppExts.SaveScannedItemAsync(item, _machineId, fileText);
+        if (fileText != null) (_fileText, _shownText) = (fileText, text);
       } else {
         await AppExts.UpdateItemAsync(item);
       }
@@ -326,6 +329,7 @@ namespace FootholdApp {
 
     private bool _inSetupTpItems = false;
     private string? _shownText = null;     // a file's text as the editor holds it after loading; null = not editable
+    private string _fileText = "";         // the same text as it is in the file, with its tabs
 
     // Its name, path and text come from the disk rather than the database.
     private static bool IsScanned(ItemDto item) => !string.IsNullOrEmpty(item.FilePath)
@@ -385,9 +389,11 @@ namespace FootholdApp {
         edContent.Text = text ?? "";
         edContent.ClearUndo();
         if (text != null) {
-          // The editor may turn tabs into spaces on load. Saving that would change lines nobody touched.
-          if (TextFileWriter.SameText(edContent.Text, text)) _shownText = edContent.Text;
-          else problem = "Read only: the editor changed the text on loading, probably its tabs.";
+          // The editor turns tabs into spaces on load, and TabKeeper puts them back on saving. It can't undo anything
+          // else, and saving that would change lines nobody touched.
+          var shown = edContent.Text;
+          if (TabKeeper.Fits(text, shown)) (_fileText, _shownText) = (text, shown);
+          else problem = "Read only: the editor changed more than the tabs on loading.";
         }
         edContent.ReadOnly = _shownText == null;
         if (problem != null) lbSelectedDetails.Text += $" - {problem}";
@@ -431,45 +437,16 @@ namespace FootholdApp {
 
     #region Settings Tab
     private void lbGrokLaunch_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e) {
-      // Open the folder containing the Grok executable settings.  Grok should be configured in your path. 
-      try {
-        var grokPath = AppPathExt.GrokWorkingPath;
-
-        if (grokPath != null) {
-          Process.Start(new ProcessStartInfo() {
-            FileName = grokPath,
-            UseShellExecute = true,
-            Verb = "open"
-          });
-        } else {
-          MessageBox.Show("Could not determine the folder path for the Grok executable to start.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-        }
-
-      } catch (Exception ex) {
-        DoLogMessage(ex.Message + " Error opening Grok executable folder.");
-        MessageBox.Show("An error occurred while trying to open the Grok executable folder. Please check the logs for details.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-      }
+      LaunchFolderExt.LaunchFolder(true, AppPathExt.GrokWorkingPath);     
     }
 
     private void lbClaudeLaunch_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e) {
       // Open the folder containing the Claude executable settings.  Claude should be configured in your path. 
-      try {
-        var claudePath = AppPathExt.ClaudeWorkingPath;
+      LaunchFolderExt.LaunchFolder(true, AppPathExt.ClaudeWorkingPath);      
+    }
 
-        if (claudePath != null) {
-          Process.Start(new ProcessStartInfo() {
-            FileName = claudePath,
-            UseShellExecute = true,
-            Verb = "open"
-          });
-        } else {
-          MessageBox.Show("Could not determine the folder path for the Claude executable to start.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-        }
-
-      } catch (Exception ex) {
-        DoLogMessage(ex.Message + " Error opening Claude executable folder.");
-        MessageBox.Show("An error occurred while trying to open the Claude executable folder. Please check the logs for details.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-      }
+    private void btnBrowse_Click(object sender, EventArgs e) {
+      LaunchFolderExt.LaunchFolder(_selectedNode?.Item?.ItemTypeId.IsAParentFolder() ?? false, edFilePath.Text);
     }
 
     #endregion
