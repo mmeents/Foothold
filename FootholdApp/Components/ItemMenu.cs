@@ -1,7 +1,9 @@
 using Foothold.Core.Enums;
 using Foothold.Core.Extensions;
+using Foothold.Core.Handlers.Gateways;
 using Foothold.Core.Handlers.Items;
 using Foothold.Core.Handlers.Projects;
+using Foothold.Core.Service;
 using FootholdApp.Extensions;
 using FootholdApp.Models;
 
@@ -21,7 +23,8 @@ namespace FootholdApp.Components {
       [AItemType.WorkGroupModel] = "work group",
       [AItemType.DeskRoleModel] = "desk role",
       [AItemType.TeamMemberModel] = "team member",
-      [AItemType.GitHubCredentialModel] = "GitHub credential"
+      [AItemType.GitHubCredentialModel] = "GitHub credential",
+      [AItemType.PresModelClaudeModel] = "Claude model"
     };
 
     private readonly TreeView _tv;
@@ -44,6 +47,7 @@ namespace FootholdApp.Components {
       On(1, "Add project folder...", n => TypeOf(n) is AItemType.OrganizationModel or AItemType.MachineModel, AddProjectFolderAsync);
 
       On(2, "Refresh", _ => true, _tree.ReloadAsync);
+      On(2, "Sync models", n => GatewayKind.Of(n.Item!.ItemTypeId) != null, SyncModelsAsync);
 
       On(3, "Delete file...", n => TypeOf(n) == AItemType.RelativeFileModel,
         n => RemoveAsync(n, "Move this file to the recycle bin?"));
@@ -126,6 +130,14 @@ namespace FootholdApp.Components {
       if (dialog.ShowDialog(_tv.FindForm()) != DialogResult.OK) return;
       var item = await AppExts.Send(new AddProjectFolderCommand(dialog.SelectedPath));
       _log($"Added project folder {item.Id} {item.FilePath}");
+    }
+
+    private async Task SyncModelsAsync(ItemNode node) {
+      var name = node.Item!.Name;
+      _log($"Listing the models of {name}...");
+      var result = await AppExts.Send(new SyncGatewayModelsCommand(node.Item.Id));
+      _log($"{name} has {result.Total} models: {result.Added} new, {result.Returned} back, {result.Archived} gone.");
+      await _tree.ReloadAsync(node);
     }
 
     private async Task RemoveAsync(ItemNode node, string question) {

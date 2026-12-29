@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel;
+using Foothold.Core.Handlers.Gateways;
 using Foothold.Core.Interfaces;
 using Foothold.Core.Models;
 using FootholdApp.Editors;
@@ -117,16 +118,35 @@ namespace FootholdApp.Components {
     /// <summary>False when something could not be saved. The user has been told why.</summary>
     public async Task<bool> SaveAsync() {
       if (ItemProps == null) return true;
+      var itemId = ItemProps.FirstOrDefault()?.ItemId ?? 0;
+      var saved = new List<string>();
+      var isSaved = await SaveFieldsAsync(ItemProps, saved);
+      if (saved.Count > 0) await AfterSaveAsync(itemId, saved);      // also when a later one failed: these won't be saved again
+      if (isSaved) DoOnPostEvent();
+      return isSaved;
+    }
+
+    // Some properties do something, such as turning a gateway on. That can take a while when it lists its models.
+    private static async Task AfterSaveAsync(int itemId, List<string> names) {
       try {
-        foreach (var field in ItemProps) {
+        if (await AppExts.Send(new AfterPropertySaveCommand(itemId, names)) is { } note)
+          MessageBox.Show(note, "Properties saved", MessageBoxButtons.OK, MessageBoxIcon.Information);
+      } catch (Exception ex) {
+        MessageBox.Show($"The properties are saved, but what follows from them failed: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+      }
+    }
+
+    private async Task<bool> SaveFieldsAsync(List<ItemPropertyDto> fields, List<string> saved) {
+      try {
+        foreach (var field in fields) {
           if (!_propertyEditors.TryGetValue(field.Id, out var editor) || !editor.Modified) continue;  // hidden fields have no editor
           editor.CommitToField();
           editor.Modified = true;              // until it is really saved
           await AppExts.SavePropertyAsync(field);
           editor.Modified = false;
+          saved.Add(field.Name);
         }
         SetEditingMode(false);
-        DoOnPostEvent();
         return true;
       } catch (Exception ex) {
         MessageBox.Show($"Error updating item properties: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);

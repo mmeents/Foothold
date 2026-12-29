@@ -9,6 +9,7 @@ using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 
 // The tests share one database and one session, so they run one at a time.
@@ -55,6 +56,10 @@ namespace Foothold.Tests.Support {
       var services = new ServiceCollection();
       services.AddLogging();
       services.AddFootholdCore<FootholdDb>(configuration);
+      services.RemoveAll<IGatewayService>();
+      services.AddSingleton<IGatewayService>(FakeGateway.LmStudio);
+      services.AddSingleton<IGatewayService>(FakeGateway.Grok);
+      services.AddSingleton<IGatewayService, ClaudeGateway>();     // the real one: its list is in the code
       _services = services.BuildServiceProvider();
 
       using (var scope = Services.CreateScope()) {
