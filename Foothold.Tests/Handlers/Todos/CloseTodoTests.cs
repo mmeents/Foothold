@@ -29,7 +29,7 @@ namespace Foothold.Tests.Handlers.Todos {
       await Set(_desk, Cx.ItOnPushbackSendTo, _back.ToString());
       await Set(_todo, Cx.ItUserPromptTemplate, "Do {{model.todo.name}} well.");
       await Set(_todo, Cx.ItStatus, ((int)AItemType.TodoInProgress).ToString());
-      await Set(_desk, Cx.ItCurrentTodo, _todo.ToString());
+      await InApp.Save(_desk, Cx.ItCurrentTodo, _todo.ToString());
       _attempt = (await TestHost.Send(new CreateItemCommand(_todo, (int)AItemType.TodoAttemptModel, "Take 1", null, null)))!.Id;
     }
 
@@ -119,7 +119,7 @@ namespace Foothold.Tests.Handlers.Todos {
 
     [TestMethod]
     public async Task Fail_WorksOffTheDeskAndLeavesTheNextForTheOwner() {
-      await Set(_desk, Cx.ItCurrentTodo, "");
+      await InApp.Save(_desk, Cx.ItCurrentTodo, "");
       var result = await TestHost.Send(new FailTodoCommand(_todo, "Three takes."));
       await AssertClosed(AItemType.TodoFailedForward, "Three takes.");
       var next = await TestHost.Load(result.NextTodoId!.Value);

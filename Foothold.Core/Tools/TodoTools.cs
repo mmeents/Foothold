@@ -5,9 +5,14 @@ using System.ComponentModel;
 
 namespace Foothold.Core.Tools {
 
-  /// <summary>How an agent ends the todo it was given.</summary>
+  /// <summary>How an agent starts and ends the todo it was given.</summary>
   public class TodoTools {
     private static ISummaryToolsHandler GetTools() => DiBridgeService.GetService<ISummaryToolsHandler>();
+
+    [McpTool(CmdExts.CmdCheckIn, CmdExts.CmdCheckInDesc)]
+    public static async Task<string> CheckIn(
+      [Description("Id of the todo you were given")] int todoId
+    ) => await GetTools().CheckIn(todoId);
 
     [McpTool(CmdExts.CmdCompleteTodo, CmdExts.CmdCompleteTodoDesc)]
     public static async Task<string> CompleteTodo(

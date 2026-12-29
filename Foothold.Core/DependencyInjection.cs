@@ -38,7 +38,8 @@ namespace Foothold.Core {
       services.AddScoped<IGatewayService, GrokGateway>();
       services.AddSingleton<IItemCacheService, ItemCacheService>();
       services.AddSingleton<IItemTypeLookupComboProvider, ItemTypeLookupComboProvider>();
-      services.AddSingleton<IAppSessionService, AppSessionService>();     
+      services.AddSingleton<IAppSessionService, AppSessionService>();
+      services.AddSingleton<ToolGuard>();
 
       services.AddHostedService<MediatorLogHostedService>();
       return services;

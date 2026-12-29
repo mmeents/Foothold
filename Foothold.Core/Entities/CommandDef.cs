@@ -80,6 +80,9 @@ namespace Foothold.Core.Entities {
     /// <summary>202 Accepted — Update a custom property on an item.</summary>
     CmdUpdateItemProperty = 202,
 
+    /// <summary>100 Continue — Start on a todo, which unlocks the desk's tools.</summary>
+    CmdCheckIn = 100,
+
     // Closing a todo (4xx Approvals & Rejections). Failing one is only done by the line that runs them.
     /// <summary>401 Cleared (#1) — Pass quality review.</summary>
     CmdReviewPass = 401,
@@ -180,6 +183,7 @@ namespace Foothold.Core.Entities {
       ACmd.CmdUpdateItemProperty => (CmdExts.CmdUpdateItemProperty, CmdExts.CmdGroupEdit, CmdExts.CmdUpdateItemPropertyDesc),
       ACmd.CmdAddFile => (CmdExts.CmdAddFile, CmdExts.CmdGroupEdit, CmdExts.CmdAddFileDesc),
       ACmd.CmdAddFolder => (CmdExts.CmdAddFolder, CmdExts.CmdGroupEdit, CmdExts.CmdAddFolderDesc),
+      ACmd.CmdCheckIn => (CmdExts.CmdCheckIn, CmdExts.CmdGroupTodo, CmdExts.CmdCheckInDesc),
       ACmd.CmdCompleteTodo => (CmdExts.CmdCompleteTodo, CmdExts.CmdGroupTodo, CmdExts.CmdCompleteTodoDesc),
       ACmd.CmdRejectTodo => (CmdExts.CmdRejectTodo, CmdExts.CmdGroupTodo, CmdExts.CmdRejectTodoDesc),
       ACmd.CmdReviewPass => (CmdExts.CmdReviewPass, CmdExts.CmdGroupTodo, CmdExts.CmdReviewPassDesc),
@@ -197,7 +201,7 @@ namespace Foothold.Core.Entities {
     public const string CmdGroupQuery = "query";
 
     public const string CmdHelp = "help";
-    public const string CmdHelpDesc = "Explains how Foothold is organized and which tool to use. Start here.";
+    public const string CmdHelpDesc = "Explains how Foothold is organized and which tool to use.";
     public const string CmdListProjects = "listProjects";
     public const string CmdListProjectsDesc = "Lists the project folders on every machine, with their ids.";
     public const string CmdSearch = "search";
@@ -245,6 +249,9 @@ namespace Foothold.Core.Entities {
     public const string CmdAddFolderDesc = "Makes a new folder in a project folder or a folder inside one. Returns its id, which addFile takes as parentId.";
 
     public const string CmdGroupTodo = "todo";
+    public const string CmdCheckIn = "checkIn";
+    public const string CmdCheckInDesc = "Start here with the id of the todo you were given. Returns your instructions and unlocks the tools you need for it. " +
+      "Until then every other tool is locked, except help. The tools lock again when you close the todo.";
     public const string CmdCompleteTodo = "completeTodo";
     public const string CmdCompleteTodoDesc = "Closes the todo you are working on as done, and sends a new one with your note to the next desk. " +
       "Call it once, when all the work is finished. Give producedItemId if you made one item that the next desk should work on.";

@@ -10,16 +10,16 @@ namespace Foothold.Core.Handlers.Todos {
 
   /// <summary>The work is done: a new todo with the note goes to the desk's OnSuccessTo.</summary>
   /// <param name="ProducedItemId">What the next desk should work on. 0 keeps this todo's own RefItem.</param>
-  public record CompleteTodoCommand(int TodoId, string? Note, int ProducedItemId = 0) : IMcpRequest, IRequest<ClosedTodoDto>;
+  public record CompleteTodoCommand(int TodoId, string? Note, int ProducedItemId = 0) : IClosesTodo, IMcpRequest, IRequest<ClosedTodoDto>;
 
   /// <summary>It can't be done as asked: a new todo with the reason goes to the desk's OnPushbackTo.</summary>
-  public record RejectTodoCommand(int TodoId, string? Reason) : IMcpRequest, IRequest<ClosedTodoDto>;
+  public record RejectTodoCommand(int TodoId, string? Reason) : IClosesTodo, IMcpRequest, IRequest<ClosedTodoDto>;
 
   /// <summary>Like complete, but sends the original request along.</summary>
-  public record ReviewPassCommand(int TodoId, string? Notes) : IMcpRequest, IRequest<ClosedTodoDto>;
+  public record ReviewPassCommand(int TodoId, string? Notes) : IClosesTodo, IMcpRequest, IRequest<ClosedTodoDto>;
 
   /// <summary>Like reject, but sends the original request along.</summary>
-  public record ReviewFailCommand(int TodoId, string? Notes, string? ChangeRequest) : IMcpRequest, IRequest<ClosedTodoDto>;
+  public record ReviewFailCommand(int TodoId, string? Notes, string? ChangeRequest) : IClosesTodo, IMcpRequest, IRequest<ClosedTodoDto>;
 
   /// <summary>
   /// Gives up on a todo that no operator closed. For the line that runs them, so there is no tool for it. It always

@@ -3,8 +3,6 @@ using Foothold.Core.Entities;
 using Foothold.Core.Enums;
 using Foothold.Core.Extensions;
 using Foothold.Core.Handlers.Items;
-using Foothold.Core.Handlers.Templates;
-using Foothold.Core.Models;
 using Foothold.Core.Service;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -47,7 +45,7 @@ namespace Foothold.Core.Handlers.Todos {
       var desk = todo.Parent;
 
       var status = (AItemType)todo.PropInt(Cx.ItStatus);
-      if (status is not (AItemType.TodoNotStarted or AItemType.TodoInProgress)) {
+      if (!status.IsOpenTodo()) {
         if (!closing.IsForced) throw new InvalidOperationException($"Todo {todo.Id} is already closed: {status}.");
         AddReason(todo, closing);
         await context.SaveChangesAsync(cancellationToken);
@@ -106,8 +104,8 @@ namespace Foothold.Core.Handlers.Todos {
     private protected async Task<string> OriginalRequest(Working work) {
       var sent = work.Attempt?.Prop(Cx.ItUserPrompt) ?? "";
       if (sent.Length > 0) return sent;
-      var template = work.Todo.Properties.FirstOrDefault(p => p.Name == Cx.ItUserPromptTemplate);
-      return string.IsNullOrWhiteSpace(template?.Value) ? work.Todo.Name : await mediator.Send(new RenderFieldTemplate(template.ToDto()));
+      var prompt = await mediator.RenderProp(work.Todo, Cx.ItUserPromptTemplate);
+      return prompt.Length == 0 ? work.Todo.Name : prompt;
     }
 
     private protected static string Describe(Item item) => $"{(AItemType)item.ItemTypeId} item Id:{item.Id} {item.Name}";

@@ -154,6 +154,14 @@ namespace Foothold.Core.Migrations
                     b.HasData(
                         new
                         {
+                            Id = 100,
+                            Code = "CmdCheckIn",
+                            Description = "Start here with the id of the todo you were given. Returns your instructions and unlocks the tools you need for it. Until then every other tool is locked, except help. The tools lock again when you close the todo.",
+                            Group = "todo",
+                            McpCode = "checkIn"
+                        },
+                        new
+                        {
                             Id = 200,
                             Code = "CmdGetItem",
                             Description = "Reads any item by id: a file's text, a folder's contents, a todo, and its properties. Long items come in pages. Call again with startLine = NextLine or startNode = NextNode until they are gone. ContentHash is what the edit tools take as expectedHash.",
@@ -292,7 +300,7 @@ namespace Foothold.Core.Migrations
                         {
                             Id = 911,
                             Code = "CmdHelp",
-                            Description = "Explains how Foothold is organized and which tool to use. Start here.",
+                            Description = "Explains how Foothold is organized and which tool to use.",
                             Group = "query",
                             McpCode = "help"
                         });
