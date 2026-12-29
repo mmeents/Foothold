@@ -16,11 +16,13 @@ namespace Foothold.Core.Handlers.Todos {
   /// </summary>
   public record CheckInCommand(int TodoId) : IMcpRequest, IRequest<CheckedInDto>;
 
+  /// <param name="Role">The desk's role, which the tools come from.</param>
   /// <param name="Instructions">From the operator and the desk: how to work.</param>
   /// <param name="Request">From the todo: what to do.</param>
   /// <param name="RefItemId">The item that the todo is about.</param>
   /// <param name="Tools">What is unlocked until the todo is closed.</param>
-  public record CheckedInDto(int TodoId, string Name, string Desk, string Instructions, string Request, int? RefItemId, IReadOnlyList<string> Tools);
+  public record CheckedInDto(int TodoId, string Name, string Desk, string Role, string Instructions, string Request, int? RefItemId,
+    IReadOnlyList<string> Tools);
 
   public class CheckInCommandHandler(FootholdDb context, IMediator mediator, IAppSessionService session, ToolGuard guard)
     : IRequestHandler<CheckInCommand, CheckedInDto> {
@@ -37,15 +39,12 @@ namespace Foothold.Core.Handlers.Todos {
       guard.TodoId = todo.Id;
       await mediator.Publish(new ItemsChangedNotification([todo.ParentId!.Value]), cancellationToken);
 
-      var operatorId = todo.Parent!.PropInt(Cx.ItOperator);
-      var member = await context.Items.AsNoTracking().Include(i => i.Properties)
-        .FirstOrDefaultAsync(i => i.Id == operatorId && !i.IsArchived, cancellationToken);
-      var parts = new[] { member?.Prop(Cx.ItSystemPrompt), await mediator.RenderProp(todo.Parent!, Cx.ItSystemPromptTemplate, cancellationToken) };
-      var prompt = await mediator.RenderProp(todo, Cx.ItUserPromptTemplate, cancellationToken);
+      var (instructions, prompt) = await context.BuildPrompts(mediator, todo, cancellationToken);
       var refItemId = todo.PropInt(Cx.ItReferenceItem);
-      return new CheckedInDto(todo.Id, todo.Name, todo.Parent!.Name,
-        string.Join(Environment.NewLine, parts.Where(p => !string.IsNullOrWhiteSpace(p))),
-        prompt.Length == 0 ? todo.Name : prompt, refItemId == 0 ? null : refItemId, tools.Select(t => t.McpCode()).ToList());
+      var roleId = todo.Parent!.PropInt(Cx.ItDeskRole);
+      var role = await context.Items.Where(i => i.Id == roleId).Select(i => i.Name).FirstOrDefaultAsync(cancellationToken);
+      return new CheckedInDto(todo.Id, todo.Name, todo.Parent!.Name, role ?? "",
+        instructions, prompt, refItemId == 0 ? null : refItemId, tools.Select(t => t.McpCode()).ToList());
     }
   }
 }

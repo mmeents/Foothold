@@ -1,4 +1,5 @@
 using Foothold.Core.Service;
+using System.Text.Json;
 
 namespace Foothold.Tests.Service {
 
@@ -24,6 +25,33 @@ namespace Foothold.Tests.Service {
       CollectionAssert.AreEqual(new[] { "maker/one", "maker/two" }, models.Select(m => m.Key).ToArray());
       CollectionAssert.AreEqual(new[] { "One", "maker/two" }, models.Select(m => m.Name).ToArray());
       StringAssert.Contains(models[0].Details, "4096");
+    }
+
+    [TestMethod]
+    public void LmStudio_AsksForTheToolsAndReadsTheAnswer() {
+      using var body = JsonDocument.Parse(LmStudioGateway.ChatBody("maker/one", 4096, "Check in with \"5\"."));
+      var root = body.RootElement;
+      Assert.AreEqual("Check in with \"5\".", root.GetProperty("input").GetString());
+      Assert.AreEqual(4096, root.GetProperty("context_length").GetInt32());
+      Assert.AreEqual("plugin", root.GetProperty("integrations")[0].GetProperty("type").GetString());
+      Assert.AreEqual("mcp/footholdmcp", root.GetProperty("integrations")[0].GetProperty("id").GetString());
+      Assert.IsFalse(LmStudioGateway.ChatBody("maker/one", 0, "x").Contains("context_length"));
+
+      Assert.AreEqual("Done.", LmStudioGateway.ParseAnswer("""
+        {"output":[{"type":"reasoning","content":"Hm."},{"type":"tool_call","tool":"checkIn"},{"type":"message","content":"Done."}]}
+        """));
+    }
+
+    /// <summary>The built-in tools work in any folder, so an agent with those isn't kept to its desk's role.</summary>
+    [TestMethod]
+    public void Claude_OnlyGetsFootholdsTools() {
+      foreach (var skip in new[] { true, false }) {
+        var arguments = ClaudeGateway.ChatArguments("some-model", "x.json", skip).ToList();
+        Assert.AreEqual("", arguments[arguments.IndexOf("--tools") + 1]);
+        Assert.IsTrue(arguments.Contains("--strict-mcp-config"));
+        Assert.AreEqual("mcp__footholdmcp__*", arguments[arguments.IndexOf("--allowedTools") + 1]);
+        Assert.AreEqual(skip, arguments.Contains("--dangerously-skip-permissions"));
+      }
     }
   }
 }

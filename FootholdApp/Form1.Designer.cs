@@ -49,6 +49,10 @@
       tpHtml = new TabPage();
       lbSelectedDetails = new TextBox();
       tpSettings = new TabPage();
+      label8 = new Label();
+      lbGrokLaunch = new LinkLabel();
+      label5 = new Label();
+      lbClaudeLaunch = new LinkLabel();
       tpLogViewer = new TabPage();
       edLog = new FastColoredTextBoxNS.FastColoredTextBox();
       pnlLogTop = new Panel();
@@ -69,6 +73,7 @@
       tcItem.SuspendLayout();
       tpItemContent.SuspendLayout();
       ((System.ComponentModel.ISupportInitialize)edContent).BeginInit();
+      tpSettings.SuspendLayout();
       ((System.ComponentModel.ISupportInitialize)edLog).BeginInit();
       pnlLogTop.SuspendLayout();
       SuspendLayout();
@@ -390,7 +395,6 @@
       edContent.DisabledColor = Color.FromArgb(100, 180, 180, 180);
       edContent.Dock = DockStyle.Fill;
       edContent.FindForm = null;
-      edContent.Font = new Font("Courier New", 9.75F);
       edContent.GoToForm = null;
       edContent.Hotkeys = resources.GetString("edContent.Hotkeys");
       edContent.IsReplaceMode = false;
@@ -431,12 +435,56 @@
       // 
       // tpSettings
       // 
+      tpSettings.Controls.Add(label8);
+      tpSettings.Controls.Add(lbGrokLaunch);
+      tpSettings.Controls.Add(label5);
+      tpSettings.Controls.Add(lbClaudeLaunch);
       tpSettings.Location = new Point(4, 29);
       tpSettings.Name = "tpSettings";
       tpSettings.Size = new Size(680, 518);
       tpSettings.TabIndex = 2;
       tpSettings.Text = "Settings";
       tpSettings.UseVisualStyleBackColor = true;
+      // 
+      // label8
+      // 
+      label8.AutoSize = true;
+      label8.Location = new Point(39, 94);
+      label8.Name = "label8";
+      label8.Size = new Size(433, 20);
+      label8.TabIndex = 27;
+      label8.Text = "The Grok Build Gateway launches Claude in the following folder:";
+      // 
+      // lbGrokLaunch
+      // 
+      lbGrokLaunch.AutoSize = true;
+      lbGrokLaunch.Location = new Point(56, 113);
+      lbGrokLaunch.Name = "lbGrokLaunch";
+      lbGrokLaunch.Size = new Size(99, 20);
+      lbGrokLaunch.TabIndex = 26;
+      lbGrokLaunch.TabStop = true;
+      lbGrokLaunch.Text = "lbGrokLaunch";
+      lbGrokLaunch.LinkClicked += lbGrokLaunch_LinkClicked;
+      // 
+      // label5
+      // 
+      label5.AutoSize = true;
+      label5.Location = new Point(39, 44);
+      label5.Name = "label5";
+      label5.Size = new Size(449, 20);
+      label5.TabIndex = 25;
+      label5.Text = "The Claude Code Gateway launches Claude in the following folder:";
+      // 
+      // lbClaudeLaunch
+      // 
+      lbClaudeLaunch.AutoSize = true;
+      lbClaudeLaunch.Location = new Point(56, 63);
+      lbClaudeLaunch.Name = "lbClaudeLaunch";
+      lbClaudeLaunch.Size = new Size(114, 20);
+      lbClaudeLaunch.TabIndex = 24;
+      lbClaudeLaunch.TabStop = true;
+      lbClaudeLaunch.Text = "lbClaudeLaunch";
+      lbClaudeLaunch.LinkClicked += lbClaudeLaunch_LinkClicked;
       // 
       // tpLogViewer
       // 
@@ -472,6 +520,7 @@
       edLog.DisabledColor = Color.FromArgb(100, 180, 180, 180);
       edLog.Dock = DockStyle.Fill;
       edLog.FindForm = null;
+      edLog.Font = new Font("Courier New", 9.75F);
       edLog.GoToForm = null;
       edLog.Hotkeys = resources.GetString("edLog.Hotkeys");
       edLog.IsReplaceMode = false;
@@ -552,6 +601,8 @@
       tcItem.ResumeLayout(false);
       tpItemContent.ResumeLayout(false);
       ((System.ComponentModel.ISupportInitialize)edContent).EndInit();
+      tpSettings.ResumeLayout(false);
+      tpSettings.PerformLayout();
       ((System.ComponentModel.ISupportInitialize)edLog).EndInit();
       pnlLogTop.ResumeLayout(false);
       ResumeLayout(false);
@@ -589,5 +640,9 @@
     private Label lbType;
     private ComboBox edItemType;
     private ImageList ilTreeImages;
+    private Label label8;
+    private LinkLabel lbGrokLaunch;
+    private Label label5;
+    private LinkLabel lbClaudeLaunch;
   }
 }

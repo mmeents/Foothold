@@ -27,6 +27,10 @@ namespace Foothold.Core.Extensions {
       _ => true
     };
 
+    /// <summary>What can be added by hand can be copied by hand, except a credential: its secret should be in one place.</summary>
+    public static bool CanBeDuplicated(this AItemType type, AItemType? parent) =>
+      parent is { } p && type != AItemType.GitHubCredentialModel && p.AddableTypes().Contains(type);
+
     /// <summary>Its name, path and text come from the disk rather than the database.</summary>
     public static bool IsOnDisk(this AItemType type) => type is AItemType.RelativeFileModel or AItemType.RelativeFolderModel;
   }

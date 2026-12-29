@@ -82,8 +82,7 @@ namespace Foothold.Tests.Handlers.Items {
       var todo = await Child(desk.Id, AItemType.TodoModel, "Todo");
       Assert.AreEqual("True", await Set(desk.Id, "enabled", "1"));
       Assert.AreEqual("5", await Set(desk.Id, Cx.ItMaxAttempts, " 5 "));
-      var started = ((int)AItemType.TodoInProgress).ToString();
-      Assert.AreEqual(started, await Set(todo.Id, Cx.ItStatus, started));
+      Assert.AreEqual(desk.Id.ToString(), await Set(desk.Id, Cx.ItOnFailSendTo, desk.Id.ToString()));
       Assert.AreEqual("a" + Environment.NewLine + "b", await Set(todo.Id, Cx.ItCloseReason, "a\nb"));
 
       Assert.AreEqual(desk.Id.ToString(), await Set(todo.Id, Cx.ItReferenceItem, desk.Id.ToString()));

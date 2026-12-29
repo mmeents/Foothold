@@ -28,7 +28,7 @@ namespace Foothold.Tests.Handlers.Todos {
       await Set(_desk, Cx.ItOnSuccessSendTo, _next.ToString());
       await Set(_desk, Cx.ItOnPushbackSendTo, _back.ToString());
       await Set(_todo, Cx.ItUserPromptTemplate, "Do {{model.todo.name}} well.");
-      await Set(_todo, Cx.ItStatus, ((int)AItemType.TodoInProgress).ToString());
+      await InApp.Save(_todo, Cx.ItStatus, ((int)AItemType.TodoInProgress).ToString());
       await InApp.Save(_desk, Cx.ItCurrentTodo, _todo.ToString());
       _attempt = (await TestHost.Send(new CreateItemCommand(_todo, (int)AItemType.TodoAttemptModel, "Take 1", null, null)))!.Id;
     }

@@ -49,8 +49,9 @@ namespace Foothold.Core.Service {
     }
 
     /// <summary>
-    /// The tools of a desk's role. Empty when it has none. A role that names no way to close a todo gets the two usual
-    /// ones, or its agents could never finish.
+    /// The tools of a desk's role. Empty when it has none. On an enabled desk, which a line works on, a role that names
+    /// no way to close a todo gets the two usual ones, or its agents could never finish. On a desk that is not enabled
+    /// the owner can leave them out, to keep a todo open as a standing pass.
     /// </summary>
     public static async Task<IReadOnlyList<ACmd>> ToolsOf(FootholdDb context, Item desk, CancellationToken cancellationToken = default) {
       var roleId = desk.PropInt(Cx.ItDeskRole);
@@ -59,7 +60,7 @@ namespace Foothold.Core.Service {
         .Select(p => p.Value).FirstOrDefaultAsync(cancellationToken) ?? "";
       var tools = commands.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
         .Select(id => (ACmd)id.AsInt32()).Where(c => Enum.IsDefined(c)).Distinct().ToList();
-      if (tools.Count > 0 && !tools.Any(t => Closing.Contains(t))) tools.AddRange([ACmd.CmdCompleteTodo, ACmd.CmdRejectTodo]);
+      if (tools.Count > 0 && desk.Prop(Cx.ItEnabled).AsBoolean() && !tools.Any(t => Closing.Contains(t))) tools.AddRange([ACmd.CmdCompleteTodo, ACmd.CmdRejectTodo]);
       return tools;
     }
   }

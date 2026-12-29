@@ -5,7 +5,7 @@
 
     // The Org details.
     public static string AppName => "Foothold";  // repo, root org like name.
-    public static string AppVersion => "1.6.9";    // version of the: era.database.commit 
+    public static string AppVersion => "1.6.10";    // version of the: era.database.commit 
 
     public static string AppDescription => "A agentic oriented collection of tools and services to consolidate code, docs, "+
       "and data together in a structured agentic manner.";    
@@ -29,7 +29,10 @@
 
     // Mcp App details.
     public static string McpAppName => "FootholdMCP";
-    public const string McpToolName = "mcp/footholdmcp";
+    public const string McpServerName = "footholdmcp";         // the name every CLI and LM Studio should know it by
+    public const string McpToolName = "mcp/" + McpServerName;
+    // Where it is published. Only used to write Claude's .mcp.json when that isn't there yet.
+    public const string McpExePath = @"C:\Active\PublishedFoothold\FootholdMcp.exe";
 
     // MCP startup in mcp.json, use provider key to name the service connection provider.
     // Used in session creation to identify the which app is requesting from params set in startup.

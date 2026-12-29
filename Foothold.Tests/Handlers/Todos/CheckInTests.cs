@@ -25,6 +25,7 @@ namespace Foothold.Tests.Handlers.Todos {
       _todo = await Child(_desk, AItemType.TodoModel, "Read it");
       await InApp.Save(_role, Cx.ItRoleCommands, Ids(ACmd.CmdGetItem, ACmd.CmdSearch));
       await InApp.Save(_desk, Cx.ItDeskRole, _role.ToString());
+      await InApp.Save(_desk, Cx.ItEnabled, "True");
       await InApp.Save(_desk, Cx.ItSystemPromptTemplate, "You are at {{model.desk}}.");
       await InApp.Save(_todo, Cx.ItUserPromptTemplate, "Do {{model.todo.name}}.");
       await InApp.Save(_todo, Cx.ItConfirmedReady, "True");
@@ -36,6 +37,7 @@ namespace Foothold.Tests.Handlers.Todos {
       Worked(await _tools.Help());
 
       var result = Worked(await _tools.CheckIn(_todo)).GetProperty("Result");
+      Assert.AreEqual("Reader", result.GetProperty("Role").GetString());
       Assert.AreEqual("You are at Reading.", result.GetProperty("Instructions").GetString());
       Assert.AreEqual("Do Read it.", result.GetProperty("Request").GetString());
       CollectionAssert.AreEqual(new[] { "getItem", "search", "completeTodo", "rejectTodo" },
@@ -54,6 +56,16 @@ namespace Foothold.Tests.Handlers.Todos {
       Worked(await _tools.CompleteTodo(_todo, "Done", 0));
       Refused(await _tools.GetItem(_todo, 1, 1, ""), "locked");
       Refused(await _tools.CheckIn(_todo), "already closed");
+    }
+
+    /// <summary>How the owner gives a standing pass: a desk no line works on, with a role that can't close.</summary>
+    [TestMethod]
+    public async Task DisabledDesk_CanLeaveOutClosing() {
+      await InApp.Save(_desk, Cx.ItEnabled, "False");
+      Worked(await _tools.CheckIn(_todo));
+      Worked(await _tools.GetItem(_todo, 1, 1, ""));
+      Refused(await _tools.CompleteTodo(_todo, "Done", 0), "not one of this desk's tools");
+      Refused(await _tools.RejectTodo(_todo, "No"), "not one of this desk's tools");
     }
 
     [TestMethod]
@@ -91,6 +103,11 @@ namespace Foothold.Tests.Handlers.Todos {
       Refused(await _tools.UpdateItemProperty(_desk, Cx.ItDeskRole, _role.ToString()), "owner");
       Refused(await _tools.UpdateItemProperty(_desk, Cx.ItCurrentTodo, ""), "checkIn");
       Refused(await _tools.UpdateItemProperty(_todo, Cx.ItStatus, ((int)AItemType.TodoCompleteForward).ToString()), "completeTodo");
+
+      // Nor can it let itself in at another desk.
+      var other = await Child(_desk, AItemType.TodoModel, "Other");
+      Refused(await _tools.UpdateItemProperty(other, Cx.ItConfirmedReady, "true"), "owner");
+      Refused(await _tools.UpdateItemProperty(other, Cx.ItStatus, ((int)AItemType.TodoInProgress).ToString()), "checkIn");
       Worked(await _tools.UpdateItemProperty(_desk, Cx.ItMaxAttempts, "2"));
     }
 

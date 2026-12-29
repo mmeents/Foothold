@@ -58,6 +58,19 @@ namespace Foothold.Core.Extensions {
       return ((AItemType)status.AsInt32()).IsOpenTodo();
     }
 
+    /// <summary>What an operator is told: how to work, from itself and the desk, and what to do, from the todo.</summary>
+    /// <param name="todo">With its desk, and the properties of both.</param>
+    internal static async Task<(string Instructions, string Request)> BuildPrompts(this FootholdDb context, IMediator mediator, Item todo,
+        CancellationToken cancellationToken) {
+
+      var operatorId = todo.Parent!.PropInt(Cx.ItOperator);
+      var member = await context.Items.AsNoTracking().Include(i => i.Properties)
+        .FirstOrDefaultAsync(i => i.Id == operatorId && !i.IsArchived, cancellationToken);
+      var parts = new[] { member?.Prop(Cx.ItSystemPrompt), await mediator.RenderProp(todo.Parent!, Cx.ItSystemPromptTemplate, cancellationToken) };
+      var request = await mediator.RenderProp(todo, Cx.ItUserPromptTemplate, cancellationToken);
+      return (string.Join(Environment.NewLine, parts.Where(p => !string.IsNullOrWhiteSpace(p))), request.Length == 0 ? todo.Name : request);
+    }
+
     /// <summary>A template property of a loaded row, filled in. Empty when it has none.</summary>
     internal static async Task<string> RenderProp(this IMediator mediator, Item row, string name, CancellationToken cancellationToken = default) {
       var template = row.Properties.FirstOrDefault(p => p.Name == name);

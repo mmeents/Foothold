@@ -46,6 +46,7 @@ namespace FootholdApp.Components {
       On(1, "Add folder...", HoldsFiles, AddFolderAsync);
       On(1, "Add project folder...", n => TypeOf(n) is AItemType.OrganizationModel or AItemType.MachineModel, AddProjectFolderAsync);
 
+      On(2, "Duplicate...", n => TypeOf(n).CanBeDuplicated(ParentTypeOf(n)), DuplicateAsync);
       On(2, "Refresh", _ => true, _tree.ReloadAsync);
       On(2, "Sync models", n => GatewayKind.Of(n.Item!.ItemTypeId) != null, SyncModelsAsync);
 
@@ -103,9 +104,10 @@ namespace FootholdApp.Components {
 
     private static bool CanArchive(ItemNode node) {
       var type = TypeOf(node);
-      var parent = (node.Parent as ItemNode)?.Item?.ItemTypeId;
-      return !type.IsOnDisk() && type != AItemType.ProjectFolderModel && type.CanBeRemoved((AItemType?)parent);
+      return !type.IsOnDisk() && type != AItemType.ProjectFolderModel && type.CanBeRemoved(ParentTypeOf(node));
     }
+
+    private static AItemType? ParentTypeOf(ItemNode node) => (AItemType?)(node.Parent as ItemNode)?.Item?.ItemTypeId;
     #endregion
 
     #region What they do
@@ -113,6 +115,12 @@ namespace FootholdApp.Components {
       if (NamePrompt.Ask(_tv.FindForm(), $"Add {label} to {node.Item!.Name}") is not { } name) return;
       var item = await AppExts.Send(new AddChildItemCommand(node.Item.Id, type, name));
       await ShowChildAsync(node, item.Id);
+    }
+
+    private async Task DuplicateAsync(ItemNode node) {
+      if (node.Parent is not ItemNode parent) return;
+      if (NamePrompt.Ask(_tv.FindForm(), $"Duplicate {node.Item!.Name}", node.Item.Name) is not { } name) return;
+      await ShowChildAsync(parent, await AppExts.Send(new DuplicateItemCommand(node.Item.Id, name)));
     }
 
     private async Task AddFileAsync(ItemNode node) {

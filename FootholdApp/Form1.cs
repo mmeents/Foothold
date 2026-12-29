@@ -12,6 +12,7 @@ using FootholdApp.Services;
 using Microsoft.Extensions.DependencyInjection;
 using System.Collections.Concurrent;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Text;
 
 namespace FootholdApp {
@@ -51,11 +52,18 @@ namespace FootholdApp {
       await LoadItemTypesCache();
       await _tree.InitializeAsync();
       _changesTab.Start();
+      _linesTab.Start();
       _logViewer.Start();
     }
 
 
     private void Form1_FormClosing(object sender, FormClosingEventArgs e) {
+      if (_linesTab.IsWorking && e.CloseReason == CloseReason.UserClosing) {
+        var answer = MessageBox.Show("A line is working on a todo. Stop it and close? That todo is the first one next time.", "Lines",
+          MessageBoxButtons.OKCancel, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
+        if (answer != DialogResult.OK) { e.Cancel = true; return; }
+      }
+      _linesTab.StopAll();
       if (tLog.Enabled) tLog.Stop();
     }
 
@@ -78,6 +86,8 @@ namespace FootholdApp {
       tcItem.TabPages.Add(_itemPropertiesTab);
       _changesTab.Error += ex => DoLogMessage("Changes: " + ex.Message);
       tcRoot.TabPages.Add(_changesTab);
+      _linesTab = new LinesTab(_ssf, DoLogMessage);
+      tcRoot.TabPages.Add(_linesTab);
       _changesTab.ItemsChanged += (ids, isRenamed) => _ = isRenamed ? _tree.RefreshAsync() : _tree.RefreshItemsAsync(ids);
       _logViewer.Error += ex => DoLogMessage("Log viewer: " + ex.Message);
       tpLogViewer.Controls.Add(_logViewer);
@@ -290,6 +300,7 @@ namespace FootholdApp {
     private const int PropertyLabelRight = 130;
     private PropertiesTab _itemPropertiesTab = null!;
     private readonly ChangesTab _changesTab = new();
+    private LinesTab _linesTab = null!;
     private readonly LogViewer _logViewer = new();
     private bool HasEdits => ItemTabDirty || _itemPropertiesTab.IsEditing;
 
@@ -417,6 +428,52 @@ namespace FootholdApp {
       ItemTabDirty = false;
     }
     #endregion
+
+    #region Settings Tab
+    private void lbGrokLaunch_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e) {
+      // Open the folder containing the Grok executable settings.  Grok should be configured in your path. 
+      try {
+        var grokPath = AppPathExt.GrokWorkingPath;
+
+        if (grokPath != null) {
+          Process.Start(new ProcessStartInfo() {
+            FileName = grokPath,
+            UseShellExecute = true,
+            Verb = "open"
+          });
+        } else {
+          MessageBox.Show("Could not determine the folder path for the Grok executable to start.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+
+      } catch (Exception ex) {
+        DoLogMessage(ex.Message + " Error opening Grok executable folder.");
+        MessageBox.Show("An error occurred while trying to open the Grok executable folder. Please check the logs for details.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+      }
+    }
+
+    private void lbClaudeLaunch_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e) {
+      // Open the folder containing the Claude executable settings.  Claude should be configured in your path. 
+      try {
+        var claudePath = AppPathExt.ClaudeWorkingPath;
+
+        if (claudePath != null) {
+          Process.Start(new ProcessStartInfo() {
+            FileName = claudePath,
+            UseShellExecute = true,
+            Verb = "open"
+          });
+        } else {
+          MessageBox.Show("Could not determine the folder path for the Claude executable to start.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+
+      } catch (Exception ex) {
+        DoLogMessage(ex.Message + " Error opening Claude executable folder.");
+        MessageBox.Show("An error occurred while trying to open the Claude executable folder. Please check the logs for details.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+      }
+    }
+
+    #endregion
+
 
   }
 }

@@ -19,5 +19,11 @@ namespace Foothold.Tests.Support {
       Problem != null
         ? throw new InvalidOperationException(Problem)
         : Task.FromResult(Keys.Select(k => new GatewayModel(k, "Name of " + k, "{}")).ToList());
+
+    /// <summary>What the operator does with a prompt. Returns what it says at the end.</summary>
+    public Func<string, CancellationToken, Task<string>> Operator { get; set; } = (_, _) => Task.FromResult("");
+
+    public Task<string> ChatAsync(Item gateway, Item model, string prompt, CancellationToken cancellationToken) =>
+      Problem != null ? throw new InvalidOperationException(Problem) : Operator(prompt, cancellationToken);
   }
 }
