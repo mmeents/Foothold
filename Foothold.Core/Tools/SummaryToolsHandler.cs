@@ -3,6 +3,7 @@ using Foothold.Core.Extensions;
 using Foothold.Core.Handlers.Documentation;
 using Foothold.Core.Handlers.Items;
 using Foothold.Core.Handlers.ItemTypes;
+using Foothold.Core.Handlers.Todos;
 using Foothold.Core.Models;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
@@ -25,6 +26,10 @@ namespace Foothold.Core.Tools {
     Task<string> UpdateItemProperty(int id, string property, string value);
     Task<string> AddFile(int parentId, string name, string text);
     Task<string> AddFolder(int parentId, string name);
+    Task<string> CompleteTodo(int todoId, string note, int producedItemId);
+    Task<string> RejectTodo(int todoId, string reason);
+    Task<string> ReviewPass(int todoId, string notes);
+    Task<string> ReviewFail(int todoId, string notes, string changeRequest);
   }
 
   public class SummaryToolsHandler(IServiceScopeFactory scopeFactory, ILogger<SummaryToolsHandler> logger) : ISummaryToolsHandler {
@@ -69,6 +74,17 @@ namespace Foothold.Core.Tools {
     public Task<string> AddFolder(int parentId, string name) =>
       RunTool(ACmd.CmdAddFolder, new AddFolderCommand(parentId, name));
 
+    public Task<string> CompleteTodo(int todoId, string note, int producedItemId) =>
+      RunTool(ACmd.CmdCompleteTodo, new CompleteTodoCommand(todoId, note, producedItemId));
+
+    public Task<string> RejectTodo(int todoId, string reason) =>
+      RunTool(ACmd.CmdRejectTodo, new RejectTodoCommand(todoId, reason));
+
+    public Task<string> ReviewPass(int todoId, string notes) =>
+      RunTool(ACmd.CmdReviewPass, new ReviewPassCommand(todoId, notes));
+
+    public Task<string> ReviewFail(int todoId, string notes, string changeRequest) =>
+      RunTool(ACmd.CmdReviewFail, new ReviewFailCommand(todoId, notes, changeRequest));
 
 
     /// <summary>

@@ -80,6 +80,16 @@ namespace Foothold.Core.Entities {
     /// <summary>202 Accepted — Update a custom property on an item.</summary>
     CmdUpdateItemProperty = 202,
 
+    // Closing a todo (4xx Approvals & Rejections). Failing one is only done by the line that runs them.
+    /// <summary>401 Cleared (#1) — Pass quality review.</summary>
+    CmdReviewPass = 401,
+    /// <summary>403 Forbidden — Send a todo back.</summary>
+    CmdRejectTodo = 403,
+    /// <summary>404 Not Found — Fail quality review (standards not met).</summary>
+    CmdReviewFail = 404,
+    /// <summary>420 ("42" Answer to Everything) — Complete a todo item.</summary>
+    CmdCompleteTodo = 420,
+
     /*
     /// <summary>222 Twin Digits — Clone an existing item.</summary>
     CmdDuplicateItem = 222,
@@ -101,14 +111,6 @@ namespace Foothold.Core.Entities {
     // Todo Workflow & Quality Gates (4xx Approvals & Rejections)
     /// <summary>Base 400 — Mark a todo item as ready for execution.</summary>
     CmdSetTodoReady = 400,
-    /// <summary>401 Cleared (#1) — Pass quality review.</summary>
-    CmdReviewPass = 401,
-    /// <summary>403 Forbidden — Reject a todo item back to backlog.</summary>
-    CmdRejectTodo = 403,
-    /// <summary>404 Not Found — Fail quality review (standards not met).</summary>
-    CmdReviewFail = 404,
-    /// <summary>420 ("42" Answer to Everything) — Complete a todo item.</summary>
-    CmdCompleteTodo = 420,
 
     // Org, Desks & Teams (5xx Workday & 6xx Rosters)
     /// <summary>Base 500 — Define a role on an organization desk.</summary>
@@ -178,6 +180,10 @@ namespace Foothold.Core.Entities {
       ACmd.CmdUpdateItemProperty => (CmdExts.CmdUpdateItemProperty, CmdExts.CmdGroupEdit, CmdExts.CmdUpdateItemPropertyDesc),
       ACmd.CmdAddFile => (CmdExts.CmdAddFile, CmdExts.CmdGroupEdit, CmdExts.CmdAddFileDesc),
       ACmd.CmdAddFolder => (CmdExts.CmdAddFolder, CmdExts.CmdGroupEdit, CmdExts.CmdAddFolderDesc),
+      ACmd.CmdCompleteTodo => (CmdExts.CmdCompleteTodo, CmdExts.CmdGroupTodo, CmdExts.CmdCompleteTodoDesc),
+      ACmd.CmdRejectTodo => (CmdExts.CmdRejectTodo, CmdExts.CmdGroupTodo, CmdExts.CmdRejectTodoDesc),
+      ACmd.CmdReviewPass => (CmdExts.CmdReviewPass, CmdExts.CmdGroupTodo, CmdExts.CmdReviewPassDesc),
+      ACmd.CmdReviewFail => (CmdExts.CmdReviewFail, CmdExts.CmdGroupTodo, CmdExts.CmdReviewFailDesc),
       _ => throw new InvalidOperationException($"{cmd} is missing from ACmdExts.Info.")
     };
 
@@ -237,6 +243,19 @@ namespace Foothold.Core.Entities {
       "for a file that exists use the edit tools. Returns the new item's id and the ContentHash for its first edit.";
     public const string CmdAddFolder = "addFolder";
     public const string CmdAddFolderDesc = "Makes a new folder in a project folder or a folder inside one. Returns its id, which addFile takes as parentId.";
+
+    public const string CmdGroupTodo = "todo";
+    public const string CmdCompleteTodo = "completeTodo";
+    public const string CmdCompleteTodoDesc = "Closes the todo you are working on as done, and sends a new one with your note to the next desk. " +
+      "Call it once, when all the work is finished. Give producedItemId if you made one item that the next desk should work on.";
+    public const string CmdRejectTodo = "rejectTodo";
+    public const string CmdRejectTodoDesc = "Closes the todo you are working on because it can't be done as asked, and sends it back with your reason. " +
+      "Say what is missing or wrong, so that it can be fixed.";
+    public const string CmdReviewPass = "reviewPass";
+    public const string CmdReviewPassDesc = "For a review: closes the todo you are working on as approved, and sends the original request on to the next desk with your notes.";
+    public const string CmdReviewFail = "reviewFail";
+    public const string CmdReviewFailDesc = "For a review: closes the todo you are working on as not approved, and sends the original request back with your notes " +
+      "and what has to change.";
 
   }
 

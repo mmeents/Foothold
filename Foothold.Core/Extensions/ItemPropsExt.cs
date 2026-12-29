@@ -25,6 +25,13 @@ namespace Foothold.Core.Extensions {
     public static int PropInt(this Item item, string name) =>
       int.TryParse(item.Prop(name), out var v) ? v : 0;
 
+    /// <summary>Sets a property of a loaded row. Does nothing when it doesn't have it. The caller saves, and logs it if it should be.</summary>
+    internal static void SetProp(this Item row, string name, string value) {
+      if (row.Properties.FirstOrDefault(p => p.Name == name) is not { } property) return;
+      property.Value = value;
+      property.ValueHash = value.ComputeHash();
+    }
+
     public static List<int> RelIds(this Item item) =>
       item.Children
         .Where(r => r.Id != 0)

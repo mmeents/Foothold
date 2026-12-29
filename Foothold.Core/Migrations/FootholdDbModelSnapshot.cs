@@ -218,11 +218,43 @@ namespace Foothold.Core.Migrations
                         },
                         new
                         {
+                            Id = 401,
+                            Code = "CmdReviewPass",
+                            Description = "For a review: closes the todo you are working on as approved, and sends the original request on to the next desk with your notes.",
+                            Group = "todo",
+                            McpCode = "reviewPass"
+                        },
+                        new
+                        {
+                            Id = 403,
+                            Code = "CmdRejectTodo",
+                            Description = "Closes the todo you are working on because it can't be done as asked, and sends it back with your reason. Say what is missing or wrong, so that it can be fixed.",
+                            Group = "todo",
+                            McpCode = "rejectTodo"
+                        },
+                        new
+                        {
+                            Id = 404,
+                            Code = "CmdReviewFail",
+                            Description = "For a review: closes the todo you are working on as not approved, and sends the original request back with your notes and what has to change.",
+                            Group = "todo",
+                            McpCode = "reviewFail"
+                        },
+                        new
+                        {
                             Id = 411,
                             Code = "CmdListProjects",
                             Description = "Lists the project folders on every machine, with their ids.",
                             Group = "query",
                             McpCode = "listProjects"
+                        },
+                        new
+                        {
+                            Id = 420,
+                            Code = "CmdCompleteTodo",
+                            Description = "Closes the todo you are working on as done, and sends a new one with your note to the next desk. Call it once, when all the work is finished. Give producedItemId if you made one item that the next desk should work on.",
+                            Group = "todo",
+                            McpCode = "completeTodo"
                         },
                         new
                         {

@@ -1,4 +1,6 @@
-﻿using Foothold.Core.Entities;
+﻿using Foothold.Core.Constants;
+using Foothold.Core.Entities;
+using Foothold.Core.Enums;
 using Foothold.Core.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -39,6 +41,27 @@ namespace Foothold.Core.Extensions {
         await context.SaveChangesAsync(cancellationToken);
       }
       return updated;
+    }
+
+    /// <summary>
+    /// Adds a database item with its type's default properties. Unlike CreateItemCommand it works inside the caller's
+    /// transaction, and gives back the row itself, for more changes.
+    /// </summary>
+    internal static async Task<Item> AddItemRow(this FootholdDb context, int parentId, int? machineId, AItemType type, string name,
+        CancellationToken cancellationToken) {
+
+      var item = new Item {
+        ParentId = parentId,
+        MachineId = machineId,
+        ItemTypeId = (int)type,
+        Name = name.Length > Cx.NameFieldMaxLength ? name[..Cx.NameFieldMaxLength] : name,
+        Rank = await context.GetItemsNextRank(parentId, cancellationToken),
+        Created = DateTime.UtcNow
+      };
+      context.Items.Add(item);
+      await context.SaveChangesAsync(cancellationToken);
+      await context.SyncDefaultsByModelIdAsync(item.Id, item.ItemTypeId, cancellationToken);
+      return item;
     }
 
     public static async Task<ItemDto?> GetItemDtoById(this FootholdDb context, int Id, CancellationToken cancellationToken = default) {

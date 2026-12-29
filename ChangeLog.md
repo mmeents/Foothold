@@ -2,8 +2,11 @@
 ### Note: In early development.
 Being so means changes may evolve drastically between commits and versions. 
 
+### Foothold 1.6.8 12/28/2026 - not commited yet.
+ - Adds first draft ending mcp commands to defs CompleteTodo, RejectTodo, reviewPass, reviewFail 
+ 
 
-### Foothold 1.6.7 12/18/2026
+### Foothold 1.6.7 12/28/2026
  - Adds Gateway Syncs for Grok Build, LM Studio and Claude Code.
  - Starts a Main Buildout Branch to accumulate until project status moves from main first build out to later review and features.
  - Verified I was able to get the models on Lm Studio, Grok Build and Codes models are hard coded but all are listed.

@@ -6,6 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Foothold.Core.Constants;
+using Foothold.Core.Entities;
 using Foothold.Core.Enums;
 using Foothold.Core.Extensions;
 using Foothold.Core.Handlers.Pipeline;
@@ -43,6 +44,8 @@ namespace Foothold.Core.Handlers.Documentation {
       //sb.AppendLine($"Use {Cx.CmdSearch} or {Cx.CmdGetSummaryById} to search for Items by name or Id. nodesUp means include children; includeProps includes each item's list of properties.");
       //sb.AppendLine($"Use {Cx.CmdGetTypeDetails} <TypeId> to get details about a specific type. 0 to get the categories.");
       //sb.AppendLine($"If you pass a TypeId >= ProjectFolderModel {AItemType.ProjectFolderModel.AsIntString()}, you will get a list of Items that match that type.");
+      sb.AppendLine($"Were you given a todo? Then end by closing it, once: {CmdExts.CmdCompleteTodo} when it is done or {CmdExts.CmdRejectTodo} when it can't be, " +
+        $"and for a review {CmdExts.CmdReviewPass} or {CmdExts.CmdReviewFail}.");
       sb.AppendLine($"Piece of cake, you got this, let go...");
       return sb.ToString();
     }

@@ -49,8 +49,8 @@ namespace Foothold.Core.Handlers.Gateways {
       foreach (var model in listed) {
         var same = byKey[model.Key].ToList();                    // the ones in use first
         if (same.Count == 0) {
-          var row = await context.AddGatewayRow(gateway.Id, gateway.MachineId, kind.ModelType, model.Name, cancellationToken);
-          SetProp(row, Cx.ItModelKey, model.Key);
+          var row = await context.AddItemRow(gateway.Id, gateway.MachineId, kind.ModelType, model.Name, cancellationToken);
+          row.SetProp(Cx.ItModelKey, model.Key);
           rows.Add(row);
           same.Add(row);
           added++;
@@ -59,8 +59,8 @@ namespace Foothold.Core.Handlers.Gateways {
           returned++;
         }
         foreach (var row in same) {
-          SetProp(row, Cx.ItModelName, model.Name);
-          if (model.Details != null) SetProp(row, Cx.ItModelDetails, model.Details);
+          row.SetProp(Cx.ItModelName, model.Name);                // Grok and Claude models don't have these two
+          if (model.Details != null) row.SetProp(Cx.ItModelDetails, model.Details);
         }
       }
 
@@ -82,34 +82,5 @@ namespace Foothold.Core.Handlers.Gateways {
     private static string ActiveKeys(IEnumerable<Item> rows) =>
       string.Join("\n", rows.Where(r => !r.IsArchived).Select(r => r.Prop(Cx.ItModelKey)).Order(StringComparer.Ordinal));
 
-    // Not every kind of model has every property.
-    private static void SetProp(Item row, string name, string value) {
-      if (row.Properties.FirstOrDefault(p => p.Name == name) is not { } property) return;
-      property.Value = value;
-      property.ValueHash = value.ComputeHash();
-    }
-  }
-
-  internal static class GatewayRowExt {
-    /// <summary>
-    /// Adds a gateway or model with its type's default properties. Unlike CreateItemCommand it works inside the
-    /// caller's transaction.
-    /// </summary>
-    internal static async Task<Item> AddGatewayRow(this FootholdDb context, int parentId, int? machineId, AItemType type, string name,
-        CancellationToken cancellationToken) {
-
-      var item = new Item {
-        ParentId = parentId,
-        MachineId = machineId,
-        ItemTypeId = (int)type,
-        Name = name,
-        Rank = await context.GetItemsNextRank(parentId, cancellationToken),
-        Created = DateTime.UtcNow
-      };
-      context.Items.Add(item);
-      await context.SaveChangesAsync(cancellationToken);
-      await context.SyncDefaultsByModelIdAsync(item.Id, item.ItemTypeId, cancellationToken);
-      return item;
-    }
   }
 }
