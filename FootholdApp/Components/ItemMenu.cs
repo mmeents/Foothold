@@ -3,6 +3,7 @@ using Foothold.Core.Extensions;
 using Foothold.Core.Handlers.Gateways;
 using Foothold.Core.Handlers.Items;
 using Foothold.Core.Handlers.Projects;
+using Foothold.Core.Handlers.Testing;
 using Foothold.Core.Handlers.Todos;
 using Foothold.Core.Service;
 using FootholdApp.Extensions;
@@ -47,6 +48,9 @@ namespace FootholdApp.Components {
       On(1, "Add folder...", HoldsFiles, AddFolderAsync);
       On(1, "Add project folder...", n => TypeOf(n) is AItemType.OrganizationModel or AItemType.MachineModel, AddProjectFolderAsync);
 
+      On(1, "Add test suite...", HoldsFiles, AddTestSuiteAsync);
+
+      On(2, "Run tests", n => TypeOf(n) == AItemType.TestSuiteModel, RunTestsAsync);
       On(2, "Duplicate...", n => TypeOf(n).CanBeDuplicated(ParentTypeOf(n)), DuplicateAsync);
       On(2, "Refresh", _ => true, _tree.ReloadAsync);
       On(2, "Sync models", n => GatewayKind.Of(n.Item!.ItemTypeId) != null, SyncModelsAsync);
@@ -141,6 +145,23 @@ namespace FootholdApp.Components {
       if (dialog.ShowDialog(_tv.FindForm()) != DialogResult.OK) return;
       var item = await AppExts.Send(new AddProjectFolderCommand(dialog.SelectedPath));
       _log($"Added project folder {item.Id} {item.FilePath}");
+    }
+
+    private async Task AddTestSuiteAsync(ItemNode node) {
+      using var dialog = new OpenFileDialog {
+        Title = "The project or solution to test", InitialDirectory = node.Item!.FilePath ?? "",
+        Filter = $"Projects and solutions|{string.Join(";", AddTestSuiteCommandHandler.Extensions.Select(e => "*" + e))}"
+      };
+      if (dialog.ShowDialog(_tv.FindForm()) != DialogResult.OK) return;
+      await ShowChildAsync(node, (await AppExts.Send(new AddTestSuiteCommand(node.Item.Id, dialog.FileName))).Id);
+    }
+
+    // Can take a minute, and the app stays usable. The result is in the tree from the start, so nothing gets selected here.
+    private async Task RunTestsAsync(ItemNode node) {
+      var suiteId = node.Item!.Id;
+      _log($"Running the tests of {node.Item.Name}...");
+      var run = await Task.Run(() => AppExts.Send(new RunTestsCommand(suiteId)));
+      _log($"{run.Suite}: {run.Summary} in {run.Duration}. See item {run.TestResultId}.");
     }
 
     private async Task SyncModelsAsync(ItemNode node) {

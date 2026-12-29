@@ -5,7 +5,7 @@
 
     // The Org details.
     public static string AppName => "Foothold";  // repo, root org like name.
-    public static string AppVersion => "1.6.11";    // version of the: era.database.commit 
+    public static string AppVersion => "1.6.12";    // version of the: era.database.commit 
 
     public static string AppDescription => "A agentic oriented collection of tools and services to consolidate code, docs, "+
       "and data together in a structured agentic manner.";    
@@ -70,6 +70,7 @@
     public const string ItApiToken = "ApiToken";
     public const string ItBranchName = "BranchName";    
     public const string ItCharter = "Charter";
+    public const string ItCommitSha = "CommitSha";
     public const string ItConfirmedReady = "Ready";
     public const string ItContinueTodo = "NextTodo";
     public const string ItContextLength = "ContextLength";  
@@ -77,7 +78,11 @@
     public const string ItCurrentTodo = "CurrentTodo";
     public const string ItCurrentBranch = "CurrentBranch";    
     public const string ItEnabled = "Enabled";
+    public const string ItExitCode = "ExitCode";
+    public const string ItFailedCount = "FailedCount";
+    public const string ItDuration = "Duration";
     public const string ItExpires = "Expires";
+    public const string ItFilter = "Filter";
     public const string ItFromTodo = "FromTodo";
     public const string ItFriendlyName = "FriendlyName";
     public const string ItGithubUser = "GithubUser";
@@ -109,7 +114,7 @@
     public const string ItOnFailSendTo = "OnFailTo";
     public const string ItOnPushbackSendTo = "OnPushbackTo";
     public const string ItOperator = "Operator";
-
+    public const string ItPassedCount = "PassedCount";
     public const string ItPresence = "Presence";
     public const string ItReferenceItem = "RefItem";
     public const string ItReSync = "DoReSync";
@@ -119,12 +124,14 @@
     public const string ItRoleCommands = "RoleCmds";
     public const string ItRemoteName = "RemoteName";
     public const string ItRepoUrl = "RepoUrl";
+    public const string ItSkippedCount = "SkippedCount";
     public const string ItSkipPermissions = "SkipPerms";
     public const string ItStatus = "Status";
     public const string ItSystemPrompt = "SysPrompt";
     public const string ItSystemPromptTemplate = "SysPrompt";    
     public const string ItUserPrompt = "UserPrompt";
     public const string ItUserPromptTemplate = "UserPrompt";
+    public const string ItTimeoutSec = "TimeoutSec";
     public const string ItTodoDepth = "TodoDepth";
     public const string ItTrackedBranchName = "TrackedBranch";
     public const string ItUrlBase = "UrlBase";

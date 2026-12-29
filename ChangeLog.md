@@ -2,6 +2,13 @@
 ### Note: General Buildout Branch
 Being so means changes may evolve drastically between commits and versions. 
 
+### Foothold 1.6.12 12/29/2026
+ - ## Migration Added Update Database Required.
+ - Migration version is 1.6.13 as there are 2.
+ - Enhances with TestSuite types.
+ - Adds runTest tool so agents can run tests.  
+   - Results are reported as child TestResult types.
+
 ### Foothold 1.6.11 12/29/2026
  - No new migrations since 1.6.9 App only changes.
  - Add Drag N Drop to the app.

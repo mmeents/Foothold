@@ -3,6 +3,7 @@ using Foothold.Core.Extensions;
 using Foothold.Core.Handlers.Documentation;
 using Foothold.Core.Handlers.Items;
 using Foothold.Core.Handlers.ItemTypes;
+using Foothold.Core.Handlers.Testing;
 using Foothold.Core.Handlers.Todos;
 using Foothold.Core.Models;
 using Foothold.Core.Service;
@@ -32,6 +33,7 @@ namespace Foothold.Core.Tools {
     Task<string> RejectTodo(int todoId, string reason);
     Task<string> ReviewPass(int todoId, string notes);
     Task<string> ReviewFail(int todoId, string notes, string changeRequest);
+    Task<string> RunTests(int testSuiteId);
   }
 
   public class SummaryToolsHandler(IServiceScopeFactory scopeFactory, ToolGuard guard, ILogger<SummaryToolsHandler> logger) : ISummaryToolsHandler {
@@ -89,6 +91,9 @@ namespace Foothold.Core.Tools {
 
     public Task<string> ReviewFail(int todoId, string notes, string changeRequest) =>
       RunTool(ACmd.CmdReviewFail, new ReviewFailCommand(todoId, notes, changeRequest));
+
+    public Task<string> RunTests(int testSuiteId) =>
+      RunTool(ACmd.CmdRunTests, new RunTestsCommand(testSuiteId, (int)ACmd.CmdRunTests));
 
 
     /// <summary>

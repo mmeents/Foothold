@@ -93,6 +93,10 @@ namespace Foothold.Core.Entities {
     /// <summary>420 ("42" Answer to Everything) — Complete a todo item.</summary>
     CmdCompleteTodo = 420,
 
+    // Testing
+    /// <summary>222 — Build it, run it, read it: run a test suite.</summary>
+    CmdRunTests = 222,
+
     /*
     // Patterns & Draws (3xx Casino / Symmetry / Obsolete)
     /// <summary>Base 300 — Create a new generative pattern blueprint.</summary>
@@ -180,6 +184,7 @@ namespace Foothold.Core.Entities {
       ACmd.CmdRejectTodo => (CmdExts.CmdRejectTodo, CmdExts.CmdGroupTodo, CmdExts.CmdRejectTodoDesc),
       ACmd.CmdReviewPass => (CmdExts.CmdReviewPass, CmdExts.CmdGroupTodo, CmdExts.CmdReviewPassDesc),
       ACmd.CmdReviewFail => (CmdExts.CmdReviewFail, CmdExts.CmdGroupTodo, CmdExts.CmdReviewFailDesc),
+      ACmd.CmdRunTests => (CmdExts.CmdRunTests, CmdExts.CmdGroupTest, CmdExts.CmdRunTestsDesc),
       _ => throw new InvalidOperationException($"{cmd} is missing from ACmdExts.Info.")
     };
 
@@ -255,6 +260,12 @@ namespace Foothold.Core.Entities {
     public const string CmdReviewFail = "reviewFail";
     public const string CmdReviewFailDesc = "For a review: closes the todo you are working on as not approved, and sends the original request back with your notes " +
       "and what has to change.";
+
+    public const string CmdGroupTest = "test";
+    public const string CmdRunTests = "runTests";
+    public const string CmdRunTestsDesc = "Builds the project of a test suite and runs its tests. Waits for the end, which can take a minute or more. " +
+      "Returns the counts with the failed tests or the build errors, and keeps the whole output in a test result below the suite. " +
+      "To find the suites use search with byType 1340.";
 
   }
 

@@ -95,8 +95,12 @@ namespace Foothold.Core.Enums {
 
       RelativeFolderModel = 1310,  // a regulear project folder
       RelativeFileModel = 1315,
+
+      TestSuiteModel = 1340,  // a test suite is a collection of tests that can be run together.
+      TestResultModel = 1345,  // a test result is a record of the outcome of a test run.
+
       GithubRepoModel = 1400,
-        GithubRepoBranchModel = 1405,
+      GithubRepoBranchModel = 1405,
       GitFolderModel = 1410,
       GitFileModel = 1415,
 

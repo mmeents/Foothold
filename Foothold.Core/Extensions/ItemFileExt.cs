@@ -79,7 +79,7 @@ namespace Foothold.Core.Extensions {
       var below = await context.Items
         .Where(i => i.MachineId == machineId && i.FilePath != null && i.FilePath.StartsWith(prefix)
           && (i.ItemTypeId == (int)AItemType.RelativeFileModel || i.ItemTypeId == (int)AItemType.RelativeFolderModel
-            || i.ItemTypeId == (int)AItemType.ProjectFolderModel))
+            || i.ItemTypeId == (int)AItemType.ProjectFolderModel || i.ItemTypeId == (int)AItemType.TestSuiteModel))
         .ToListAsync(cancellationToken);
       foreach (var item in below) item.FilePath = Path.Combine(newPath, item.FilePath![prefix.Length..]);
     }
