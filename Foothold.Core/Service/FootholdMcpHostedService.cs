@@ -30,6 +30,7 @@ namespace Foothold.Core.Service {
       _logger.LogInformation($"🚀 {Cx.McpAppName}, {Cx.AppVersion} Server starting");
       DiBridgeService.Initialize(_serviceProvider);
       MCPServer.Register<SummaryTools>();
+      MCPServer.Register<TodoTools>();
 
       var mcpDriver = _configuration[Cx.McpStartupParamProviderKey] ?? "McpPilotNameNotSet";
       using var scope = _scopeFactory.CreateScope();

@@ -61,7 +61,7 @@ namespace Foothold.Core.Handlers.Gateways {
       if (isOn == wasOn) return null;
 
       if (gateway == null) {
-        gateway = await context.AddGatewayRow(parent.Id, parent.MachineId, kind.Type, kind.Name, cancellationToken);
+        gateway = await context.AddItemRow(parent.Id, parent.MachineId, kind.Type, kind.Name, cancellationToken);
       } else {
         gateway.IsArchived = !isOn;
         var models = await context.Items

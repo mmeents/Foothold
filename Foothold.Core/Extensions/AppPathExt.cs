@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.Json;
 using System.Threading.Tasks;
 using Foothold.Core.Constants;
 
@@ -42,24 +43,29 @@ namespace Foothold.Core.Extensions {
       }
     }
 
-    public static string ClaudeExecutablePath {
+    /// <summary>Where Claude Code runs. Empty apart from its .mcp.json, so it picks up no project and no CLAUDE.md.</summary>
+    public static string ClaudeWorkingPath {
       get {
         string claudePath = Path.Combine(CommonAppPath, "claude").ResolvePath();
-        string filePath = Path.Combine(claudePath, ".mcp.json");
         if (!Directory.Exists(claudePath)) Directory.CreateDirectory(claudePath);
-        if (!File.Exists(filePath)) {
-          var escapePath = claudePath.Replace("\\", "\\\\");
-          StringBuilder sb = new();
-          sb.Append($"{{\r\n\t\"mcpServers\": {{\r\n\t  \"theloommcp\": {{\r\n\t\t\"type\": \"stdio\",\r\n\t\t\"command\": \"{escapePath}\\\\TheLoomMCP.exe\",\r\n\t\t\"args\": [ \"--provider\", \"ClaudeCode\"]\r\n\t  }}\r\n\t}}\r\n}}");
-          if (File.Exists(filePath)) {
-            File.Delete(filePath);
-          }
-          File.WriteAllText(filePath, sb.ToString());
-        }
         return claudePath;
       }
     }
-        
+
+    /// <summary>Tells Claude Code how to start FootholdMcp. Written once, so changes made in it stay.</summary>
+    public static string ClaudeMcpConfig {
+      get {
+        string filePath = Path.Combine(ClaudeWorkingPath, ".mcp.json");
+        if (!File.Exists(filePath)) {
+          var server = new { type = "stdio", command = Cx.McpExePath, args = new[] { $"--{Cx.McpStartupParamProviderKey}", "ClaudeCode" } };
+          var config = new { mcpServers = new Dictionary<string, object> { [Cx.McpServerName] = server } };
+          File.WriteAllText(filePath, JsonSerializer.Serialize(config, new JsonSerializerOptions { WriteIndented = true }));
+        }
+        return filePath;
+      }
+    }
+
+    /// <summary>Where the Grok CLI runs. Empty for the same reason. It keeps its MCP servers in its own settings.</summary>
     public static string GrokWorkingPath {
       get {
         string grokPath = Path.Combine(CommonAppPath, "grok").ResolvePath();        

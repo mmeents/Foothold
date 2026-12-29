@@ -1,9 +1,19 @@
 ﻿# Change Log
-### Note: In early development.
+### Note: General Buildout Branch
 Being so means changes may evolve drastically between commits and versions. 
 
+### Foothold 1.6.10 12/29/2026  
+ - Checked and verified was able to run all 3 lines, here they are independent. 
+ - Now you need to add a desk and todo to provide tool access for them via the checkin tool.  
+ - Brought over cli clients
+ - More CheckIn tuning and main Lines Tab construction. 
+ - Updated Readme. 	 
+ - Adds first draft 6.9 ending mcp commands to defs Checkin to act as agent authentication to unlock the tools. 
 
-### Foothold 1.6.7 12/18/2026
+### Foothold 1.6.8 12/28/2026 
+ - Adds first draft 6.8 ending mcp commands to defs CompleteTodo, RejectTodo, reviewPass, reviewFail 
+ 
+### Foothold 1.6.7 12/28/2026
  - Adds Gateway Syncs for Grok Build, LM Studio and Claude Code.
  - Starts a Main Buildout Branch to accumulate until project status moves from main first build out to later review and features.
  - Verified I was able to get the models on Lm Studio, Grok Build and Codes models are hard coded but all are listed.

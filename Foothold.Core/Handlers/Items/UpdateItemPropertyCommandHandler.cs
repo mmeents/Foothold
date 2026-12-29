@@ -15,7 +15,7 @@ namespace Foothold.Core.Handlers.Items {
 
   /// <summary>
   /// Sets a property by name. The value goes through the same rules as the app's editor for it, so a lookup only
-  /// takes what its list offers. Passwords are refused.
+  /// takes what its list offers. Passwords are refused, and so is what only the owner or another tool should set.
   /// </summary>
   /// <param name="Value">Empty clears it. MCPSharp can't tell that from forgotten, so the result says so.</param>
   public record UpdateItemPropertyCommand(int ItemId, string? Name, string? Value) : IMcpRequest, IRequest<UpdatedPropertyDto>;
@@ -47,10 +47,30 @@ namespace Foothold.Core.Handlers.Items {
       if (property.IsSecret) throw new InvalidOperationException($"'{property.Name}' is a secret. Only the owner can set it, in the app.");
 
       var (value, referenceTypeId) = await Check(request.ItemId, property, request.Value ?? "", cancellationToken);
+      CheckLocked((AItemType)type, property.Name, value);
       await CheckGateway(request.ItemId, (AItemType)type, property.Name, value, cancellationToken);
       await context.SavePropertyRow(property.Id, session.SessionId, (int)ACmd.CmdUpdateItemProperty, value, referenceTypeId, cancellationToken);
       var note = await mediator.Send(new AfterPropertySaveCommand(request.ItemId, [property.Name], (int)ACmd.CmdUpdateItemProperty), cancellationToken);
       return new UpdatedPropertyDto(request.ItemId, property.Name, value, note ?? (value.Length == 0 ? "The property is now empty." : null));
+    }
+
+    // Properties that say what an agent may do, or that other tools keep in step.
+    private static void CheckLocked(AItemType type, string name, string value) {
+      var problem = (type, name) switch {
+        (AItemType.DeskRoleModel, Cx.ItRoleCommands) or (AItemType.DeskModel, Cx.ItDeskRole) =>
+          "It decides which tools an agent gets. Only the owner can set it, in the app.",
+        (AItemType.PresModelClaudeModel, Cx.ItSkipPermissions) =>
+          "It decides what Claude may do without asking. Only the owner can set it, in the app.",
+        (AItemType.DeskModel, Cx.ItCurrentTodo) =>
+          $"It is kept by {CmdExts.CmdCheckIn} and by the tools that close a todo.",
+        (AItemType.TodoModel, Cx.ItConfirmedReady) when value.AsBoolean() =>       // or it could check in to any desk
+          "It is how the owner says that a todo may be started. Only the owner can set it, in the app.",
+        (AItemType.TodoModel, Cx.ItStatus) =>                                      // in progress would get around Ready
+          $"A todo is started with {CmdExts.CmdCheckIn}. To close it use {CmdExts.CmdCompleteTodo}, {CmdExts.CmdRejectTodo}, " +
+          $"{CmdExts.CmdReviewPass} or {CmdExts.CmdReviewFail}: they also free its desk and send the work on.",
+        _ => null
+      };
+      if (problem != null) throw new InvalidOperationException($"'{name}' can't be set to that here. {problem}");
     }
 
     // Two properties do more than hold a value: one archives, which is the owner's, and one says where a secret is sent.

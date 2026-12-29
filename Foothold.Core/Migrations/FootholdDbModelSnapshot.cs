@@ -154,6 +154,14 @@ namespace Foothold.Core.Migrations
                     b.HasData(
                         new
                         {
+                            Id = 100,
+                            Code = "CmdCheckIn",
+                            Description = "Start here with the id of the todo you were given. Returns your instructions and unlocks the tools you need for it. Until then every other tool is locked, except help. The tools lock again when you close the todo.",
+                            Group = "todo",
+                            McpCode = "checkIn"
+                        },
+                        new
+                        {
                             Id = 200,
                             Code = "CmdGetItem",
                             Description = "Reads any item by id: a file's text, a folder's contents, a todo, and its properties. Long items come in pages. Call again with startLine = NextLine or startNode = NextNode until they are gone. ContentHash is what the edit tools take as expectedHash.",
@@ -218,11 +226,43 @@ namespace Foothold.Core.Migrations
                         },
                         new
                         {
+                            Id = 401,
+                            Code = "CmdReviewPass",
+                            Description = "For a review: closes the todo you are working on as approved, and sends the original request on to the next desk with your notes.",
+                            Group = "todo",
+                            McpCode = "reviewPass"
+                        },
+                        new
+                        {
+                            Id = 403,
+                            Code = "CmdRejectTodo",
+                            Description = "Closes the todo you are working on because it can't be done as asked, and sends it back with your reason. Say what is missing or wrong, so that it can be fixed.",
+                            Group = "todo",
+                            McpCode = "rejectTodo"
+                        },
+                        new
+                        {
+                            Id = 404,
+                            Code = "CmdReviewFail",
+                            Description = "For a review: closes the todo you are working on as not approved, and sends the original request back with your notes and what has to change.",
+                            Group = "todo",
+                            McpCode = "reviewFail"
+                        },
+                        new
+                        {
                             Id = 411,
                             Code = "CmdListProjects",
                             Description = "Lists the project folders on every machine, with their ids.",
                             Group = "query",
                             McpCode = "listProjects"
+                        },
+                        new
+                        {
+                            Id = 420,
+                            Code = "CmdCompleteTodo",
+                            Description = "Closes the todo you are working on as done, and sends a new one with your note to the next desk. Call it once, when all the work is finished. Give producedItemId if you made one item that the next desk should work on.",
+                            Group = "todo",
+                            McpCode = "completeTodo"
                         },
                         new
                         {
@@ -260,7 +300,7 @@ namespace Foothold.Core.Migrations
                         {
                             Id = 911,
                             Code = "CmdHelp",
-                            Description = "Explains how Foothold is organized and which tool to use. Start here.",
+                            Description = "Explains how Foothold is organized and which tool to use.",
                             Group = "query",
                             McpCode = "help"
                         });

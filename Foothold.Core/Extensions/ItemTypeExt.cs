@@ -142,25 +142,6 @@ namespace Foothold.Core.Extensions {
       };
     }
          
-    public static bool CanDuplicate(this int itemTypeId) {
-      return itemTypeId switch {
-        (int)AItemType.PresModelClaudeModel => true,
-        (int)AItemType.PresModelGrokModel => true,
-        (int)AItemType.TeamMemberModel => true,
-        (int)AItemType.DeskRoleModel => true,
-        (int)AItemType.WorkGroupModel => true,
-        (int)AItemType.DeskModel => true,
-        (int)AItemType.TodoModel => true,
-        
-        (int)AItemType.ProjectFolderModel => true,
-        (int)AItemType.RelativeFolderModel => true,
-        (int)AItemType.GitFolderModel => true,
-        (int)AItemType.GitFileModel => true,        
-        _ => false
-      };
-
-    }
-
     public static string AsIdString(this AItemType itemType) {
       var itemTypeStr = itemType.ToString().Replace("Model", "").AsLowerCaseFirstLetter()+"Id";      
       return itemTypeStr;

@@ -1,3 +1,4 @@
+using Foothold.Core.Constants;
 using Foothold.Core.Entities;
 using Foothold.Core.Enums;
 using Foothold.Core.Extensions;
@@ -44,6 +45,44 @@ namespace Foothold.Tests.Handlers.Items {
     public async Task Add_OnlyGoesWhereItBelongs() {
       await Assert.ThrowsAsync<InvalidOperationException>(() => Add(Installed(AItemType.WorkGroupModel), AItemType.TodoModel));
       await Assert.ThrowsAsync<InvalidOperationException>(() => Add(TestHost.Session.MachineId, AItemType.MachineModel));
+    }
+
+    [TestMethod]
+    public async Task DuplicatedDesk_HasItsSettingsButNotItsWork() {
+      var desk = await Add(Installed(AItemType.WorkGroupModel), AItemType.DeskModel);
+      var todo = await Add(desk, AItemType.TodoModel);
+      await InApp.Save(desk, Cx.ItMaxAttempts, "7");
+      await InApp.Save(desk, Cx.ItOnSuccessSendTo, desk.ToString());
+      await InApp.Save(desk, Cx.ItCurrentTodo, todo.ToString());
+
+      var copy = await TestHost.Load(await TestHost.Send(new DuplicateItemCommand(desk, "Second desk")));
+      Assert.AreEqual(("Second desk", Installed(AItemType.WorkGroupModel)), (copy.Name, copy.ParentId));
+      StringAssert.EndsWith(copy.FilePath, "Second desk");
+      Assert.AreEqual(("7", desk.ToString(), ""), (copy.Prop(Cx.ItMaxAttempts), copy.Prop(Cx.ItOnSuccessSendTo), copy.Prop(Cx.ItCurrentTodo)));
+      Assert.AreEqual(0, copy.Children.Count);
+      Assert.AreEqual(todo, (await TestHost.Load(desk)).PropInt(Cx.ItCurrentTodo), "the original is left alone");
+    }
+
+    [TestMethod]
+    public async Task DuplicatedTodo_IsANewOneThatWaitsForTheOwner() {
+      var todo = await Add(await Add(Installed(AItemType.WorkGroupModel), AItemType.DeskModel), AItemType.TodoModel);
+      await InApp.Save(todo, Cx.ItUserPromptTemplate, "Do it.");
+      await InApp.Save(todo, Cx.ItReferenceItem, todo.ToString());
+      await InApp.Save(todo, Cx.ItStatus, ((int)AItemType.TodoCompleteForward).ToString());
+      await InApp.Save(todo, Cx.ItConfirmedReady, "True");
+      await InApp.Save(todo, Cx.ItCloseReason, "Done.");
+
+      var copy = await TestHost.Load(await TestHost.Send(new DuplicateItemCommand(todo, "Again")));
+      Assert.AreEqual(("Do it.", todo, ""), (copy.Prop(Cx.ItUserPromptTemplate), copy.PropInt(Cx.ItReferenceItem), copy.Prop(Cx.ItCloseReason)));
+      Assert.AreEqual((int)AItemType.TodoNotStarted, copy.PropInt(Cx.ItStatus));
+      Assert.IsFalse(copy.Prop(Cx.ItConfirmedReady).AsBoolean());
+    }
+
+    [TestMethod]
+    public async Task OnlyWhatCanBeAdded_CanBeDuplicated() {
+      var credential = await Add(Installed(AItemType.CredentialStoreModel), AItemType.GitHubCredentialModel);
+      foreach (var id in new[] { credential, Installed(AItemType.GatewaysModel), Installed(AItemType.WorkGroupModel), Installed(AItemType.DeskLogModel) })
+        await Assert.ThrowsAsync<InvalidOperationException>(() => TestHost.Send(new DuplicateItemCommand(id, "Copy")));
     }
 
     [TestMethod]
