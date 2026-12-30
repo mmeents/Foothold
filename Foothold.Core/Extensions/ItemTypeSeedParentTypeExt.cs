@@ -102,6 +102,17 @@ namespace Foothold.Core.Extensions {
         AItemType.GitFolderModel => AItemType.RelativeFolderModel,
         AItemType.GitFileModel => AItemType.GitFolderModel,
 
+        AItemType.SurveyModel => AItemType.RelativeFolderModel,
+        AItemType.QuestionModel => AItemType.SurveyModel,
+        AItemType.OptionModel => AItemType.QuestionModel,
+        AItemType.SubmissionModel => AItemType.SurveyModel,
+        AItemType.ResponseModel => AItemType.SubmissionModel,
+
+        AItemType.PatternModel => AItemType.RelativeFolderModel,
+        AItemType.PatternDimensionModel => AItemType.PatternModel,
+        AItemType.PatternOptionModel => AItemType.PatternDimensionModel,
+        AItemType.PatternDrawModel => AItemType.PatternModel,
+
         _ => itemType
       };
     }

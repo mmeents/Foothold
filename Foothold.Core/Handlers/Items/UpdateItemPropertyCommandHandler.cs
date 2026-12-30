@@ -49,6 +49,7 @@ namespace Foothold.Core.Handlers.Items {
       var (value, referenceTypeId) = await Check(request.ItemId, property, request.Value ?? "", cancellationToken);
       CheckLocked((AItemType)type, property.Name, value);
       await CheckGateway(request.ItemId, (AItemType)type, property.Name, value, cancellationToken);
+      await CheckSurvey(request.ItemId, (AItemType)type, cancellationToken);
       await context.SavePropertyRow(property.Id, session.SessionId, (int)ACmd.CmdUpdateItemProperty, value, referenceTypeId, cancellationToken);
       var note = await mediator.Send(new AfterPropertySaveCommand(request.ItemId, [property.Name], (int)ACmd.CmdUpdateItemProperty), cancellationToken);
       return new UpdatedPropertyDto(request.ItemId, property.Name, value, note ?? (value.Length == 0 ? "The property is now empty." : null));
@@ -75,9 +76,25 @@ namespace Foothold.Core.Handlers.Items {
         (AItemType.GithubRepoModel, _) =>                                          // or it could have the token sent elsewhere
           "It is read from git, or says where a credential is sent. Only the owner can set it, in the app.",
         (AItemType.GithubRepoBranchModel, _) => "It is read from git.",
+        (AItemType.SurveyModel, Cx.ItStatus) =>                                    // they check it, and end what isn't finished
+          $"Use {CmdExts.CmdOpenSurvey} or {CmdExts.CmdCloseSurvey}.",
+        (AItemType.SubmissionModel, _) or (AItemType.ResponseModel, _) =>          // or it could change what others said
+          $"It is what somebody answered. To take a survey use {CmdExts.CmdAddSubmission}.",
+        (AItemType.PatternDrawModel, not (Cx.ItDrawStatus or Cx.ItProduced)) =>    // or it could pick what it likes
+          $"It is what was drawn. To get other values use {CmdExts.CmdRejectDraw}.",
+        (AItemType.PatternOptionModel, Cx.ItIssuedCount) => $"It is kept by {CmdExts.CmdGetNextDraw}.",
         _ => null
       };
       if (problem != null) throw new InvalidOperationException($"'{name}' can't be set to that here. {problem}");
+    }
+
+    // Once a survey is open, its questions and options stay what they were when people answered them.
+    private async Task CheckSurvey(int itemId, AItemType type, CancellationToken cancellationToken) {
+      if (type is not (AItemType.QuestionModel or AItemType.OptionModel)) return;
+      var parents = context.Items.Where(i => i.Id == itemId).Select(i => type == AItemType.QuestionModel ? i.ParentId : i.Parent!.ParentId);
+      var draft = AItemType.SurveyDraftState.AsIntString();
+      if (await context.ItemProperties.AnyAsync(p => parents.Contains(p.ItemId) && p.Name == Cx.ItStatus && p.Value != draft, cancellationToken))
+        throw new InvalidOperationException("The survey is not a draft any more. Changing it now would mix answers to different questions.");
     }
 
     // Two properties do more than hold a value: one archives, which is the owner's, and one says where a secret is sent.

@@ -1,6 +1,8 @@
 using Foothold.Core.Enums;
 using Foothold.Core.Extensions;
+using Foothold.Core.Handlers.Surveys;
 using Foothold.Core.Service;
+using FootholdApp.Extensions;
 using FootholdApp.Models;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
@@ -27,6 +29,7 @@ namespace FootholdApp.Components {
     private bool _isLocal;
     private string? _shown;            // the page or address on screen, so that coming back to the tab keeps its scroll position
     private string? _root;             // the folder that ItemHtml.Host stands for now
+    private int _turn;                 // counts the calls, so that an older one can tell it is late
     private bool _starting;
     private bool _failed;
 
@@ -51,18 +54,31 @@ namespace FootholdApp.Components {
       _ = RenderAsync();
     }
 
-    /// <summary>After a save.</summary>
+    /// <summary>After a save, or when something below the item changed. The same page stays where it is.</summary>
     public void Refresh() => _ = RenderAsync();
 
     private async Task RenderAsync() {
+      _turn++;
       if (_node?.Item == null || _tabs.SelectedTab != _page || _starting || _failed) return;
       try {
         if (_web.CoreWebView2 == null) await StartAsync();
-        Render();                      // whatever is selected by now
+        if (_node?.Item is { ItemTypeId: (int)AItemType.SurveyModel } survey) await RenderSurveyAsync(survey.Id);
+        else Render();                 // whatever is selected by now
       } catch (Exception ex) {
         if (_web.CoreWebView2 == null) _failed = true;     // or it would say so at every click
         _log($"Html tab: {ex.Message}");
       }
+    }
+
+    private async Task RenderSurveyAsync(int surveyId) {
+      var turn = _turn;
+      string html;
+      try {
+        html = ItemHtml.FromSurvey(await AppExts.Send(new GetSurveyResultsQuery(surveyId, ForApp: true)));
+      } catch (Exception ex) {
+        html = ItemHtml.FromMessage(ex.Message);
+      }
+      if (turn == _turn) ShowPage(html);     // or something else was selected meanwhile
     }
 
     private void Render() {

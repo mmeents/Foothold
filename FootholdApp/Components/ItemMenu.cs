@@ -3,8 +3,10 @@ using Foothold.Core.Enums;
 using Foothold.Core.Extensions;
 using Foothold.Core.Handlers.Gateways;
 using Foothold.Core.Handlers.Items;
+using Foothold.Core.Handlers.Patterns;
 using Foothold.Core.Handlers.Projects;
 using Foothold.Core.Handlers.Repos;
+using Foothold.Core.Handlers.Surveys;
 using Foothold.Core.Handlers.Testing;
 using Foothold.Core.Handlers.Todos;
 using Foothold.Core.Service;
@@ -53,6 +55,18 @@ namespace FootholdApp.Components {
 
       On(1, "Add test suite...", HoldsFiles, AddTestSuiteAsync);
       On(1, "Add repo...", HoldsFiles, AddRepoAsync);
+      On(1, "Add survey...", HoldsFiles, AddSurveyAsync);
+      On(1, "Add choice question...", n => IsSurvey(n, AItemType.SurveyDraftState), n => AddQuestionAsync(n, AItemType.QuestionSingleChoice));
+      On(1, "Add open question...", n => IsSurvey(n, AItemType.SurveyDraftState), n => AddQuestionAsync(n, AItemType.QuestionOpenEnded));
+      On(1, "Add option...", TakesOptions, AddOptionAsync);
+      On(1, "Add pattern...", n => HoldsFiles(n) || TypeOf(n) == AItemType.OrganizationModel, AddPatternAsync);
+      On(1, "Add dimension...", n => TypeOf(n) == AItemType.PatternModel, AddDimensionAsync);
+      On(1, "Add option...", n => TypeOf(n) == AItemType.PatternDimensionModel, AddPatternOptionAsync);
+
+      On(2, "Get next draw", n => TypeOf(n) == AItemType.PatternModel, NextDrawAsync);
+
+      On(2, "Open survey", n => IsSurvey(n, AItemType.SurveyDraftState) || IsSurvey(n, AItemType.SurveyClosedState), OpenSurveyAsync);
+      On(2, "Close survey...", n => IsSurvey(n, AItemType.SurveyOpenState), CloseSurveyAsync);
 
       On(2, "Clone", n => TypeOf(n) == AItemType.GithubRepoModel && !HasRepoOnDisk(n), n => GitAsync("Cloning", n, new CloneRepoCommand(n.Item!.Id)));
       On(2, "Refresh git status", n => TypeOf(n) == AItemType.GithubRepoModel && HasRepoOnDisk(n),
@@ -119,6 +133,12 @@ namespace FootholdApp.Components {
 
     private static bool HasRepoOnDisk(ItemNode node) => GitFolder.IsRoot((node.Parent as ItemNode)?.Item?.FilePath);
 
+    private static bool IsSurvey(ItemNode? node, AItemType status) =>
+      node?.Item is { ItemTypeId: (int)AItemType.SurveyModel } survey && survey.PropInt(Cx.ItStatus) == (int)status;
+
+    private static bool TakesOptions(ItemNode node) => TypeOf(node) == AItemType.QuestionModel
+      && node.Item!.PropInt(Cx.ItType) == (int)AItemType.QuestionSingleChoice && IsSurvey(node.Parent as ItemNode, AItemType.SurveyDraftState);
+
     private static bool CanArchive(ItemNode node) {
       var type = TypeOf(node);
       return !type.IsOnDisk() && type != AItemType.ProjectFolderModel && type.CanBeRemoved(ParentTypeOf(node));
@@ -175,6 +195,63 @@ namespace FootholdApp.Components {
       var folderId = node.Item.Id;
       await ShowChildAsync(node, await Task.Run(() => AppExts.Send(new AddRepoCommand(folderId, url))));
       if (url != null) _log($"Repo added. For a private one, set {Cx.ItGithubCreds} on its Properties tab. Then right-click it and choose Clone.");
+    }
+
+    private async Task AddSurveyAsync(ItemNode node) {
+      if (NamePrompt.Ask(_tv.FindForm(), $"Add survey to {node.Item!.Name}") is not { } name) return;
+      await ShowChildAsync(node, (await AppExts.Send(new AddSurveyCommand(node.Item.Id, name))).Id);
+    }
+
+    // Numbers and codes are filled in. Those, and whether it is required, can be changed on the Properties tab.
+    private async Task AddQuestionAsync(ItemNode node, AItemType type) {
+      if (NamePrompt.Ask(_tv.FindForm(), $"Question for {node.Item!.Name}") is not { } text) return;
+      await ShowChildAsync(node, (await AppExts.Send(new AddQuestionCommand(node.Item.Id, "", (int)type, text, Required: true))).Id);
+    }
+
+    // Stays on the question, because the next option usually follows.
+    private async Task AddOptionAsync(ItemNode node) {
+      if (NamePrompt.Ask(_tv.FindForm(), $"Option for {node.Item!.Name}") is not { } text) return;
+      await AppExts.Send(new AddQuestionOptionCommand(node.Item.Id, "", text));
+      await _tree.ReloadAsync(node);
+    }
+
+    private async Task OpenSurveyAsync(ItemNode node) {
+      var survey = await AppExts.Send(new OpenSurveyCommand(node.Item!.Id));
+      _log($"{survey.Name} is open, with {survey.Questions} questions.");
+    }
+
+    private async Task CloseSurveyAsync(ItemNode node) {
+      var answer = MessageBox.Show(_tv.FindForm(), "Close this survey? Submissions that aren't finished are marked abandoned.", node.Item!.Name,
+        MessageBoxButtons.OKCancel, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
+      if (answer != DialogResult.OK) return;
+      var survey = await AppExts.Send(new CloseSurveyCommand(node.Item.Id));
+      _log($"{survey.Name} is closed, with {survey.Submissions} submissions, {survey.Abandoned} of them abandoned.");
+    }
+
+    private async Task AddPatternAsync(ItemNode node) {
+      if (NamePrompt.Ask(_tv.FindForm(), $"Add pattern to {node.Item!.Name}") is not { } name) return;
+      await ShowChildAsync(node, (await AppExts.Send(new AddPatternCommand(node.Item.Id, name))).Id);
+    }
+
+    // Stays on the pattern, because the next dimension usually follows. Cancelling the options adds nothing.
+    private async Task AddDimensionAsync(ItemNode node) {
+      if (NamePrompt.Ask(_tv.FindForm(), $"Add dimension to {node.Item!.Name}") is not { } name) return;
+      if (NamePrompt.Ask(_tv.FindForm(), $"Options of {name}, with commas between them") is not { } options) return;
+      var dimension = await AppExts.Send(new AddPatDimensionCommand(node.Item.Id, name, options));
+      _log($"{dimension.Name}: {string.Join(" | ", dimension.Options ?? [])}");
+      await _tree.ReloadAsync(node);
+    }
+
+    private async Task AddPatternOptionAsync(ItemNode node) {
+      if (NamePrompt.Ask(_tv.FindForm(), $"Option for {node.Item!.Name}") is not { } text) return;
+      await AppExts.Send(new AddPatDimOptionCommand(node.Item.Id, text));
+      await _tree.ReloadAsync(node);
+    }
+
+    private async Task NextDrawAsync(ItemNode node) {
+      var draw = await AppExts.Send(new GetNextDrawCommand(node.Item!.Id));
+      _log($"{draw.Name} of {draw.Pattern}: {string.Join(", ", draw.Values.Select(v => $"{v.Key} = {v.Value}"))}");
+      await ShowChildAsync(node, draw.DrawId);
     }
 
     // Git works on the thread it is called from, so not on the form's.

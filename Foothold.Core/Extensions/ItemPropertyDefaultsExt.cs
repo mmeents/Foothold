@@ -1,6 +1,7 @@
 ﻿using Foothold.Core.Constants;    
 using Foothold.Core.Entities;
 using Foothold.Core.Enums;
+using System.ComponentModel.DataAnnotations;
 
 namespace Foothold.Core.Extensions {
   public static class ItemPropertyDefaultsExt {
@@ -186,10 +187,56 @@ namespace Foothold.Core.Extensions {
 //    { AItemType.GitFolderModel, new List<ItemPropertyDefault>() { } },
 //    { AItemType.GitFileModel, new List<ItemPropertyDefault>() { } },      
       #endregion
-      
-    
 
+      #region Survey 
+      { AItemType.SurveyModel, new List<ItemPropertyDefault>()  {
+          new() {Rank = 6, Key = Cx.ItVersion, DefaultValue = "1.0", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.String },
+          new() {Rank = 8, Key = Cx.ItStatus, DefaultValue = AItemType.SurveyDraftState.AsIntString(),  ValueDataTypeId=(int)ADataType.Int, ReferenceItemTypeId=(int)AItemType.SurveyStatus, EditorTypeId=(int)AEditorType.LookupType },
+          new() {Rank = 10, Key = Cx.ItReferenceItem, DefaultValue = "", ValueDataTypeId=(int)ADataType.Int, EditorTypeId=(int)AEditorType.Reference },
+      } },
+      { AItemType.QuestionModel, new List<ItemPropertyDefault>()  {
+          new() { Rank = 2, Key = Cx.ItNumber, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.String },
+          new() { Rank = 4, Key = Cx.ItQuestion, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.Memo },
+          new() { Rank = 8, Key = Cx.ItType, DefaultValue = AItemType.QuestionSingleChoice.AsIntString(),  ValueDataTypeId=(int)ADataType.Int, ReferenceItemTypeId=(int)AItemType.QuestionTypes, EditorTypeId=(int)AEditorType.LookupType },
+          new() { Rank = 12, Key = Cx.ItRequired, DefaultValue = "1", ValueDataTypeId=(int)ADataType.Boolean, EditorTypeId=(int)AEditorType.Boolean },
+      } },
+      { AItemType.OptionModel, new List<ItemPropertyDefault>()  {
+          new() { Rank = 2, Key = Cx.ItCode, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.String },
+          new() { Rank = 4, Key = Cx.ItOption, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.Memo },
+          new() { Rank = 6, Key = Cx.ItScore, DefaultValue = "", ValueDataTypeId=(int)ADataType.Int, EditorTypeId=(int)AEditorType.Integer },
+          new() { Rank = 8, Key = Cx.ItNextQuestion, DefaultValue = "", ValueDataTypeId=(int)ADataType.Int, ReferenceItemTypeId=(int)AItemType.QuestionModel, EditorTypeId=(int)AEditorType.LookupType },
+          new() { Rank = 10, Key = Cx.ItEndsSurvey, DefaultValue = "0", ValueDataTypeId=(int)ADataType.Boolean, EditorTypeId=(int)AEditorType.Boolean },
+      } },
+      { AItemType.SubmissionModel, new List<ItemPropertyDefault>()  {
+          new() { Rank = 2, Key = Cx.ItSurvey, DefaultValue = "", ValueDataTypeId=(int)ADataType.Int, ReferenceItemTypeId=(int)AItemType.SurveyModel, EditorTypeId=(int)AEditorType.LookupType },
+          new() { Rank = 6, Key = Cx.ItStatus, DefaultValue = AItemType.SubmissionInProgress.AsIntString(),  ValueDataTypeId=(int)ADataType.Int, ReferenceItemTypeId=(int)AItemType.SubmissionStatus, EditorTypeId=(int)AEditorType.LookupType },
+          new() { Rank = 8, Key = Cx.ItWaitingOn, DefaultValue = "", ValueDataTypeId=(int)ADataType.Int, ReferenceItemTypeId=(int)AItemType.QuestionModel, EditorTypeId=(int)AEditorType.LookupType },
+          new() { Rank = 9, Key = Cx.ItTodoItem, DefaultValue = "", ValueDataTypeId=(int)ADataType.Int, ReferenceItemTypeId=(int)AItemType.TodoModel, EditorTypeId=(int)AEditorType.LookupType },
+          new() { Rank = 10, Key = Cx.ItAddedBy, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.String },
+      } },
+      { AItemType.ResponseModel, new List<ItemPropertyDefault>()  {
+          new() { Rank = 2, Key = Cx.ItNumber, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.String },
+          new() { Rank = 4, Key = Cx.ItQuestion, DefaultValue = "", ValueDataTypeId=(int)ADataType.Int, ReferenceItemTypeId=(int)AItemType.QuestionModel, EditorTypeId=(int)AEditorType.LookupType },
+          new() { Rank = 6, Key = Cx.ItOption, DefaultValue = "", ValueDataTypeId=(int)ADataType.Int, ReferenceItemTypeId=(int)AItemType.OptionModel, EditorTypeId=(int)AEditorType.LookupType },
+          new() { Rank = 7, Key = Cx.ItResponse, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.Memo },
+          new() { Rank = 10, Key = Cx.ItAddedBy, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.String },
+      } },
+      #endregion
 
+      #region Pattern makers      
+      { AItemType.PatternOptionModel, new List<ItemPropertyDefault>() {        
+          new() {Rank = 3, Key = Cx.ItIssuedCount, DefaultValue = "0", ValueDataTypeId=(int)ADataType.Int, EditorTypeId=(int)AEditorType.Integer },        
+        }
+      },
+      { AItemType.PatternDrawModel, new List<ItemPropertyDefault>() {          
+          new() {Rank = 700003, Key = Cx.ItTodoItem,  DefaultValue = "0", ValueDataTypeId=(int)ADataType.Int, ReferenceItemTypeId=(int)AItemType.TodoModel, EditorTypeId=(int)AEditorType.LookupType },
+          new() {Rank = 700005, Key = Cx.ItAddedBy, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.String },
+          new() {Rank = 700007, Key = Cx.ItDrawStatus,  DefaultValue = AItemType.DrawIssued.AsIntString(), ValueDataTypeId=(int)ADataType.Int, ReferenceItemTypeId=(int)AItemType.DrawStatus, EditorTypeId=(int)AEditorType.LookupType },
+          new() {Rank = 700008, Key = Cx.ItReplacedBy, DefaultValue = "", ValueDataTypeId=(int)ADataType.Int, ReferenceItemTypeId=(int)AItemType.PatternDrawModel, EditorTypeId=(int)AEditorType.LookupType },
+          new() {Rank = 700009, Key = Cx.ItProduced, DefaultValue = "", ValueDataTypeId=(int)ADataType.Int, EditorTypeId=(int)AEditorType.Reference },          
+        }
+      },
+      #endregion
 
     };
   }

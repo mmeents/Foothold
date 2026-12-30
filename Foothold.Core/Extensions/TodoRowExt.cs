@@ -58,6 +58,19 @@ namespace Foothold.Core.Extensions {
       return ((AItemType)status.AsInt32()).IsOpenTodo();
     }
 
+    /// <summary>Who works on a todo: the model behind its desk. Without one it is the member, or else the fallback.</summary>
+    internal static async Task<string> OperatorOf(this FootholdDb context, int todoId, string fallback, CancellationToken cancellationToken) {
+      Task<Item?> Load(int itemId) => context.Items.AsNoTracking().Include(i => i.Properties)
+        .FirstOrDefaultAsync(i => i.Id == itemId && !i.IsArchived, cancellationToken);
+
+      var desk = await context.Items.AsNoTracking().Include(i => i.Properties)
+        .FirstOrDefaultAsync(i => i.Children.Any(c => c.Id == todoId && !c.IsArchived && c.ItemTypeId == (int)AItemType.TodoModel), cancellationToken)
+        ?? throw new InvalidOperationException($"There is no todo with id {todoId} on a desk.");
+      var member = await Load(desk.PropInt(Cx.ItOperator));
+      var model = member == null ? null : await Load(member.PropInt(Cx.ItPresence));
+      return new[] { model?.Prop(Cx.ItModelKey), model?.Name, member?.Name }.FirstOrDefault(n => !string.IsNullOrWhiteSpace(n)) ?? fallback;
+    }
+
     /// <summary>What an operator is told: how to work, from itself and the desk, and what to do, from the todo.</summary>
     /// <param name="todo">With its desk, and the properties of both.</param>
     internal static async Task<(string Instructions, string Request)> BuildPrompts(this FootholdDb context, IMediator mediator, Item todo,

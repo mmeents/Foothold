@@ -3,6 +3,8 @@ using Foothold.Core.Extensions;
 using Foothold.Core.Handlers.Documentation;
 using Foothold.Core.Handlers.Items;
 using Foothold.Core.Handlers.ItemTypes;
+using Foothold.Core.Handlers.Patterns;
+using Foothold.Core.Handlers.Surveys;
 using Foothold.Core.Handlers.Testing;
 using Foothold.Core.Handlers.Todos;
 using Foothold.Core.Models;
@@ -34,6 +36,21 @@ namespace Foothold.Core.Tools {
     Task<string> ReviewPass(int todoId, string notes);
     Task<string> ReviewFail(int todoId, string notes, string changeRequest);
     Task<string> RunTests(int testSuiteId);
+    Task<string> AddSurvey(int folderId, string name, string version, int refItemId);
+    Task<string> AddQuestion(int surveyId, int questionTypeId, string text, bool required, string number);
+    Task<string> AddQuestionOption(int questionId, string text, string code, int score, int nextQuestionId, bool endsSurvey);
+    Task<string> OpenSurvey(int surveyId);
+    Task<string> CloseSurvey(int surveyId);
+    Task<string> SurveyResults(int surveyId);
+    Task<string> AddSubmission(int surveyId);
+    Task<string> AddAnswer(int submissionId, int questionId, string code, string text);
+    Task<string> SkipAnswer(int submissionId, int questionId);
+    Task<string> AddPattern(int folderId, string name);
+    Task<string> AddPatDimension(int patternId, string name, string options);
+    Task<string> AddPatDimOption(int dimensionId, string option);
+    Task<string> GetNextDraw(int patternId);
+    Task<string> AcceptDraw(int drawId, int producedItemId);
+    Task<string> RejectDraw(int drawId);
   }
 
   public class SummaryToolsHandler(IServiceScopeFactory scopeFactory, ToolGuard guard, ILogger<SummaryToolsHandler> logger) : ISummaryToolsHandler {
@@ -95,6 +112,48 @@ namespace Foothold.Core.Tools {
     public Task<string> RunTests(int testSuiteId) =>
       RunTool(ACmd.CmdRunTests, new RunTestsCommand(testSuiteId, (int)ACmd.CmdRunTests));
 
+    public Task<string> AddSurvey(int folderId, string name, string version, int refItemId) =>
+      RunTool(ACmd.CmdAddSurvey, new AddSurveyCommand(folderId, name, version, refItemId, (int)ACmd.CmdAddSurvey));
+
+    public Task<string> AddQuestion(int surveyId, int questionTypeId, string text, bool required, string number) =>
+      RunTool(ACmd.CmdAddQuestion, new AddQuestionCommand(surveyId, number, questionTypeId, text, required, (int)ACmd.CmdAddQuestion));
+
+    public Task<string> AddQuestionOption(int questionId, string text, string code, int score, int nextQuestionId, bool endsSurvey) =>
+      RunTool(ACmd.CmdAddOption, new AddQuestionOptionCommand(questionId, code, text, score, nextQuestionId, endsSurvey, (int)ACmd.CmdAddOption));
+
+    public Task<string> OpenSurvey(int surveyId) => RunTool(ACmd.CmdOpenSurvey, new OpenSurveyCommand(surveyId, (int)ACmd.CmdOpenSurvey));
+
+    public Task<string> CloseSurvey(int surveyId) => RunTool(ACmd.CmdCloseSurvey, new CloseSurveyCommand(surveyId, (int)ACmd.CmdCloseSurvey));
+
+    public Task<string> SurveyResults(int surveyId) => RunTool(ACmd.CmdSurveyResults, new GetSurveyResultsQuery(surveyId, TodoId: guard.TodoId));
+
+    // The todo is the one that was checked in with, so an agent can only answer for itself.
+    public Task<string> AddSubmission(int surveyId) =>
+      RunTool(ACmd.CmdAddSubmission, new AddSubmissionCommand(surveyId, guard.TodoId, (int)ACmd.CmdAddSubmission));
+
+    public Task<string> AddAnswer(int submissionId, int questionId, string code, string text) =>
+      RunTool(ACmd.CmdAddAnswer, new AddAnswerCommand(submissionId, questionId, code, text, guard.TodoId, (int)ACmd.CmdAddAnswer));
+
+    public Task<string> SkipAnswer(int submissionId, int questionId) =>
+      RunTool(ACmd.CmdSkipAnswer, new SkipAnswerCommand(submissionId, questionId, guard.TodoId, (int)ACmd.CmdSkipAnswer));
+
+    public Task<string> AddPattern(int folderId, string name) =>
+      RunTool(ACmd.CmdAddPattern, new AddPatternCommand(folderId, name, (int)ACmd.CmdAddPattern));
+
+    public Task<string> AddPatDimension(int patternId, string name, string options) =>
+      RunTool(ACmd.CmdAddPatDimension, new AddPatDimensionCommand(patternId, name, options, (int)ACmd.CmdAddPatDimension));
+
+    public Task<string> AddPatDimOption(int dimensionId, string option) =>
+      RunTool(ACmd.CmdAddPatDimOption, new AddPatDimOptionCommand(dimensionId, option, (int)ACmd.CmdAddPatDimOption));
+
+    public Task<string> GetNextDraw(int patternId) =>
+      RunTool(ACmd.CmdGetNextDraw, new GetNextDrawCommand(patternId, guard.TodoId, (int)ACmd.CmdGetNextDraw));
+
+    public Task<string> AcceptDraw(int drawId, int producedItemId) =>
+      RunTool(ACmd.CmdAcceptDraw, new AcceptDrawCommand(drawId, producedItemId, (int)ACmd.CmdAcceptDraw));
+
+    public Task<string> RejectDraw(int drawId) =>
+      RunTool(ACmd.CmdRejectDraw, new RejectDrawCommand(drawId, guard.TodoId, (int)ACmd.CmdRejectDraw));
 
     /// <summary>
     /// Every tool goes through here: one scope, one envelope, one place for errors, and the guard that keeps an agent

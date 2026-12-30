@@ -233,7 +233,10 @@ namespace FootholdApp {
     private ChildRow? _pendingFresh;
     private void Tree_SelectedItemRefreshed(ItemNode node, ChildRow fresh) {
       // Same content: keep the instance the detail pane is bound to. Swapping it would orphan the bindings.
-      if (node.Item != null && SameContent(node.Item, fresh.Item)) return;
+      if (node.Item != null && SameContent(node.Item, fresh.Item)) {
+        _htmlView.Refresh();                     // a survey's page also counts what is below it
+        return;
+      }
       if (HasEdits) {
         _pendingFresh = fresh;
         DoLogMessage($"Item {fresh.Item.Id} changed elsewhere while you were editing. Update overwrites it; Abort takes the new version.");

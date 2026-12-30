@@ -1,6 +1,7 @@
 using Foothold.Core.Entities;
 using Foothold.Core.Enums;
 using Foothold.Core.Extensions;
+using Foothold.Core.Handlers.Surveys;
 using Foothold.Core.Models;
 using Markdig;
 using Markdig.Extensions.AutoIdentifiers;
@@ -21,7 +22,7 @@ namespace Foothold.Core.Service {
     /// <summary>The app serves the project's folder under this name. example is reserved, so it is never a real site.</summary>
     public const string Host = "project.example";
 
-    private const int MaxChars = 300_000;      // the viewer takes 2 MB, and escaping makes a text longer
+    public const int MaxChars = 300_000;      // the viewer takes 2 MB, and escaping makes a text longer
 
     private static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder()
       .UseAutoIdentifiers(AutoIdentifierOptions.GitHub).UsePipeTables().UseTaskLists().UseAutoLinks()
@@ -72,6 +73,53 @@ namespace Foothold.Core.Service {
         html.Append("</ul>\n");
       }
       return Page(html.ToString());
+    }
+
+    /// <summary>A survey's outcome so far: what the surveyResults tool gives an agent. A draft only has its questions.</summary>
+    public static string FromSurvey(SurveyResultsDto survey) {
+      var isDraft = survey.Status == "Draft";
+      var html = new StringBuilder($"<h1>{Encode(survey.Name)} <span class=\"sub\">{Encode(survey.Version)}</span></h1>\n");
+      html.Append($"<p class=\"sub\">Survey {survey.SurveyId} · <b>{survey.Status}</b>{(survey.Partial ? " · partial results" : "")}</p>\n");
+      if (!isDraft) {
+        var s = survey.Submissions;
+        html.Append($"<p>{s.Total} submissions: {s.Completed} completed");
+        foreach (var (count, what) in new[] { (s.KnockedOut, "knocked out"), (s.InProgress, "in progress"), (s.Abandoned, "abandoned"), (s.Invalid, "invalid and left out") })
+          if (count > 0) html.Append($", {count} {what}");
+        html.Append("</p>\n");
+      }
+      if (survey.Note != null) html.Append($"<p class=\"sub\">{Encode(survey.Note)}</p>\n");
+
+      foreach (var q in survey.Questions) {
+        html.Append($"<h2>{Encode(q.Number)}. {Encode(q.Text)}</h2>\n<p class=\"sub\">{(q.Type == "OpenEnded" ? "Open ended" : "Choice")}{(q.Required ? " · required" : " · optional")}");
+        if (!isDraft) html.Append($" · reached {q.Reached} · answered {q.Answered} · skipped {q.Skipped}");
+        html.Append("</p>\n");
+        if (q.Options is { Count: > 0 }) html.Append(OptionsOf(q, survey, isDraft));
+        foreach (var t in q.Texts ?? [])
+          html.Append($"<div class=\"answer\"><b>{Encode(t.AddedBy)}</b>{(t.Code == null ? "" : $" chose {Encode(t.Code)}")} <span class=\"sub\">{t.ResponseId}</span><div>{Encode(t.Text)}</div></div>\n");
+      }
+
+      if (!isDraft && survey.Scores is { Count: > 0 }) {
+        html.Append("<h2>Scores</h2>\n<table>\n<tr><th>Model</th><th>Total</th><th>Status</th><th>Submission</th></tr>\n");
+        foreach (var s in survey.Scores) html.Append($"<tr><td>{Encode(s.AddedBy)}</td><td>{s.Total}</td><td>{s.Status}</td><td>{s.SubmissionId}</td></tr>\n");
+        html.Append("</table>\n");
+      }
+      return Page(html.ToString());
+    }
+
+    private static string OptionsOf(QuestionResultDto question, SurveyResultsDto survey, bool isDraft) {
+      var html = new StringBuilder("<table>\n");
+      foreach (var o in question.Options!) {
+        var next = survey.Questions.FirstOrDefault(q => q.Id == o.NextQuestionId);
+        var route = o.EndsSurvey == true ? "→ ends the survey" : next == null ? "" : $"→ question {Encode(next.Number)}";
+        html.Append($"<tr><th>{Encode(o.Code)}</th><td>{Encode(o.Text)}{(o.Score is null or 0 ? "" : $" <span class=\"sub\">({o.Score:+#;-#})</span>")}{(route.Length == 0 ? "" : $" <span class=\"sub\">{route}</span>")}</td>");
+        if (!isDraft) {
+          var percent = question.Reached == 0 ? 0 : (int)Math.Round(100.0 * o.Count / question.Reached);
+          var models = o.ByModel == null ? "" : string.Join(", ", o.ByModel.Select(m => Encode(m.Key) + (m.Value > 1 ? $" ×{m.Value}" : "")));
+          html.Append($"<td><div class=\"bar\"><div style=\"width: {percent}%\"></div></div></td><td>{o.Count} <span class=\"sub\">{percent}%</span></td><td>{models}</td>");
+        }
+        html.Append("</tr>\n");
+      }
+      return html.Append("</table>\n").ToString();
     }
 
     private static string ValueOf(ItemPropertyDto property) {
@@ -125,7 +173,11 @@ namespace Foothold.Core.Service {
         blockquote { border-left: 4px solid #ddd; color: #555; margin: 0.8em 0; padding: 0 1em; }
         hr { border: none; border-top: 1px solid #e0e0e0; margin: 1.2em 0; }
         img { max-width: 100%; }
-        .sub { color: #777; }
+        .sub { color: #777; font-weight: normal; }
+        .bar { background: #eee; height: 12px; margin-top: 4px; width: 140px; }
+        .bar div { background: #3b78c3; height: 100%; }
+        .answer { border-left: 3px solid #ddd; margin: 0.8em 0; padding-left: 0.8em; }
+        .answer div { white-space: pre-wrap; }
       </style>
       </head>
       <body>
