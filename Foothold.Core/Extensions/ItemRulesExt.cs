@@ -31,6 +31,18 @@ namespace Foothold.Core.Extensions {
     public static bool CanBeDuplicated(this AItemType type, AItemType? parent) =>
       parent is { } p && type != AItemType.GitHubCredentialModel && p.AddableTypes().Contains(type);
 
+    /// <summary>The types it can be dragged onto. Empty for what stays where it is.</summary>
+    public static AItemType[] MoveTargets(this AItemType type) => type switch {
+      AItemType.RelativeFileModel or AItemType.RelativeFolderModel => [AItemType.ProjectFolderModel, AItemType.RelativeFolderModel],
+      AItemType.ProjectFolderModel => [AItemType.OrganizationModel, AItemType.MachineModel],     // only in the tree, not on disk
+      AItemType.WorkGroupModel or AItemType.DeskModel => [AItemType.WorkGroupModel],
+      AItemType.TodoModel => [AItemType.DeskModel, AItemType.DeskLogModel],
+      _ => []
+    };
+
+    /// <summary>What can't be removed can't be moved either: the machine's own work group has to stay under it.</summary>
+    public static bool CanBeMoved(this AItemType type, AItemType? parent) => type.MoveTargets().Length > 0 && type.CanBeRemoved(parent);
+
     /// <summary>Its name, path and text come from the disk rather than the database.</summary>
     public static bool IsOnDisk(this AItemType type) => type is AItemType.RelativeFileModel or AItemType.RelativeFolderModel;
   }

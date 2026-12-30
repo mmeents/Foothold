@@ -98,6 +98,9 @@ namespace Foothold.Core.Extensions {
         AItemType.RelativeFolderModel => "Relative Folder within a Project Folder",
         AItemType.RelativeFileModel => "Relative File within a Relative Folder",
 
+        AItemType.TestSuiteModel => "A test suite is a collection of tests that can be run together.",
+        AItemType.TestResultModel => "The result of a test suite execution.",
+
         AItemType.GithubRepoModel => "GitHub Repo holds details to a GitHub repository",        
         AItemType.GithubRepoBranchModel => "GitHub Repo Branch are the branches available.",
 

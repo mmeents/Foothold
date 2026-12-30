@@ -93,10 +93,11 @@ namespace Foothold.Core.Entities {
     /// <summary>420 ("42" Answer to Everything) — Complete a todo item.</summary>
     CmdCompleteTodo = 420,
 
-    /*
-    /// <summary>222 Twin Digits — Clone an existing item.</summary>
-    CmdDuplicateItem = 222,
+    // Testing
+    /// <summary>222 — Build it, run it, read it: run a test suite.</summary>
+    CmdRunTests = 222,
 
+    /*
     // Patterns & Draws (3xx Casino / Symmetry / Obsolete)
     /// <summary>Base 300 — Create a new generative pattern blueprint.</summary>
     CmdAddPattern = 300,
@@ -117,11 +118,11 @@ namespace Foothold.Core.Entities {
 
     // Org, Desks & Teams (5xx Workday & 6xx Rosters)
     /// <summary>Base 500 — Define a role on an organization desk.</summary>
-    CmdAddOrgDeskRole = 500,
+    CmdAddDeskRole = 500,
     /// <summary>505 Workspace — Create an organization desk.</summary>
     CmdAddOrgDesk = 505,
     /// <summary>509 ("9-to-5" / "5-to-9") — Assign a todo to a desk.</summary>
-    CmdAddDeskTodo = 509,
+    CmdAddTodo = 509,
     /// <summary>Base 600 — Create a new agent team.</summary>
     CmdAddTeam = 600,
     /// <summary>611 (11 players on a squad) — Add a member to a team.</summary>
@@ -130,6 +131,7 @@ namespace Foothold.Core.Entities {
     // Filesystem & Git Operations (7xx Unix Permissions & Repo Ops)
     /// <summary>chmod 700 — Register a project root directory.</summary>
     CmdAddProjectRoot = 700,
+
     /// <summary>790 Repo Init — Link a GitHub repository.</summary>
     CmdAddGithubRepo = 790,
     /// <summary>791 Copy — Clone a repository locally.</summary>
@@ -137,13 +139,7 @@ namespace Foothold.Core.Entities {
     /// <summary>792 Sync — Refresh local Git working tree status.</summary>
     CmdDoGitRefreshStatus = 792,
     /// <summary>793 Branch — Checkout a Git branch or commit.</summary>
-    CmdDoGitCheckout = 793,
-
-    // Archival (8xx "86'd" / Deep Freeze)
-    /// <summary>860 ("86 it") — Archive and shelve an item.</summary>
-    CmdArchiveItem = 860,
-    /// <summary>861 (+1) — Restore an archived item.</summary>
-    CmdUnarchiveItem = 861,
+    CmdDoGitCheckout = 793,   
 
     // Surveys & Polling (1xxx "100%" Consensus)
     /// <summary>Base 1000 — Create a new survey.</summary>
@@ -188,6 +184,7 @@ namespace Foothold.Core.Entities {
       ACmd.CmdRejectTodo => (CmdExts.CmdRejectTodo, CmdExts.CmdGroupTodo, CmdExts.CmdRejectTodoDesc),
       ACmd.CmdReviewPass => (CmdExts.CmdReviewPass, CmdExts.CmdGroupTodo, CmdExts.CmdReviewPassDesc),
       ACmd.CmdReviewFail => (CmdExts.CmdReviewFail, CmdExts.CmdGroupTodo, CmdExts.CmdReviewFailDesc),
+      ACmd.CmdRunTests => (CmdExts.CmdRunTests, CmdExts.CmdGroupTest, CmdExts.CmdRunTestsDesc),
       _ => throw new InvalidOperationException($"{cmd} is missing from ACmdExts.Info.")
     };
 
@@ -263,6 +260,12 @@ namespace Foothold.Core.Entities {
     public const string CmdReviewFail = "reviewFail";
     public const string CmdReviewFailDesc = "For a review: closes the todo you are working on as not approved, and sends the original request back with your notes " +
       "and what has to change.";
+
+    public const string CmdGroupTest = "test";
+    public const string CmdRunTests = "runTests";
+    public const string CmdRunTestsDesc = "Builds the project of a test suite and runs its tests. Waits for the end, which can take a minute or more. " +
+      "Returns the counts with the failed tests or the build errors, and keeps the whole output in a test result below the suite. " +
+      "To find the suites use search with byType 1340.";
 
   }
 

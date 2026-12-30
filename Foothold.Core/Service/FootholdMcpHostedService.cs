@@ -31,6 +31,7 @@ namespace Foothold.Core.Service {
       DiBridgeService.Initialize(_serviceProvider);
       MCPServer.Register<SummaryTools>();
       MCPServer.Register<TodoTools>();
+      MCPServer.Register<TestTools>();
 
       var mcpDriver = _configuration[Cx.McpStartupParamProviderKey] ?? "McpPilotNameNotSet";
       using var scope = _scopeFactory.CreateScope();

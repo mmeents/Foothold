@@ -1,6 +1,6 @@
-﻿using Foothold.Core.Entities;
+﻿using Foothold.Core.Constants;    
+using Foothold.Core.Entities;
 using Foothold.Core.Enums;
-using Foothold.Core.Constants;    
 
 namespace Foothold.Core.Extensions {
   public static class ItemPropertyDefaultsExt {
@@ -143,6 +143,22 @@ namespace Foothold.Core.Extensions {
         }
       },     
 //    { AItemType.RelativeFolderModel, new List<ItemPropertyDefault>(){ } },      
+
+      { AItemType.TestSuiteModel, new List<ItemPropertyDefault>() {
+          new() {Rank = 2, Key = Cx.ItFilter, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.String },
+          new() {Rank = 4, Key = Cx.ItTimeoutSec, DefaultValue = "60", ValueDataTypeId=(int)ADataType.Int, EditorTypeId=(int)AEditorType.Integer },
+        }
+      },
+      { AItemType.TestResultModel, new List<ItemPropertyDefault>(){
+          new() {Rank = 1, Key = Cx.ItCommitSha, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.String },
+          new() {Rank = 2, Key = Cx.ItStatus, DefaultValue = AItemType.TestSuiteInProgress.AsIntString(), ValueDataTypeId=(int)ADataType.Int,ReferenceItemTypeId=(int)AItemType.TestSuiteRunStatus, EditorTypeId=(int)AEditorType.LookupType },
+          new() {Rank = 3, Key = Cx.ItExitCode, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.String },
+          new() {Rank = 4, Key = Cx.ItDuration, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.String },
+          new() {Rank = 5, Key = Cx.ItPassedCount, DefaultValue = "0", ValueDataTypeId=(int)ADataType.Int, EditorTypeId=(int)AEditorType.Integer },
+          new() {Rank = 6, Key = Cx.ItFailedCount, DefaultValue = "0", ValueDataTypeId=(int)ADataType.Int, EditorTypeId=(int)AEditorType.Integer },
+          new() {Rank = 7, Key = Cx.ItSkippedCount, DefaultValue = "0", ValueDataTypeId=(int)ADataType.Int, EditorTypeId=(int)AEditorType.Integer },
+      } },
+
       { AItemType.GithubRepoModel, new List<ItemPropertyDefault>() {
           new() {Rank = 19, Key = Cx.ItGithubCreds, DefaultValue = "", ValueDataTypeId=(int)ADataType.Int, ReferenceItemTypeId=(int)AItemType.GitHubCredentialModel, EditorTypeId=(int)AEditorType.LookupType },
           new() {Rank = 18, Key = Cx.ItRepoUrl, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.String },

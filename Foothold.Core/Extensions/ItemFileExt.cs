@@ -38,14 +38,7 @@ namespace Foothold.Core.Extensions {
           File.Move(row.FilePath, path);
         } else {
           Directory.Move(row.FilePath, path);
-          // What is below it moved too. Without this an agent couldn't open those files until the next scan.
-          var prefix = ScanFilter.AsPrefix(row.FilePath);
-          var below = await context.Items
-            .Where(i => i.MachineId == machineId && i.FilePath != null && i.FilePath.StartsWith(prefix)
-              && (i.ItemTypeId == (int)AItemType.RelativeFileModel || i.ItemTypeId == (int)AItemType.RelativeFolderModel
-                || i.ItemTypeId == (int)AItemType.ProjectFolderModel))
-            .ToListAsync(cancellationToken);
-          foreach (var item in below) item.FilePath = Path.Combine(path, item.FilePath![prefix.Length..]);
+          await context.MoveFilePathsBelow(machineId, row.FilePath, path, cancellationToken);
         }
         // Logged after the move, with the row: a move often fails because the name is taken, and it loses no text.
         context.AddChange(row.Id, sessionId, commandId, ChangeLogExt.Name, row.Name, name);
@@ -73,6 +66,22 @@ namespace Foothold.Core.Extensions {
         await context.SaveChangesAsync(cancellationToken);
       }
       return row;
+    }
+
+    /// <summary>
+    /// After a folder was renamed or moved on disk: what is below it moved too. Without this an agent couldn't open
+    /// those files until the next scan. The caller saves.
+    /// </summary>
+    internal static async Task MoveFilePathsBelow(this FootholdDb context, int machineId, string oldPath, string newPath,
+        CancellationToken cancellationToken) {
+
+      var prefix = ScanFilter.AsPrefix(oldPath);
+      var below = await context.Items
+        .Where(i => i.MachineId == machineId && i.FilePath != null && i.FilePath.StartsWith(prefix)
+          && (i.ItemTypeId == (int)AItemType.RelativeFileModel || i.ItemTypeId == (int)AItemType.RelativeFolderModel
+            || i.ItemTypeId == (int)AItemType.ProjectFolderModel || i.ItemTypeId == (int)AItemType.TestSuiteModel))
+        .ToListAsync(cancellationToken);
+      foreach (var item in below) item.FilePath = Path.Combine(newPath, item.FilePath![prefix.Length..]);
     }
 
     internal static string CheckName(string name) {

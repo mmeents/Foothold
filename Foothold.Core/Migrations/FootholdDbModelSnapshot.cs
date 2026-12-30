@@ -218,6 +218,14 @@ namespace Foothold.Core.Migrations
                         },
                         new
                         {
+                            Id = 222,
+                            Code = "CmdRunTests",
+                            Description = "Builds the project of a test suite and runs its tests. Waits for the end, which can take a minute or more. Returns the counts with the failed tests or the build errors, and keeps the whole output in a test result below the suite. To find the suites use search with byType 1340.",
+                            Group = "test",
+                            McpCode = "runTests"
+                        },
+                        new
+                        {
                             Id = 311,
                             Code = "CmdGetItemType",
                             Description = "Lists item types, not items. 0 lists the lookup groups and the tree types with how many items each has. A group's id lists its values, such as the todo statuses. For the items of a type use search with byType.",
@@ -1307,6 +1315,97 @@ namespace Foothold.Core.Migrations
                         },
                         new
                         {
+                            Id = 1856489307L,
+                            DefaultValue = "",
+                            EditorTypeId = 4,
+                            ItemTypeId = 1340,
+                            Key = "Filter",
+                            Rank = 2,
+                            ValueDataTypeId = 2
+                        },
+                        new
+                        {
+                            Id = 2107035357L,
+                            DefaultValue = "60",
+                            EditorTypeId = 3,
+                            ItemTypeId = 1340,
+                            Key = "TimeoutSec",
+                            Rank = 4,
+                            ValueDataTypeId = 5
+                        },
+                        new
+                        {
+                            Id = 1293795250L,
+                            DefaultValue = "",
+                            EditorTypeId = 4,
+                            ItemTypeId = 1345,
+                            Key = "CommitSha",
+                            Rank = 1,
+                            ValueDataTypeId = 2
+                        },
+                        new
+                        {
+                            Id = 2090966654L,
+                            DefaultValue = "91",
+                            EditorTypeId = 10,
+                            ItemTypeId = 1345,
+                            Key = "Status",
+                            Rank = 2,
+                            ReferenceItemTypeId = 90,
+                            ValueDataTypeId = 5
+                        },
+                        new
+                        {
+                            Id = 856042435L,
+                            DefaultValue = "",
+                            EditorTypeId = 4,
+                            ItemTypeId = 1345,
+                            Key = "ExitCode",
+                            Rank = 3,
+                            ValueDataTypeId = 2
+                        },
+                        new
+                        {
+                            Id = 680042527L,
+                            DefaultValue = "",
+                            EditorTypeId = 4,
+                            ItemTypeId = 1345,
+                            Key = "Duration",
+                            Rank = 4,
+                            ValueDataTypeId = 2
+                        },
+                        new
+                        {
+                            Id = 451762971L,
+                            DefaultValue = "0",
+                            EditorTypeId = 3,
+                            ItemTypeId = 1345,
+                            Key = "PassedCount",
+                            Rank = 5,
+                            ValueDataTypeId = 5
+                        },
+                        new
+                        {
+                            Id = 379518625L,
+                            DefaultValue = "0",
+                            EditorTypeId = 3,
+                            ItemTypeId = 1345,
+                            Key = "FailedCount",
+                            Rank = 6,
+                            ValueDataTypeId = 5
+                        },
+                        new
+                        {
+                            Id = 584929490L,
+                            DefaultValue = "0",
+                            EditorTypeId = 3,
+                            ItemTypeId = 1345,
+                            Key = "SkippedCount",
+                            Rank = 7,
+                            ValueDataTypeId = 5
+                        },
+                        new
+                        {
                             Id = 1353009554L,
                             DefaultValue = "",
                             EditorTypeId = 10,
@@ -2035,6 +2134,22 @@ namespace Foothold.Core.Migrations
                             Name = "RelativeFileModel",
                             ParentTypeId = 1310,
                             Rank = 1315
+                        },
+                        new
+                        {
+                            Id = 1340,
+                            Description = "A test suite is a collection of tests that can be run together.",
+                            Name = "TestSuiteModel",
+                            ParentTypeId = 1310,
+                            Rank = 1340
+                        },
+                        new
+                        {
+                            Id = 1345,
+                            Description = "The result of a test suite execution.",
+                            Name = "TestResultModel",
+                            ParentTypeId = 1340,
+                            Rank = 1345
                         },
                         new
                         {

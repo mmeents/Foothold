@@ -80,8 +80,9 @@ Only `help` and `checkIn` work before check-in. The others depend on the desk's 
 | Find and read | `listProjects`, `search`, `searchContent`, `getItem`, `getItemTypes`, `help` |
 | Edit | `replaceContent`, `appendItemContent`, `deleteItemContentLines`, `updateItemContent`, `updateItemName`, `updateItemProperty`, `addFile`, `addFolder` |
 | Todos | `checkIn`, `completeTodo`, `rejectTodo`, `reviewPass`, `reviewFail` |
+| Test | `runTests` |
 
-Archiving, deleting, duplicating and adding projects can only be done in the app. There is no tool for them.
+Archiving, deleting, moving, duplicating, everything with git, and adding projects or test suites can only be done in the app. There is no tool for them.
 
 ## Good to know
 

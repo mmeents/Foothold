@@ -12,6 +12,8 @@ namespace Foothold.Core.Extensions {
     public const string Name = "Name";
     public const string FilePath = "FilePath";
     public const string ItemType = "ItemType";
+    /// <summary>The item was dragged somewhere else. Both sides are the parent's id and name.</summary>
+    public const string Parent = "Parent";
     /// <summary>The item is new. Always logged, so an empty file and a folder show up too.</summary>
     public const string Added = "Added";
     /// <summary>The item was removed in the app. Before has a deleted file's text.</summary>

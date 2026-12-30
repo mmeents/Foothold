@@ -1,11 +1,16 @@
+using Foothold.Core.Constants;
 using Foothold.Core.Enums;
 using Foothold.Core.Extensions;
 using Foothold.Core.Handlers.Gateways;
 using Foothold.Core.Handlers.Items;
 using Foothold.Core.Handlers.Projects;
+using Foothold.Core.Handlers.Repos;
+using Foothold.Core.Handlers.Testing;
+using Foothold.Core.Handlers.Todos;
 using Foothold.Core.Service;
 using FootholdApp.Extensions;
 using FootholdApp.Models;
+using MediatR;
 
 namespace FootholdApp.Components {
 
@@ -46,10 +51,20 @@ namespace FootholdApp.Components {
       On(1, "Add folder...", HoldsFiles, AddFolderAsync);
       On(1, "Add project folder...", n => TypeOf(n) is AItemType.OrganizationModel or AItemType.MachineModel, AddProjectFolderAsync);
 
+      On(1, "Add test suite...", HoldsFiles, AddTestSuiteAsync);
+      On(1, "Add repo...", HoldsFiles, AddRepoAsync);
+
+      On(2, "Clone", n => TypeOf(n) == AItemType.GithubRepoModel && !HasRepoOnDisk(n), n => GitAsync("Cloning", n, new CloneRepoCommand(n.Item!.Id)));
+      On(2, "Refresh git status", n => TypeOf(n) == AItemType.GithubRepoModel && HasRepoOnDisk(n),
+        n => GitAsync("Reading", n, new RefreshRepoCommand(n.Item!.Id)));
+      On(2, "Check out", n => TypeOf(n) == AItemType.GithubRepoBranchModel, n => GitAsync("Checking out", n, new CheckoutBranchCommand(n.Item!.Id)));
+      On(2, "Run tests", n => TypeOf(n) == AItemType.TestSuiteModel, RunTestsAsync);
       On(2, "Duplicate...", n => TypeOf(n).CanBeDuplicated(ParentTypeOf(n)), DuplicateAsync);
       On(2, "Refresh", _ => true, _tree.ReloadAsync);
       On(2, "Sync models", n => GatewayKind.Of(n.Item!.ItemTypeId) != null, SyncModelsAsync);
 
+      On(3, "Remove completed todos", n => TypeOf(n) == AItemType.DeskModel, n => ClearDeskAsync(n, onlyCompleted: true));
+      On(3, "Empty desk...", n => TypeOf(n) is AItemType.DeskModel or AItemType.DeskLogModel, n => ClearDeskAsync(n, onlyCompleted: false));
       On(3, "Delete file...", n => TypeOf(n) == AItemType.RelativeFileModel,
         n => RemoveAsync(n, "Move this file to the recycle bin?"));
       On(3, "Delete folder...", n => TypeOf(n) == AItemType.RelativeFolderModel,
@@ -102,6 +117,8 @@ namespace FootholdApp.Components {
 
     private static bool HoldsFiles(ItemNode node) => TypeOf(node) is AItemType.ProjectFolderModel or AItemType.RelativeFolderModel;
 
+    private static bool HasRepoOnDisk(ItemNode node) => GitFolder.IsRoot((node.Parent as ItemNode)?.Item?.FilePath);
+
     private static bool CanArchive(ItemNode node) {
       var type = TypeOf(node);
       return !type.IsOnDisk() && type != AItemType.ProjectFolderModel && type.CanBeRemoved(ParentTypeOf(node));
@@ -140,6 +157,42 @@ namespace FootholdApp.Components {
       _log($"Added project folder {item.Id} {item.FilePath}");
     }
 
+    private async Task AddTestSuiteAsync(ItemNode node) {
+      using var dialog = new OpenFileDialog {
+        Title = "The project or solution to test", InitialDirectory = node.Item!.FilePath ?? "",
+        Filter = $"Projects and solutions|{string.Join(";", AddTestSuiteCommandHandler.Extensions.Select(e => "*" + e))}"
+      };
+      if (dialog.ShowDialog(_tv.FindForm()) != DialogResult.OK) return;
+      await ShowChildAsync(node, (await AppExts.Send(new AddTestSuiteCommand(node.Item.Id, dialog.FileName))).Id);
+    }
+
+    private async Task AddRepoAsync(ItemNode node) {
+      string? url = null;
+      if (!GitFolder.IsRoot(node.Item!.FilePath)) {
+        url = NamePrompt.Ask(_tv.FindForm(), "Address of the repo to clone here, https://...");
+        if (url == null) return;
+      }
+      var folderId = node.Item.Id;
+      await ShowChildAsync(node, await Task.Run(() => AppExts.Send(new AddRepoCommand(folderId, url))));
+      if (url != null) _log($"Repo added. For a private one, set {Cx.ItGithubCreds} on its Properties tab. Then right-click it and choose Clone.");
+    }
+
+    // Git works on the thread it is called from, so not on the form's.
+    private async Task GitAsync(string doing, ItemNode node, IRequest<RepoStatusDto> request) {
+      _log($"{doing} {node.Item!.Name}...");
+      var repo = await Task.Run(() => AppExts.Send(request));
+      _log($"{repo.Name} is on {(repo.Branch.Length > 0 ? repo.Branch : "no branch")} at {(repo.Commit.Length > 7 ? repo.Commit[..7] : "no commit")}: " +
+        $"{repo.Changed} changed, {repo.Untracked} untracked, {repo.Branches} branches.");
+    }
+
+    // Can take a minute, and the app stays usable. The result is in the tree from the start, so nothing gets selected here.
+    private async Task RunTestsAsync(ItemNode node) {
+      var suiteId = node.Item!.Id;
+      _log($"Running the tests of {node.Item.Name}...");
+      var run = await Task.Run(() => AppExts.Send(new RunTestsCommand(suiteId)));
+      _log($"{run.Suite}: {run.Summary} in {run.Duration}. See item {run.TestResultId}.");
+    }
+
     private async Task SyncModelsAsync(ItemNode node) {
       var name = node.Item!.Name;
       _log($"Listing the models of {name}...");
@@ -156,6 +209,19 @@ namespace FootholdApp.Components {
       var count = await AppExts.Send(new RemoveItemCommand(node.Item.Id));
       _tree.RemoveItem(node.Item.Id);
       _log($"Removed {name}{(count > 1 ? $" and {count - 1} below it" : "")}.");
+    }
+
+    private async Task ClearDeskAsync(ItemNode node, bool onlyCompleted) {
+      var name = node.Item!.Name;
+      if (!onlyCompleted) {
+        var answer = MessageBox.Show(_tv.FindForm(), "Archive every todo on this desk, finished or not? One that is being worked on stays.", name,
+          MessageBoxButtons.OKCancel, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
+        if (answer != DialogResult.OK) return;
+      }
+      var result = await AppExts.Send(new ClearDeskCommand(node.Item.Id, onlyCompleted));
+      var working = result.Working > 0 ? $" {result.Working} in progress stayed." : "";
+      _log($"Archived {result.Archived} {(onlyCompleted ? "completed " : "")}todos of {name}.{working}");
+      if (result.Archived > 0) await _tree.ReloadAsync(node);
     }
 
     private async Task ShowChildAsync(ItemNode parent, int itemId) {

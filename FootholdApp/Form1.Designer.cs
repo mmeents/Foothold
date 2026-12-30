@@ -47,6 +47,7 @@
       tpItemContent = new TabPage();
       edContent = new FastColoredTextBoxNS.FastColoredTextBox();
       tpHtml = new TabPage();
+      wvContent = new Microsoft.Web.WebView2.WinForms.WebView2();
       lbSelectedDetails = new TextBox();
       tpSettings = new TabPage();
       label8 = new Label();
@@ -73,6 +74,8 @@
       tcItem.SuspendLayout();
       tpItemContent.SuspendLayout();
       ((System.ComponentModel.ISupportInitialize)edContent).BeginInit();
+      tpHtml.SuspendLayout();
+      ((System.ComponentModel.ISupportInitialize)wvContent).BeginInit();
       tpSettings.SuspendLayout();
       ((System.ComponentModel.ISupportInitialize)edLog).BeginInit();
       pnlLogTop.SuspendLayout();
@@ -253,13 +256,14 @@
       // 
       btnBrowse.Anchor = AnchorStyles.Top | AnchorStyles.Right;
       btnBrowse.Font = new Font("Segoe UI", 7.8F);
-      btnBrowse.Location = new Point(613, 73);
+      btnBrowse.Location = new Point(607, 75);
       btnBrowse.Margin = new Padding(3, 2, 3, 2);
       btnBrowse.Name = "btnBrowse";
-      btnBrowse.Size = new Size(59, 25);
+      btnBrowse.Size = new Size(59, 24);
       btnBrowse.TabIndex = 60;
-      btnBrowse.Text = "Browse";
+      btnBrowse.Text = "Folder";
       btnBrowse.UseVisualStyleBackColor = true;
+      btnBrowse.Click += btnBrowse_Click;
       // 
       // btnAbortItem
       // 
@@ -324,7 +328,7 @@
       edFilePath.Location = new Point(98, 74);
       edFilePath.Margin = new Padding(3, 2, 3, 2);
       edFilePath.Name = "edFilePath";
-      edFilePath.Size = new Size(508, 27);
+      edFilePath.Size = new Size(571, 27);
       edFilePath.TabIndex = 54;
       // 
       // lbItemName
@@ -413,6 +417,7 @@
       // 
       // tpHtml
       // 
+      tpHtml.Controls.Add(wvContent);
       tpHtml.Location = new Point(4, 29);
       tpHtml.Name = "tpHtml";
       tpHtml.Padding = new Padding(3);
@@ -420,6 +425,18 @@
       tpHtml.TabIndex = 1;
       tpHtml.Text = "Html";
       tpHtml.UseVisualStyleBackColor = true;
+      // 
+      // wvContent
+      // 
+      wvContent.AllowExternalDrop = true;
+      wvContent.CreationProperties = null;
+      wvContent.DefaultBackgroundColor = Color.White;
+      wvContent.Dock = DockStyle.Fill;
+      wvContent.Location = new Point(3, 3);
+      wvContent.Name = "wvContent";
+      wvContent.Size = new Size(660, 326);
+      wvContent.TabIndex = 0;
+      wvContent.ZoomFactor = 1D;
       // 
       // lbSelectedDetails
       // 
@@ -601,6 +618,8 @@
       tcItem.ResumeLayout(false);
       tpItemContent.ResumeLayout(false);
       ((System.ComponentModel.ISupportInitialize)edContent).EndInit();
+      tpHtml.ResumeLayout(false);
+      ((System.ComponentModel.ISupportInitialize)wvContent).EndInit();
       tpSettings.ResumeLayout(false);
       tpSettings.PerformLayout();
       ((System.ComponentModel.ISupportInitialize)edLog).EndInit();
@@ -644,5 +663,6 @@
     private LinkLabel lbGrokLaunch;
     private Label label5;
     private LinkLabel lbClaudeLaunch;
+    private Microsoft.Web.WebView2.WinForms.WebView2 wvContent;
   }
 }

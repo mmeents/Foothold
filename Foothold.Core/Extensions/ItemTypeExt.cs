@@ -42,6 +42,9 @@ namespace Foothold.Core.Extensions {
         AItemType.RelativeFolderModel => 1,
         AItemType.RelativeFileModel => 17,
 
+        AItemType.TestSuiteModel => 19,
+        AItemType.TestResultModel => 24,
+
         AItemType.GithubRepoModel => 21,
         AItemType.GithubRepoBranchModel => 13,
         AItemType.GitFolderModel => 1,
@@ -91,6 +94,7 @@ namespace Foothold.Core.Extensions {
     public static bool IsFolderType(this int itemTypeId) {      
       return itemTypeId switch {
         (int)AItemType.OrganizationModel => true,
+        (int)AItemType.MachineModel => true,
         (int)AItemType.DeskRolesModel => true,
         (int)AItemType.TeamModel => true,
         (int)AItemType.WorkGroupModel => true,
@@ -104,6 +108,7 @@ namespace Foothold.Core.Extensions {
     public static bool IsAParentFolder(this int itemTypeId) {
       return itemTypeId switch {
         //(int)AItemType.OrganizationModel => true,
+        (int)AItemType.MachineModel => true,
         (int)AItemType.DeskRolesModel => true,
         (int)AItemType.TeamModel => true,
         (int)AItemType.WorkGroupModel => true,

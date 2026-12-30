@@ -16,10 +16,11 @@ namespace Foothold.Core.Extensions {
 
     /// <summary>
     /// The path after a rename. It only follows when it ended in the old name: the machine's path doesn't, and a
-    /// project folder's is where the files really are.
+    /// project folder's or a test suite's is where the files really are.
     /// </summary>
     internal static string? PathAfterRename(this Item row, string name) {
-      if (string.IsNullOrWhiteSpace(row.FilePath) || row.ItemTypeId == (int)AItemType.ProjectFolderModel) return row.FilePath;
+      if (string.IsNullOrWhiteSpace(row.FilePath) || row.ItemTypeId is (int)AItemType.ProjectFolderModel or (int)AItemType.TestSuiteModel)
+        return row.FilePath;
       var folder = Path.GetDirectoryName(row.FilePath);
       if (folder == null) return row.FilePath;
       var last = Path.GetFileName(row.FilePath);
@@ -29,6 +30,18 @@ namespace Foothold.Core.Extensions {
           return Path.Combine(folder, Clean(name) + ending);
       }
       return row.FilePath;
+    }
+
+    /// <summary>
+    /// The path under a new parent. It only follows when it was in the old parent's folder, and a project folder's
+    /// is where the files really are.
+    /// </summary>
+    internal static string? PathAfterMove(this Item row, string? oldParentPath, string? newParentPath) {
+      if (string.IsNullOrWhiteSpace(row.FilePath) || string.IsNullOrWhiteSpace(oldParentPath) || string.IsNullOrWhiteSpace(newParentPath)
+          || row.ItemTypeId == (int)AItemType.ProjectFolderModel) return row.FilePath;
+      var isInside = string.Equals(Path.GetDirectoryName(row.FilePath), Path.TrimEndingDirectorySeparator(oldParentPath),
+        StringComparison.OrdinalIgnoreCase);
+      return isInside ? Path.Combine(newParentPath, Path.GetFileName(row.FilePath)) : row.FilePath;
     }
 
     /// <summary>

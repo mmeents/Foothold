@@ -68,6 +68,13 @@ namespace Foothold.Core.Handlers.Items {
         (AItemType.TodoModel, Cx.ItStatus) =>                                      // in progress would get around Ready
           $"A todo is started with {CmdExts.CmdCheckIn}. To close it use {CmdExts.CmdCompleteTodo}, {CmdExts.CmdRejectTodo}, " +
           $"{CmdExts.CmdReviewPass} or {CmdExts.CmdReviewFail}: they also free its desk and send the work on.",
+        (AItemType.TestSuiteModel, _) =>                                           // or it could leave out what fails
+          "It decides what a test run covers. Only the owner can set it, in the app.",
+        (AItemType.TestResultModel, _) =>
+          $"It is what a test run found. For a new result use {CmdExts.CmdRunTests}.",
+        (AItemType.GithubRepoModel, _) =>                                          // or it could have the token sent elsewhere
+          "It is read from git, or says where a credential is sent. Only the owner can set it, in the app.",
+        (AItemType.GithubRepoBranchModel, _) => "It is read from git.",
         _ => null
       };
       if (problem != null) throw new InvalidOperationException($"'{name}' can't be set to that here. {problem}");

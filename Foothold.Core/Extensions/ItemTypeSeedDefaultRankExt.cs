@@ -94,6 +94,9 @@ namespace Foothold.Core.Extensions {
         AItemType.RelativeFolderModel => (int)AItemType.RelativeFolderModel,
         AItemType.RelativeFileModel => (int)AItemType.RelativeFileModel,
 
+        AItemType.TestSuiteModel => 1340, 
+        AItemType.TestResultModel => 1345,
+
         AItemType.GithubRepoModel => (int)AItemType.GithubRepoModel,
         AItemType.GithubRepoBranchModel => (int)AItemType.GithubRepoBranchModel,
 

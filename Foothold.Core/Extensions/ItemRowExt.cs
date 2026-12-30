@@ -50,6 +50,26 @@ namespace Foothold.Core.Extensions {
       return row;
     }
 
+    /// <summary>Archives everything below these items, but not the items themselves. The caller saves. Returns how many.</summary>
+    internal static async Task<int> ArchiveBelow(this FootholdDb context, List<int> itemIds, CancellationToken cancellationToken) {
+      var count = 0;
+      var parents = itemIds;
+      while (parents.Count > 0) {
+        var next = new List<int>();
+        foreach (var part in parents.Chunk(500)) {             // a log desk can hold more than one query takes
+          var ids = part.ToList();
+          var children = await context.Items
+            .Where(i => i.ParentId != null && ids.Contains(i.ParentId.Value) && !i.IsArchived)
+            .ToListAsync(cancellationToken);
+          foreach (var child in children) child.IsArchived = true;
+          next.AddRange(children.Select(c => c.Id));
+        }
+        count += next.Count;
+        parents = next;
+      }
+      return count;
+    }
+
     /// <summary>A password's change is logged without its values.</summary>
     /// <param name="value">For a password this is the encrypted text.</param>
     public static async Task<ItemProperty> SavePropertyRow(this FootholdDb context, int propertyId, int sessionId, int commandId,
