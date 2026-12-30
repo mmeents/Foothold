@@ -97,7 +97,26 @@ namespace Foothold.Core.Entities {
     /// <summary>222 — Build it, run it, read it: run a test suite.</summary>
     CmdRunTests = 222,
 
-    /*
+    // Surveys & Polling (1xxx "100%" Consensus)
+    /// <summary>Base 1000 — Create a new survey.</summary>
+    CmdAddSurvey = 1000,
+    /// <summary>1010 — Add a question to a survey.</summary>
+    CmdAddQuestion = 1010,
+    /// <summary>1020 — Add an answer option to a survey question.</summary>
+    CmdAddOption = 1020,
+    /// <summary>1100 (100% Open) — Open a survey for submissions.</summary>
+    CmdOpenSurvey = 1100,
+    /// <summary>1104 (4 = Stop) — Close a survey to new submissions.</summary>
+    CmdCloseSurvey = 1104,
+    /// <summary>1111 (Tally bars) — Retrieve aggregated survey results.</summary>
+    CmdSurveyResults = 1111,
+    /// <summary>Base 1200 — Start a new survey submission.</summary>
+    CmdAddSubmission = 1200,
+    /// <summary>1201 (+1) — Record an answer for a submission.</summary>
+    CmdAddAnswer = 1201,
+    /// <summary>1204 (204 No Content) — Skip a survey question.</summary>
+    CmdSkipAnswer = 1204,
+
     // Patterns & Draws (3xx Casino / Symmetry / Obsolete)
     /// <summary>Base 300 — Create a new generative pattern blueprint.</summary>
     CmdAddPattern = 300,
@@ -112,6 +131,7 @@ namespace Foothold.Core.Entities {
     /// <summary>386 ("86'd" / Legacy) — Reject and discard the current draw.</summary>
     CmdRejectDraw = 386,
 
+    /*
     // Todo Workflow & Quality Gates (4xx Approvals & Rejections)
     /// <summary>Base 400 — Mark a todo item as ready for execution.</summary>
     CmdSetTodoReady = 400,
@@ -139,27 +159,7 @@ namespace Foothold.Core.Entities {
     /// <summary>792 Sync — Refresh local Git working tree status.</summary>
     CmdDoGitRefreshStatus = 792,
     /// <summary>793 Branch — Checkout a Git branch or commit.</summary>
-    CmdDoGitCheckout = 793,   
-
-    // Surveys & Polling (1xxx "100%" Consensus)
-    /// <summary>Base 1000 — Create a new survey.</summary>
-    CmdAddSurvey = 1000,
-    /// <summary>1010 — Add a question to a survey.</summary>
-    CmdAddQuestion = 1010,
-    /// <summary>1020 — Add an answer option to a survey question.</summary>
-    CmdAddOption = 1020,
-    /// <summary>1100 (100% Open) — Open a survey for submissions.</summary>
-    CmdOpenSurvey = 1100,
-    /// <summary>1104 (4 = Stop) — Close a survey to new submissions.</summary>
-    CmdCloseSurvey = 1104,
-    /// <summary>1111 (Tally bars) — Retrieve aggregated survey results.</summary>
-    CmdSurveyResults = 1111,
-    /// <summary>Base 1200 — Start a new survey submission.</summary>
-    CmdAddSubmission = 1200,
-    /// <summary>1201 (+1) — Record an answer for a submission.</summary>
-    CmdAddAnswer = 1201,
-    /// <summary>1204 (204 No Content) — Skip a survey question.</summary>
-    CmdSkipAnswer = 1204,  */
+    CmdDoGitCheckout = 793,  */
   }
 
   public static class ACmdExts {
@@ -185,6 +185,21 @@ namespace Foothold.Core.Entities {
       ACmd.CmdReviewPass => (CmdExts.CmdReviewPass, CmdExts.CmdGroupTodo, CmdExts.CmdReviewPassDesc),
       ACmd.CmdReviewFail => (CmdExts.CmdReviewFail, CmdExts.CmdGroupTodo, CmdExts.CmdReviewFailDesc),
       ACmd.CmdRunTests => (CmdExts.CmdRunTests, CmdExts.CmdGroupTest, CmdExts.CmdRunTestsDesc),
+      ACmd.CmdAddSurvey => (CmdExts.CmdAddSurvey, CmdExts.CmdGroupSurvey, CmdExts.CmdAddSurveyDesc),
+      ACmd.CmdAddQuestion => (CmdExts.CmdAddQuestion, CmdExts.CmdGroupSurvey, CmdExts.CmdAddQuestionDesc),
+      ACmd.CmdAddOption => (CmdExts.CmdAddQuestionOption, CmdExts.CmdGroupSurvey, CmdExts.CmdAddQuestionOptionDesc),
+      ACmd.CmdOpenSurvey => (CmdExts.CmdOpenSurvey, CmdExts.CmdGroupSurvey, CmdExts.CmdOpenSurveyDesc),
+      ACmd.CmdCloseSurvey => (CmdExts.CmdCloseSurvey, CmdExts.CmdGroupSurvey, CmdExts.CmdCloseSurveyDesc),
+      ACmd.CmdSurveyResults => (CmdExts.CmdSurveyResults, CmdExts.CmdGroupSurvey, CmdExts.CmdSurveyResultsDesc),
+      ACmd.CmdAddSubmission => (CmdExts.CmdAddSubmission, CmdExts.CmdGroupSurvey, CmdExts.CmdAddSubmissionDesc),
+      ACmd.CmdAddAnswer => (CmdExts.CmdAddAnswer, CmdExts.CmdGroupSurvey, CmdExts.CmdAddAnswerDesc),
+      ACmd.CmdSkipAnswer => (CmdExts.CmdSkipAnswer, CmdExts.CmdGroupSurvey, CmdExts.CmdSkipAnswerDesc),
+      ACmd.CmdAddPattern => (CmdExts.CmdAddPattern, CmdExts.CmdGroupPattern, CmdExts.CmdAddPatternDesc),
+      ACmd.CmdAddPatDimension => (CmdExts.CmdAddPatDimension, CmdExts.CmdGroupPattern, CmdExts.CmdAddPatDimensionDesc),
+      ACmd.CmdAddPatDimOption => (CmdExts.CmdAddPatDimOption, CmdExts.CmdGroupPattern, CmdExts.CmdAddPatDimOptionDesc),
+      ACmd.CmdGetNextDraw => (CmdExts.CmdGetNextDraw, CmdExts.CmdGroupPattern, CmdExts.CmdGetNextDrawDesc),
+      ACmd.CmdAcceptDraw => (CmdExts.CmdAcceptDraw, CmdExts.CmdGroupPattern, CmdExts.CmdAcceptDrawDesc),
+      ACmd.CmdRejectDraw => (CmdExts.CmdRejectDraw, CmdExts.CmdGroupPattern, CmdExts.CmdRejectDrawDesc),
       _ => throw new InvalidOperationException($"{cmd} is missing from ACmdExts.Info.")
     };
 
@@ -266,6 +281,48 @@ namespace Foothold.Core.Entities {
     public const string CmdRunTestsDesc = "Builds the project of a test suite and runs its tests. Waits for the end, which can take a minute or more. " +
       "Returns the counts with the failed tests or the build errors, and keeps the whole output in a test result below the suite. " +
       "To find the suites use search with byType 1340.";
+
+    public const string CmdGroupSurvey = "survey";
+    public const string CmdAddSurvey = "addSurvey";
+    public const string CmdAddSurveyDesc = "Starts a new survey, as a draft, in a project folder or a folder inside one. Then add all of its questions, " +
+      "then the options of the choice questions, and open it.";
+    public const string CmdAddQuestion = "addQuestion";
+    public const string CmdAddQuestionDesc = "Adds a question at the end of a draft survey. It either has options to pick one from, or takes any text. " +
+      "Add every question before the options, because an option can only branch to a question that exists.";
+    public const string CmdAddQuestionOption = "addQuestionOption";
+    public const string CmdAddQuestionOptionDesc = "Adds an option to a choice question of a draft survey. Picking it leads to the next question, " +
+      "unless it names a later one or ends the survey.";
+    public const string CmdOpenSurvey = "openSurvey";
+    public const string CmdOpenSurveyDesc = "Opens a survey for submissions, after checking that it can be taken to the end. Its questions can't be changed after this.";
+    public const string CmdCloseSurvey = "closeSurvey";
+    public const string CmdCloseSurveyDesc = "Closes a survey, so that it takes no more answers. Submissions that aren't finished are marked abandoned.";
+    public const string CmdSurveyResults = "surveyResults";
+    public const string CmdSurveyResultsDesc = "Counts the answers of a closed survey: per question and option, by which model, with the texts and scores. " +
+      "While a survey is open it shows all the questions, but only your own answers.";
+    public const string CmdAddSubmission = "addSubmission";
+    public const string CmdAddSubmissionDesc = "Start here to take a survey. Returns what it is about and the first question. " +
+      "Each todo has one submission, so calling it again goes on where you were.";
+    public const string CmdAddAnswer = "addAnswer";
+    public const string CmdAddAnswerDesc = "Answers the question that your submission is at, and returns the next one. " +
+      "An answer can't be changed. When Status is Finished, that was the last question.";
+    public const string CmdSkipAnswer = "skipAnswer";
+    public const string CmdSkipAnswerDesc = "Passes the question that your submission is at, when it isn't required, and returns the next one.";
+
+    public const string CmdGroupPattern = "pattern";
+    public const string CmdAddPattern = "addPattern";
+    public const string CmdAddPatternDesc = "Starts a new pattern, in the organization, a project folder or a folder inside one. " +
+      "A pattern has dimensions with options, and every draw takes one option of each.";
+    public const string CmdAddPatDimension = "addPatDimension";
+    public const string CmdAddPatDimensionDesc = "Adds a dimension to a pattern, with its options. Every dimension needs at least one option before you can draw.";
+    public const string CmdAddPatDimOption = "addPatDimOption";
+    public const string CmdAddPatDimOptionDesc = "Adds one more option to a dimension of a pattern.";
+    public const string CmdGetNextDraw = "getNextDraw";
+    public const string CmdGetNextDrawDesc = "Draws from a pattern: returns one option of every dimension, to work with. Options that came up least go first. " +
+      "Each call makes a new draw, so call it once for each thing that you make.";
+    public const string CmdAcceptDraw = "acceptDraw";
+    public const string CmdAcceptDrawDesc = "Accepts a draw, and keeps with it which item was made from it.";
+    public const string CmdRejectDraw = "rejectDraw";
+    public const string CmdRejectDrawDesc = "Rejects a draw whose values don't work together, and returns a new one in its place.";
 
   }
 

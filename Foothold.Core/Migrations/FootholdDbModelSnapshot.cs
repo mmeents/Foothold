@@ -226,11 +226,59 @@ namespace Foothold.Core.Migrations
                         },
                         new
                         {
+                            Id = 300,
+                            Code = "CmdAddPattern",
+                            Description = "Starts a new pattern, in the organization, a project folder or a folder inside one. A pattern has dimensions with options, and every draw takes one option of each.",
+                            Group = "pattern",
+                            McpCode = "addPattern"
+                        },
+                        new
+                        {
+                            Id = 303,
+                            Code = "CmdAddPatDimension",
+                            Description = "Adds a dimension to a pattern, with its options. Every dimension needs at least one option before you can draw.",
+                            Group = "pattern",
+                            McpCode = "addPatDimension"
+                        },
+                        new
+                        {
+                            Id = 305,
+                            Code = "CmdAddPatDimOption",
+                            Description = "Adds one more option to a dimension of a pattern.",
+                            Group = "pattern",
+                            McpCode = "addPatDimOption"
+                        },
+                        new
+                        {
                             Id = 311,
                             Code = "CmdGetItemType",
                             Description = "Lists item types, not items. 0 lists the lookup groups and the tree types with how many items each has. A group's id lists its values, such as the todo statuses. For the items of a type use search with byType.",
                             Group = "query",
                             McpCode = "getItemTypes"
+                        },
+                        new
+                        {
+                            Id = 321,
+                            Code = "CmdGetNextDraw",
+                            Description = "Draws from a pattern: returns one option of every dimension, to work with. Options that came up least go first. Each call makes a new draw, so call it once for each thing that you make.",
+                            Group = "pattern",
+                            McpCode = "getNextDraw"
+                        },
+                        new
+                        {
+                            Id = 369,
+                            Code = "CmdAcceptDraw",
+                            Description = "Accepts a draw, and keeps with it which item was made from it.",
+                            Group = "pattern",
+                            McpCode = "acceptDraw"
+                        },
+                        new
+                        {
+                            Id = 386,
+                            Code = "CmdRejectDraw",
+                            Description = "Rejects a draw whose values don't work together, and returns a new one in its place.",
+                            Group = "pattern",
+                            McpCode = "rejectDraw"
                         },
                         new
                         {
@@ -311,6 +359,78 @@ namespace Foothold.Core.Migrations
                             Description = "Explains how Foothold is organized and which tool to use.",
                             Group = "query",
                             McpCode = "help"
+                        },
+                        new
+                        {
+                            Id = 1000,
+                            Code = "CmdAddSurvey",
+                            Description = "Starts a new survey, as a draft, in a project folder or a folder inside one. Then add all of its questions, then the options of the choice questions, and open it.",
+                            Group = "survey",
+                            McpCode = "addSurvey"
+                        },
+                        new
+                        {
+                            Id = 1010,
+                            Code = "CmdAddQuestion",
+                            Description = "Adds a question at the end of a draft survey. It either has options to pick one from, or takes any text. Add every question before the options, because an option can only branch to a question that exists.",
+                            Group = "survey",
+                            McpCode = "addQuestion"
+                        },
+                        new
+                        {
+                            Id = 1020,
+                            Code = "CmdAddOption",
+                            Description = "Adds an option to a choice question of a draft survey. Picking it leads to the next question, unless it names a later one or ends the survey.",
+                            Group = "survey",
+                            McpCode = "addQuestionOption"
+                        },
+                        new
+                        {
+                            Id = 1100,
+                            Code = "CmdOpenSurvey",
+                            Description = "Opens a survey for submissions, after checking that it can be taken to the end. Its questions can't be changed after this.",
+                            Group = "survey",
+                            McpCode = "openSurvey"
+                        },
+                        new
+                        {
+                            Id = 1104,
+                            Code = "CmdCloseSurvey",
+                            Description = "Closes a survey, so that it takes no more answers. Submissions that aren't finished are marked abandoned.",
+                            Group = "survey",
+                            McpCode = "closeSurvey"
+                        },
+                        new
+                        {
+                            Id = 1111,
+                            Code = "CmdSurveyResults",
+                            Description = "Counts the answers of a closed survey: per question and option, by which model, with the texts and scores. While a survey is open it shows all the questions, but only your own answers.",
+                            Group = "survey",
+                            McpCode = "surveyResults"
+                        },
+                        new
+                        {
+                            Id = 1200,
+                            Code = "CmdAddSubmission",
+                            Description = "Start here to take a survey. Returns what it is about and the first question. Each todo has one submission, so calling it again goes on where you were.",
+                            Group = "survey",
+                            McpCode = "addSubmission"
+                        },
+                        new
+                        {
+                            Id = 1201,
+                            Code = "CmdAddAnswer",
+                            Description = "Answers the question that your submission is at, and returns the next one. An answer can't be changed. When Status is Finished, that was the last question.",
+                            Group = "survey",
+                            McpCode = "addAnswer"
+                        },
+                        new
+                        {
+                            Id = 1204,
+                            Code = "CmdSkipAnswer",
+                            Description = "Passes the question that your submission is at, when it isn't required, and returns the next one.",
+                            Group = "survey",
+                            McpCode = "skipAnswer"
                         });
                 });
 
@@ -1575,6 +1695,298 @@ namespace Foothold.Core.Migrations
                             Key = "LastCommitAuthor",
                             Rank = 12,
                             ValueDataTypeId = 2
+                        },
+                        new
+                        {
+                            Id = 1028093126L,
+                            DefaultValue = "1.0",
+                            EditorTypeId = 4,
+                            ItemTypeId = 1500,
+                            Key = "Version",
+                            Rank = 6,
+                            ValueDataTypeId = 2
+                        },
+                        new
+                        {
+                            Id = 692314096L,
+                            DefaultValue = "61",
+                            EditorTypeId = 10,
+                            ItemTypeId = 1500,
+                            Key = "Status",
+                            Rank = 8,
+                            ReferenceItemTypeId = 60,
+                            ValueDataTypeId = 5
+                        },
+                        new
+                        {
+                            Id = 880981200L,
+                            DefaultValue = "",
+                            EditorTypeId = 16,
+                            ItemTypeId = 1500,
+                            Key = "RefItem",
+                            Rank = 10,
+                            ValueDataTypeId = 5
+                        },
+                        new
+                        {
+                            Id = 2115496559L,
+                            DefaultValue = "",
+                            EditorTypeId = 4,
+                            ItemTypeId = 1501,
+                            Key = "Number",
+                            Rank = 2,
+                            ValueDataTypeId = 2
+                        },
+                        new
+                        {
+                            Id = 1626534579L,
+                            DefaultValue = "",
+                            EditorTypeId = 12,
+                            ItemTypeId = 1501,
+                            Key = "Question",
+                            Rank = 4,
+                            ValueDataTypeId = 2
+                        },
+                        new
+                        {
+                            Id = 1011968561L,
+                            DefaultValue = "71",
+                            EditorTypeId = 10,
+                            ItemTypeId = 1501,
+                            Key = "Type",
+                            Rank = 8,
+                            ReferenceItemTypeId = 70,
+                            ValueDataTypeId = 5
+                        },
+                        new
+                        {
+                            Id = 983166726L,
+                            DefaultValue = "1",
+                            EditorTypeId = 2,
+                            ItemTypeId = 1501,
+                            Key = "Required",
+                            Rank = 12,
+                            ValueDataTypeId = 3
+                        },
+                        new
+                        {
+                            Id = 253851803L,
+                            DefaultValue = "",
+                            EditorTypeId = 4,
+                            ItemTypeId = 1503,
+                            Key = "Code",
+                            Rank = 2,
+                            ValueDataTypeId = 2
+                        },
+                        new
+                        {
+                            Id = 1012435105L,
+                            DefaultValue = "",
+                            EditorTypeId = 12,
+                            ItemTypeId = 1503,
+                            Key = "Option",
+                            Rank = 4,
+                            ValueDataTypeId = 2
+                        },
+                        new
+                        {
+                            Id = 1292790861L,
+                            DefaultValue = "",
+                            EditorTypeId = 3,
+                            ItemTypeId = 1503,
+                            Key = "Score",
+                            Rank = 6,
+                            ValueDataTypeId = 5
+                        },
+                        new
+                        {
+                            Id = 742727802L,
+                            DefaultValue = "",
+                            EditorTypeId = 10,
+                            ItemTypeId = 1503,
+                            Key = "NextQuestion",
+                            Rank = 8,
+                            ReferenceItemTypeId = 1501,
+                            ValueDataTypeId = 5
+                        },
+                        new
+                        {
+                            Id = 1018919846L,
+                            DefaultValue = "0",
+                            EditorTypeId = 2,
+                            ItemTypeId = 1503,
+                            Key = "EndsSurvey",
+                            Rank = 10,
+                            ValueDataTypeId = 3
+                        },
+                        new
+                        {
+                            Id = 860083873L,
+                            DefaultValue = "",
+                            EditorTypeId = 10,
+                            ItemTypeId = 1505,
+                            Key = "Survey",
+                            Rank = 2,
+                            ReferenceItemTypeId = 1500,
+                            ValueDataTypeId = 5
+                        },
+                        new
+                        {
+                            Id = 918099309L,
+                            DefaultValue = "81",
+                            EditorTypeId = 10,
+                            ItemTypeId = 1505,
+                            Key = "Status",
+                            Rank = 6,
+                            ReferenceItemTypeId = 80,
+                            ValueDataTypeId = 5
+                        },
+                        new
+                        {
+                            Id = 1783120512L,
+                            DefaultValue = "",
+                            EditorTypeId = 10,
+                            ItemTypeId = 1505,
+                            Key = "WaitingOn",
+                            Rank = 8,
+                            ReferenceItemTypeId = 1501,
+                            ValueDataTypeId = 5
+                        },
+                        new
+                        {
+                            Id = 1086924545L,
+                            DefaultValue = "",
+                            EditorTypeId = 10,
+                            ItemTypeId = 1505,
+                            Key = "TodoItem",
+                            Rank = 9,
+                            ReferenceItemTypeId = 1250,
+                            ValueDataTypeId = 5
+                        },
+                        new
+                        {
+                            Id = 140407039L,
+                            DefaultValue = "",
+                            EditorTypeId = 4,
+                            ItemTypeId = 1505,
+                            Key = "AddedBy",
+                            Rank = 10,
+                            ValueDataTypeId = 2
+                        },
+                        new
+                        {
+                            Id = 869661800L,
+                            DefaultValue = "",
+                            EditorTypeId = 4,
+                            ItemTypeId = 1507,
+                            Key = "Number",
+                            Rank = 2,
+                            ValueDataTypeId = 2
+                        },
+                        new
+                        {
+                            Id = 2099275768L,
+                            DefaultValue = "",
+                            EditorTypeId = 10,
+                            ItemTypeId = 1507,
+                            Key = "Question",
+                            Rank = 4,
+                            ReferenceItemTypeId = 1501,
+                            ValueDataTypeId = 5
+                        },
+                        new
+                        {
+                            Id = 743626038L,
+                            DefaultValue = "",
+                            EditorTypeId = 10,
+                            ItemTypeId = 1507,
+                            Key = "Option",
+                            Rank = 6,
+                            ReferenceItemTypeId = 1503,
+                            ValueDataTypeId = 5
+                        },
+                        new
+                        {
+                            Id = 1127531571L,
+                            DefaultValue = "",
+                            EditorTypeId = 12,
+                            ItemTypeId = 1507,
+                            Key = "Response",
+                            Rank = 7,
+                            ValueDataTypeId = 2
+                        },
+                        new
+                        {
+                            Id = 1081332976L,
+                            DefaultValue = "",
+                            EditorTypeId = 4,
+                            ItemTypeId = 1507,
+                            Key = "AddedBy",
+                            Rank = 10,
+                            ValueDataTypeId = 2
+                        },
+                        new
+                        {
+                            Id = 1342852264L,
+                            DefaultValue = "0",
+                            EditorTypeId = 3,
+                            ItemTypeId = 1523,
+                            Key = "IssuedCount",
+                            Rank = 3,
+                            ValueDataTypeId = 5
+                        },
+                        new
+                        {
+                            Id = 829488912L,
+                            DefaultValue = "0",
+                            EditorTypeId = 10,
+                            ItemTypeId = 1525,
+                            Key = "TodoItem",
+                            Rank = 700003,
+                            ReferenceItemTypeId = 1250,
+                            ValueDataTypeId = 5
+                        },
+                        new
+                        {
+                            Id = 1875711889L,
+                            DefaultValue = "",
+                            EditorTypeId = 4,
+                            ItemTypeId = 1525,
+                            Key = "AddedBy",
+                            Rank = 700005,
+                            ValueDataTypeId = 2
+                        },
+                        new
+                        {
+                            Id = 1103320808L,
+                            DefaultValue = "51",
+                            EditorTypeId = 10,
+                            ItemTypeId = 1525,
+                            Key = "DrawStatus",
+                            Rank = 700007,
+                            ReferenceItemTypeId = 50,
+                            ValueDataTypeId = 5
+                        },
+                        new
+                        {
+                            Id = 599790129L,
+                            DefaultValue = "",
+                            EditorTypeId = 10,
+                            ItemTypeId = 1525,
+                            Key = "ReplacedBy",
+                            Rank = 700008,
+                            ReferenceItemTypeId = 1525,
+                            ValueDataTypeId = 5
+                        },
+                        new
+                        {
+                            Id = 2100123862L,
+                            DefaultValue = "",
+                            EditorTypeId = 16,
+                            ItemTypeId = 1525,
+                            Key = "Produced",
+                            Rank = 700009,
+                            ValueDataTypeId = 5
                         });
                 });
 
@@ -2182,6 +2594,78 @@ namespace Foothold.Core.Migrations
                             Name = "GitFileModel",
                             ParentTypeId = 1410,
                             Rank = 1415
+                        },
+                        new
+                        {
+                            Id = 1500,
+                            Description = "Survey Model",
+                            Name = "SurveyModel",
+                            ParentTypeId = 1310,
+                            Rank = 1500
+                        },
+                        new
+                        {
+                            Id = 1501,
+                            Description = "Question Model",
+                            Name = "QuestionModel",
+                            ParentTypeId = 1500,
+                            Rank = 1501
+                        },
+                        new
+                        {
+                            Id = 1503,
+                            Description = "Option Model",
+                            Name = "OptionModel",
+                            ParentTypeId = 1501,
+                            Rank = 1503
+                        },
+                        new
+                        {
+                            Id = 1505,
+                            Description = "Submission Model",
+                            Name = "SubmissionModel",
+                            ParentTypeId = 1500,
+                            Rank = 1505
+                        },
+                        new
+                        {
+                            Id = 1507,
+                            Description = "Response Model",
+                            Name = "ResponseModel",
+                            ParentTypeId = 1505,
+                            Rank = 1507
+                        },
+                        new
+                        {
+                            Id = 1520,
+                            Description = "Pattern Model",
+                            Name = "PatternModel",
+                            ParentTypeId = 1310,
+                            Rank = 1520
+                        },
+                        new
+                        {
+                            Id = 1521,
+                            Description = "Pattern Dimension Model",
+                            Name = "PatternDimensionModel",
+                            ParentTypeId = 1520,
+                            Rank = 1521
+                        },
+                        new
+                        {
+                            Id = 1523,
+                            Description = "Pattern Option Model",
+                            Name = "PatternOptionModel",
+                            ParentTypeId = 1521,
+                            Rank = 1523
+                        },
+                        new
+                        {
+                            Id = 1525,
+                            Description = "Pattern Draw Model",
+                            Name = "PatternDrawModel",
+                            ParentTypeId = 1520,
+                            Rank = 1525
                         });
                 });
 

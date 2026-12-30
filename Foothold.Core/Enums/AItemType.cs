@@ -104,8 +104,16 @@ namespace Foothold.Core.Enums {
       GitFolderModel = 1410,
       GitFileModel = 1415,
 
+      SurveyModel = 1500,
+        QuestionModel = 1501,
+          OptionModel = 1503,
+        SubmissionModel = 1505,
+          ResponseModel = 1507,
+
+      PatternModel = 1520,
+        PatternDimensionModel = 1521,
+          PatternOptionModel = 1523,
+        PatternDrawModel = 1525,
 
   }
-
-
 }

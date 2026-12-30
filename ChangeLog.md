@@ -1,6 +1,28 @@
 ﻿# Change Log
-### Note: General Buildout Branch
-Being so means changes may evolve drastically between commits and versions. 
+### Note: General Buildout Branch x2 - nearing completion of first build out.
+Although nothing is ever finished, being so means changes will slow and stabilize. 
+
+## Foothold 1.6.16 12/30/2026 
+ - ### Migration Added Update Database Required.
+	- ### use Package Manager Console to run `Update-Database -Context FootholdDb`
+ - ### Republish Mcp is needed for new tools.
+ - Adds Patterns to the app, with the tools so we can get multiple opinions.
+   - Pattern: is a collection of dimensions, options and draws.
+   App menu: folders get "Add pattern...". patterns get "Add dimension...", "Add option...", "Get next draw..." and "Open pattern", and dimensions get "Add option...". An open pattern gets "Close pattern...". Dimension numbers and option codes fill themselves in.
+ - Adds Surveys to the app, with the tools so we can get multiple opinions.
+   - Survey: is a collection of questions, options and submissions.
+   App menu: folders get "Add survey...". Draft surveys get "Add choice question...", "Add open question..." and "Open survey", and choice questions get "Add option...". An open survey gets "Close survey...". Question numbers and option codes fill themselves in.
+
+What differs from v2
+
+ - No todo id to pass: answers go to the todo the agent checked in with, so it can't answer in someone else's submission.
+ - Opening checks the survey first. It refuses a survey with no questions, a choice question with no options, duplicate codes or a bad branch, and lists what's wrong.
+ - Branches only go forward. v2 allowed going back, which could loop an agent forever.
+ - Reopening works. In v2, a submission abandoned at close would show its question again but refuse every answer. Now it carries on.
+ - An open survey is frozen for agents. They can't change its questions or options, or anyone's answers, by setting properties. You still can in the app.
+ - Results fit one response. Long answers are shortened first and counts never are. Submissions you mark invalid are left out of the counts and scores.
+ - surveyResults to show survey to test takers without peers answers while it open.
+	- shows all answers after it closes. so it's optional enabled by the role at the desk.
 
 ## Foothold 1.6.15 12/29/2026 🎉🎉
 Adds HTML tab with viewer.
@@ -43,7 +65,6 @@ Rules to know
  - Archiving a repo item leaves the repo on disk alone.
 
 ## Foothold 1.6.12 12/29/2026
- - ## Migration Added Update Database Required.
  - Migration version is 1.6.13 as there are 2.
  - Enhances with TestSuite types.
  - Adds runTest tool so agents can run tests.  

@@ -4,7 +4,7 @@
 
 It is the third version of the idea. DaemonsMCP tracked the files in projects, and WeaversGuild added desks, todos and gateways. Foothold keeps the best of both and drops the rest.
 
-> **Status: first build out.** Things can change a lot between commits. See the [ChangeLog](ChangeLog.md) for what is new.
+> **Status: first build up.** See the [ChangeLog](ChangeLog.md) for what is new.
 
 ## What it does
 
@@ -81,6 +81,9 @@ Only `help` and `checkIn` work before check-in. The others depend on the desk's 
 | Edit | `replaceContent`, `appendItemContent`, `deleteItemContentLines`, `updateItemContent`, `updateItemName`, `updateItemProperty`, `addFile`, `addFolder` |
 | Todos | `checkIn`, `completeTodo`, `rejectTodo`, `reviewPass`, `reviewFail` |
 | Test | `runTests` |
+| Make surveys | `addSurvey`, `addQuestion`, `addQuestionOption`, `openSurvey`, `closeSurvey`, `surveyResults` |
+| Take surveys | `addSubmission`, `addAnswer`, `skipAnswer` |
+| Patterns | `addPattern`, `addPatDimension`, `addPatDimOption`, `getNextDraw`, `acceptDraw`, `rejectDraw` |
 
 Archiving, deleting, moving, duplicating, everything with git, and adding projects or test suites can only be done in the app. There is no tool for them.
 

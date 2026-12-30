@@ -5,7 +5,7 @@
 
     // The Org details.
     public static string AppName => "Foothold";  // repo, root org like name.
-    public static string AppVersion => "1.6.14";    // version of the: era.database.commit 
+    public static string AppVersion => "1.6.16";    // version of the: era.database.commit 
 
     public static string AppDescription => "A agentic oriented collection of tools and services to consolidate code, docs, "+
       "and data together in a structured agentic manner.";    
@@ -68,8 +68,10 @@
 
     // itemProperty names constants 
     public const string ItApiToken = "ApiToken";
+    public const string ItAddedBy = "AddedBy";
     public const string ItBranchName = "BranchName";    
     public const string ItCharter = "Charter";
+    public const string ItCode = "Code";
     public const string ItCommitSha = "CommitSha";
     public const string ItConfirmedReady = "Ready";
     public const string ItContinueTodo = "NextTodo";
@@ -78,9 +80,11 @@
     public const string ItCurrentTodo = "CurrentTodo";
     public const string ItCurrentBranch = "CurrentBranch";    
     public const string ItEnabled = "Enabled";
+    public const string ItEndsSurvey = "EndsSurvey";
     public const string ItExitCode = "ExitCode";
     public const string ItFailedCount = "FailedCount";
     public const string ItDuration = "Duration";
+    public const string ItDrawStatus = "DrawStatus";
     public const string ItExpires = "Expires";
     public const string ItFilter = "Filter";
     public const string ItFromTodo = "FromTodo";
@@ -88,6 +92,7 @@
     public const string ItGithubUser = "GithubUser";
     public const string ItGithubPAT = "GithubPAT";
     public const string ItGithubCreds = "GithubCreds";
+    public const string ItIssuedCount = "IssuedCount";
     public const string ItNotes = "Notes";
     public const string ItHasLmStudioPresence = "HasLmStudio";
     public const string ItHasClaudePresence = "HasClaudeCode";
@@ -97,6 +102,7 @@
     public const string ItIgnoreFolders = "IgnoreFolders";
     public const string ItIgnoreFiles = "IgnoreFiles";
     public const string ItIgnoreExts = "IgnoreExts";
+    public const string ItIssueCount = "IssuedCount";
     public const string ItLastStatusChk = "LastStatusChk";
 
     public const string ItLastCommitSha = "LastCommitSha";
@@ -110,12 +116,17 @@
     public const string ItModelKey = "ModelKey";
     public const string ItModelDetails = "ModelDetails";
     public const string ItModifiedCount = "ModifiedCount";
+    public const string ItNextQuestion = "NextQuestion";
+    public const string ItNumber = "Number";
     public const string ItOnSuccessSendTo = "OnSuccessTo";
     public const string ItOnFailSendTo = "OnFailTo";
     public const string ItOnPushbackSendTo = "OnPushbackTo";
     public const string ItOperator = "Operator";
+    public const string ItOption = "Option";
     public const string ItPassedCount = "PassedCount";
     public const string ItPresence = "Presence";
+    public const string ItProduced = "Produced";
+    public const string ItQuestion = "Question";    
     public const string ItReferenceItem = "RefItem";
     public const string ItReSync = "DoReSync";
     public const string ItResponse = "Response";
@@ -123,19 +134,27 @@
     public const string ItDeskRole = "DeskRole";
     public const string ItRoleCommands = "RoleCmds";
     public const string ItRemoteName = "RemoteName";
+    public const string ItReplacedBy = "ReplacedBy";
     public const string ItRepoUrl = "RepoUrl";
+    public const string ItRequired = "Required";
+    public const string ItScore = "Score";
     public const string ItSkippedCount = "SkippedCount";
     public const string ItSkipPermissions = "SkipPerms";
     public const string ItStatus = "Status";
+    public const string ItSurvey = "Survey";
     public const string ItSystemPrompt = "SysPrompt";
     public const string ItSystemPromptTemplate = "SysPrompt";    
     public const string ItUserPrompt = "UserPrompt";
     public const string ItUserPromptTemplate = "UserPrompt";
+    public const string ItTodoItem = "TodoItem";
     public const string ItTimeoutSec = "TimeoutSec";
     public const string ItTodoDepth = "TodoDepth";
     public const string ItTrackedBranchName = "TrackedBranch";
+    public const string ItType = "Type";
     public const string ItUrlBase = "UrlBase";
     public const string ItUntrackedFiles = "UntrackedFiles";
+    public const string ItVersion = "Version";
+    public const string ItWaitingOn = "WaitingOn";
 
   }
 

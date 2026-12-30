@@ -106,7 +106,18 @@ namespace Foothold.Core.Extensions {
 
         AItemType.GitFolderModel => "A Git changed tracked folder",
         AItemType.GitFileModel => "a Git change tracked file",
-        
+
+        AItemType.SurveyModel => "Survey Model",
+        AItemType.QuestionModel => "Question Model",
+        AItemType.OptionModel => "Option Model",
+        AItemType.SubmissionModel => "Submission Model",
+        AItemType.ResponseModel => "Response Model",
+
+        AItemType.PatternModel => "Pattern Model",
+        AItemType.PatternDimensionModel => "Pattern Dimension Model",
+        AItemType.PatternOptionModel => "Pattern Option Model",
+        AItemType.PatternDrawModel => "Pattern Draw Model",
+
         _ => itemType.ToString()
       };
     }
