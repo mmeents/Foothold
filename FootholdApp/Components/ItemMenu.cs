@@ -1,13 +1,16 @@
+using Foothold.Core.Constants;
 using Foothold.Core.Enums;
 using Foothold.Core.Extensions;
 using Foothold.Core.Handlers.Gateways;
 using Foothold.Core.Handlers.Items;
 using Foothold.Core.Handlers.Projects;
+using Foothold.Core.Handlers.Repos;
 using Foothold.Core.Handlers.Testing;
 using Foothold.Core.Handlers.Todos;
 using Foothold.Core.Service;
 using FootholdApp.Extensions;
 using FootholdApp.Models;
+using MediatR;
 
 namespace FootholdApp.Components {
 
@@ -49,7 +52,12 @@ namespace FootholdApp.Components {
       On(1, "Add project folder...", n => TypeOf(n) is AItemType.OrganizationModel or AItemType.MachineModel, AddProjectFolderAsync);
 
       On(1, "Add test suite...", HoldsFiles, AddTestSuiteAsync);
+      On(1, "Add repo...", HoldsFiles, AddRepoAsync);
 
+      On(2, "Clone", n => TypeOf(n) == AItemType.GithubRepoModel && !HasRepoOnDisk(n), n => GitAsync("Cloning", n, new CloneRepoCommand(n.Item!.Id)));
+      On(2, "Refresh git status", n => TypeOf(n) == AItemType.GithubRepoModel && HasRepoOnDisk(n),
+        n => GitAsync("Reading", n, new RefreshRepoCommand(n.Item!.Id)));
+      On(2, "Check out", n => TypeOf(n) == AItemType.GithubRepoBranchModel, n => GitAsync("Checking out", n, new CheckoutBranchCommand(n.Item!.Id)));
       On(2, "Run tests", n => TypeOf(n) == AItemType.TestSuiteModel, RunTestsAsync);
       On(2, "Duplicate...", n => TypeOf(n).CanBeDuplicated(ParentTypeOf(n)), DuplicateAsync);
       On(2, "Refresh", _ => true, _tree.ReloadAsync);
@@ -109,6 +117,8 @@ namespace FootholdApp.Components {
 
     private static bool HoldsFiles(ItemNode node) => TypeOf(node) is AItemType.ProjectFolderModel or AItemType.RelativeFolderModel;
 
+    private static bool HasRepoOnDisk(ItemNode node) => GitFolder.IsRoot((node.Parent as ItemNode)?.Item?.FilePath);
+
     private static bool CanArchive(ItemNode node) {
       var type = TypeOf(node);
       return !type.IsOnDisk() && type != AItemType.ProjectFolderModel && type.CanBeRemoved(ParentTypeOf(node));
@@ -154,6 +164,25 @@ namespace FootholdApp.Components {
       };
       if (dialog.ShowDialog(_tv.FindForm()) != DialogResult.OK) return;
       await ShowChildAsync(node, (await AppExts.Send(new AddTestSuiteCommand(node.Item.Id, dialog.FileName))).Id);
+    }
+
+    private async Task AddRepoAsync(ItemNode node) {
+      string? url = null;
+      if (!GitFolder.IsRoot(node.Item!.FilePath)) {
+        url = NamePrompt.Ask(_tv.FindForm(), "Address of the repo to clone here, https://...");
+        if (url == null) return;
+      }
+      var folderId = node.Item.Id;
+      await ShowChildAsync(node, await Task.Run(() => AppExts.Send(new AddRepoCommand(folderId, url))));
+      if (url != null) _log($"Repo added. For a private one, set {Cx.ItGithubCreds} on its Properties tab. Then right-click it and choose Clone.");
+    }
+
+    // Git works on the thread it is called from, so not on the form's.
+    private async Task GitAsync(string doing, ItemNode node, IRequest<RepoStatusDto> request) {
+      _log($"{doing} {node.Item!.Name}...");
+      var repo = await Task.Run(() => AppExts.Send(request));
+      _log($"{repo.Name} is on {(repo.Branch.Length > 0 ? repo.Branch : "no branch")} at {(repo.Commit.Length > 7 ? repo.Commit[..7] : "no commit")}: " +
+        $"{repo.Changed} changed, {repo.Untracked} untracked, {repo.Branches} branches.");
     }
 
     // Can take a minute, and the app stays usable. The result is in the tree from the start, so nothing gets selected here.

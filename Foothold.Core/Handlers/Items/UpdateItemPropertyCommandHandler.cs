@@ -72,6 +72,9 @@ namespace Foothold.Core.Handlers.Items {
           "It decides what a test run covers. Only the owner can set it, in the app.",
         (AItemType.TestResultModel, _) =>
           $"It is what a test run found. For a new result use {CmdExts.CmdRunTests}.",
+        (AItemType.GithubRepoModel, _) =>                                          // or it could have the token sent elsewhere
+          "It is read from git, or says where a credential is sent. Only the owner can set it, in the app.",
+        (AItemType.GithubRepoBranchModel, _) => "It is read from git.",
         _ => null
       };
       if (problem != null) throw new InvalidOperationException($"'{name}' can't be set to that here. {problem}");

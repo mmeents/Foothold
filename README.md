@@ -82,7 +82,7 @@ Only `help` and `checkIn` work before check-in. The others depend on the desk's 
 | Todos | `checkIn`, `completeTodo`, `rejectTodo`, `reviewPass`, `reviewFail` |
 | Test | `runTests` |
 
-Archiving, deleting, moving, duplicating, and adding projects or test suites can only be done in the app. There is no tool for them.
+Archiving, deleting, moving, duplicating, everything with git, and adding projects or test suites can only be done in the app. There is no tool for them.
 
 ## Good to know
 

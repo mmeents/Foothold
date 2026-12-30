@@ -67,6 +67,10 @@ namespace Foothold.Core.Handlers.Items {
       item.IsArchived = true;
       var count = 1 + await context.ArchiveBelow([item.Id], cancellationToken);
       await context.SaveChangesAsync(cancellationToken);
+      if (type == AItemType.GithubRepoModel) {                               // the repo itself stays on disk
+        await context.Items.Where(i => i.RepositoryId == item.Id).ExecuteUpdateAsync(s => s.SetProperty(i => i.RepositoryId, (int?)null)
+          .SetProperty(i => i.GitPath, (string?)null).SetProperty(i => i.GitBlobSha, (string?)null), cancellationToken);
+      }
 
       if (type.IsOnDisk()) Recycle(item.FilePath!, type);                    // before the commit: if it fails, nothing changed
       await transaction.CommitAsync(cancellationToken);
