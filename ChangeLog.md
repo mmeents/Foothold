@@ -2,7 +2,30 @@
 ### Note: General Buildout Branch
 Being so means changes may evolve drastically between commits and versions. 
 
-## Foothold 1.6.14 01/02/2027
+## Foothold 1.6.15 12/29/2026 🎉🎉
+Adds HTML tab with viewer.
+App only change, no database migration needed since 1.6.12.
+![FootholdApp](https://mmeents.github.io/files/FootholdApp.png)
+
+What the Html tab shows
+
+|Selected	|Page|
+|---|---|
+|.md	|Rendered, with tables, task lists, code blocks and images from the project|
+|.html	|The file itself, with its own CSS and images; shows the last saved version|
+|Images	|The picture|
+|Other text files	|Plain text in a code block, no syntax colouring yet|
+|Todos, desks, folders and so on	|Name, type, properties (passwords as ******), notes and what's below it|
+|Edits: |changes in the Content tab show up when you switch to Html, before you save.|
+|Links: |a link to another project file selects it in the tree, so README → ChangeLog works. Web links open in your default browser.|
+
+### What differs from WeaversGuild
+
+ - Scripts are off and nothing loads from the web. Selecting a file is enough to show it, and a cloned repo can contain anything. An .html page that needs JavaScript or CDN styles will look bare.
+ - Markdown is rendered in C# with Markdig, a new package in Foothold.Core.csproj. v2 loaded a script from a CDN, so this also works offline.
+ - The browser starts the first time you open the tab. Its data goes in C:\ProgramData\Foothold\webview. If the WebView2 runtime is missing, you get a log line and the rest of the app carries on.
+
+## Foothold 1.6.14 12/29/2026
 In the tree menu
 
 |Entry	|Shows on	|What it does|

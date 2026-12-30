@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <PackageReference Include="LibGit2Sharp" Version="0.32.0" />
+    <PackageReference Include="Markdig" Version="0.41.3" />
     <PackageReference Include="MCPSharpMM" Version="1.0.14" />
     <PackageReference Include="MediatR" Version="12.5.0" />
     <PackageReference Include="MessagePack" Version="4.1.2" />

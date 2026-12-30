@@ -14,7 +14,6 @@ using System.Collections.Concurrent;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Text;
-using System.Windows.Shapes;
 
 namespace FootholdApp {
   public partial class Form1 : Form {
@@ -94,6 +93,7 @@ namespace FootholdApp {
       tpLogViewer.Controls.Add(_logViewer);
       _ = new ItemMenu(tvKb, _tree, DoLogMessage);     // the tree keeps it alive through its events
       _ = new ItemDragDrop(tvKb, _tree, DoLogMessage, () => HasEdits);
+      _htmlView = new ItemHtmlView(wvContent, tcItem, tpHtml, tvKb, _tree, () => edContent.Text, DoLogMessage);
     }
 
     private async Task LoadItemTypesCache() {
@@ -279,6 +279,7 @@ namespace FootholdApp {
       _CurrentItemBackup = item.Clone();
       ItemTabDirty = false;
       _pendingFresh = null;
+      _htmlView.Refresh();
       await _tree.ReloadAsync(_selectedNode);
     }
 
@@ -305,6 +306,7 @@ namespace FootholdApp {
     private readonly ChangesTab _changesTab = new();
     private LinesTab _linesTab = null!;
     private readonly LogViewer _logViewer = new();
+    private ItemHtmlView _htmlView = null!;
     private bool HasEdits => ItemTabDirty || _itemPropertiesTab.IsEditing;
 
     private void SetupPropertiesTabForItem(ItemDto item) {
@@ -370,6 +372,8 @@ namespace FootholdApp {
       } else {
         edContent.DataBindings.Add("Text", item, "Content", true, DataSourceUpdateMode.OnPropertyChanged);
       }
+      // A file's page waits for its text, in ShowFileAsync.
+      if (item.ItemTypeId != (int)AItemType.RelativeFileModel || !scanned) _htmlView.Show(_selectedNode, null, true);
       edContent.ClearUndo();                 // or Ctrl+Z brings back the previous item's text
 
       _inSetupTpItems = false;
@@ -396,9 +400,11 @@ namespace FootholdApp {
           else problem = "Read only: the editor changed more than the tabs on loading.";
         }
         edContent.ReadOnly = _shownText == null;
+        _htmlView.Show(_selectedNode!, text == null ? problem : null, item.MachineId == _machineId);
         if (problem != null) lbSelectedDetails.Text += $" - {problem}";
       } catch (Exception ex) {
         DoLogMessage($"Could not show {item.FilePath}: {ex.Message}");
+        if (_selectedNode != null && ReferenceEquals(_selectedNode.Item, item)) _htmlView.Show(_selectedNode, ex.Message, false);
       } finally {
         _inSetupTpItems = false;
       }

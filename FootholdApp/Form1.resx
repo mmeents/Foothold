@@ -125,7 +125,7 @@
         AAEAAAD/////AQAAAAAAAAAMAgAAAEZTeXN0ZW0uV2luZG93cy5Gb3JtcywgQ3VsdHVyZT1uZXV0cmFs
         LCBQdWJsaWNLZXlUb2tlbj1iNzdhNWM1NjE5MzRlMDg5BQEAAAAmU3lzdGVtLldpbmRvd3MuRm9ybXMu
         SW1hZ2VMaXN0U3RyZWFtZXIBAAAABERhdGEHAgIAAAAJAwAAAA8DAAAA1JoAAAJNU0Z0AUkBTAIBASQB
-        AAEoAQkBKAEJARABAAEQAQAE/wEhAQAI/wFCAU0BNgcAATYDAAEoAwABQAMAAaADAAEBAQABIAYAAaD/
+        AAE4AQkBOAEJARABAAEQAQAE/wEhAQAI/wFCAU0BNgcAATYDAAEoAwABQAMAAaADAAEBAQABIAYAAaD/
         AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AC4AAwQBBQM5AV8DVgGwA2AB4wNRAfcDYAHzA10B
         3wNYAbgDQQFyAwMBBGQAAwYBCAMTARkDFgEeAw8BFAQCXAADIwEzA10B3AMAAf8DAAH/A1oB6QNaAccD
         WgHEA10B3wMhAfsDAAH/AwwBDwwAA1YBtQNTAaoDUwGqA1MBqgNTAaoDUwGqA1MBqgNTAaoDUwGqA1MB
@@ -145,7 +145,7 @@
         /wHCAXYB/wH8AcsBjgH/AfsB0AGbAf8BhAG7AZ0B/wFzAbIBkAH/AVMBogF3Af8BWwGwAbEB/wF1AYoB
         qAH/A2oB+QMuAUcIAANcAcEBwAGpAagB/wG4AZsBmAH/AbgBmwGYAf8BuAGbAZgB/wG6AZgBjgH/AfsB
         wgF+Af8B7AG8AYgB/wG4AZoBlwH/AbgBmwGYAf8BuAGbAZgB/wG4AZsBmAH/AbwCpAH/A18B0AMCAQMD
-        VwG8AwAB/wNFAXwEAANVAa8DAAH/A1sB0AM6AWEDXAHIA18B5QMAAf8DWQHAA0YBgQNbAf4DXwHlAw4B
+        VwG8AwAB/wNFAXwEAANVAa8DAAH/A1sB0AM6AWEDXAHIA18B5QMAAf8DWQHAA0YBgQNdAf4DXwHlAw4B
         EgNSAaMDUQGkGAADUwGpAyUBNggAAz0BaANHAYMDUgGjA1IBowQAA1ABmgGkAYABdAH/Ab0BhAEnAf8B
         wAGLATIB/wHkAcABigH/AfoB0AGdAf8B+QHRAaEB/wGLAb4BowH/AYYBvAGfAf8BjAHFAcYB/wFVAboB
         +AH/AU8BtwH3Af8BkgGIAZYB/wNXAbEEAgQAA1wBwQPyAf8D8gH/A/IB/wPyAf8B8ALvAf8BxAGyAbQB
@@ -154,7 +154,7 @@
         JQE3Az0BaANHAYMEAANSAaMDUgGjBAADYwHkAaMBdgFUAf8BvQGFAScB/wHKAZ8BWAH/Ac8BqwFtAf8B
         5wHLAaIB/wH3AdsBugH/AasBzgG8Af8BowLQAf8BhwHMAfYB/wF1AcUB9wH/AU8BuAH5Af8BeAGJAaYB
         /wNlAecDDwEUBAADXAHBA/IB/wPyAf8D8gH/A/IB/wPyAf8D8gH/A/IB/wHZAdAB0QH/AbYBmwGYAf8B
-        0gHGAccB/wPyAf8D8gH/A18B0AMCAQMDQQH5AwAB/wMjATMEAQNbAf4DAAH/AyQBNAgAA1kBwQMAAf8D
+        0gHGAccB/wPyAf8D8gH/A18B0AMCAQMDQQH5AwAB/wMjATMEAQNdAf4DAAH/AyQBNAgAA1kBwQMAAf8D
         QAFvBAADNAFUAwAB/wNdAc8DUgGjA1IBowM4AVwDTgGWAwIBAwgAA0MBdgM+AWsDBwEJA1UBrANHAYII
         AANSAaMDUgGjBAIDfgH8AasBeQFAAf8BvQGFAScB/wHPAakBagH/AdABrgFzAf8B2wHDAZsB/wHmAdAB
         rgH/AbAB1QHXAf8BrAHZAfQB/wGMAc0B9QH/AYUBywH3Af8BTwG4AfkB/wFjAZYBwgH/A74B/QMXAR8E
@@ -174,13 +174,13 @@
         AANSAaADXAH4AxABFQQAA1IBowNSAaMEAANNAZMBpgF+AYwB/wHHAXoBvAH/AcoBgAHAAf8BvwGWAdsB
         /wGiAX4B4QH/AaUBgwHhAf8BhwGOAeUB/wGCAYkB5QH/AYABoAHrAf8BOAGLAfAB/wEwAYUB7QH/AY4B
         gQGUAf8DVQGqCAADXAHBA/IB/wPyAf8D8gH/A/IB/wHwAu8B/wHEAbIBtAH/AdMBxwHJAf8D8gH/A/IB
-        /wPyAf8D8gH/A/IB/wNfAdADAgEDAxcBHwNBAfkDAAH/AzgBWwQAAzUBVgNgAfMDAAH/A1sB/gNYAboD
+        /wPyAf8D8gH/A/IB/wNfAdADAgEDAxcBHwNBAfkDAAH/AzgBWwQAAzUBVgNgAfMDAAH/A10B/gNYAboD
         AAH/A1kBwAQAA1YBsgMAAf8DTwGbA1IBowNSAaMgAAMDAQQDFAEbCAADUgGjA1IBowQAAxYBHQN9AfoB
         qQFxAZAB/wGmAWoBzwH/AX0BSAHaAf8BlQFrAd4B/wGgAXwB4QH/AYABhgHlAf8BcAF4AeMB/wFQAVoB
         3wH/AUoBeQHpAf8BZwF1AaUB/wNqAfkDHwEsCAADXAHBAbgBngGfAf8BuAGbAZgB/wG4AZsBmAH/AbgB
         mwGYAf8BugGXAY4B/wH6AcIBfgH/AewBuwGHAf8BuAGaAZcB/wG4AZsBmAH/AbgBmwGYAf8BuAGbAZgB
         /wG5Ap8B/wNfAdADAgEDBAADRwGDAwAB/wNgAfMDKQE+BAADDAEQAywBQwMeASsDCQELAxkBIgMUARsD
-        NgFYA1sB/gMhAfsDHwEsA1IBowNTAacDIwEzAyMBMwMjATMDIwEzAyMBMwMjATMDIwEzAyMBMwMjATMD
+        NgFYA10B/gMhAfsDHwEsA1IBowNTAacDIwEzAyMBMwMjATMDIwEzAyMBMwMjATMDIwEzAyMBMwMjATMD
         IwEzAyMBMwMjATMDUwGnA1IBowgAAzoBYAHGAbIBugH/AYYBWAGcAf8BeAFAAdYB/wF4AUEB2AH/AXgB
         QQHYAf8BRwFRAd4B/wFHAVEB3gH/AUcBUAHcAf8BcgFfAZ4B/wHCAbQBuwH/A0QBeQwAA1YBqwGuAo0B
         /wHOAbIBqAH/Ac4BsgGoAf8BzgGyAagB/wHZAbgBogL/Ab8BcQH/Af0BxAF+Af8BzgGyAagB/wHOAbIB
@@ -788,10 +788,10 @@
         /wEBAf8B8AEPAYABBwT/AfwBPwGAAQ8L
 </value>
   </data>
-  <data name="edLog.Hotkeys" xml:space="preserve">
+  <data name="edContent.Hotkeys" xml:space="preserve">
     <value>Tab=IndentIncrease, Escape=ClearHints, PgUp=GoPageUp, PgDn=GoPageDown, End=GoEnd, Home=GoHome, Left=GoLeft, Up=GoUp, Right=GoRight, Down=GoDown, Insert=ReplaceMode, Del=DeleteCharRight, F3=FindNext, Shift+Tab=IndentDecrease, Shift+PgUp=GoPageUpWithSelection, Shift+PgDn=GoPageDownWithSelection, Shift+End=GoEndWithSelection, Shift+Home=GoHomeWithSelection, Shift+Left=GoLeftWithSelection, Shift+Up=GoUpWithSelection, Shift+Right=GoRightWithSelection, Shift+Down=GoDownWithSelection, Shift+Insert=Paste, Shift+Del=Cut, Ctrl+Back=ClearWordLeft, Ctrl+Space=AutocompleteMenu, Ctrl+End=GoLastLine, Ctrl+Home=GoFirstLine, Ctrl+Left=GoWordLeft, Ctrl+Up=ScrollUp, Ctrl+Right=GoWordRight, Ctrl+Down=ScrollDown, Ctrl+Insert=Copy, Ctrl+Del=ClearWordRight, Ctrl+0=ZoomNormal, Ctrl+A=SelectAll, Ctrl+B=BookmarkLine, Ctrl+C=Copy, Ctrl+D=CloneLine, Ctrl+E=MacroExecute, Ctrl+F=FindDialog, Ctrl+G=GoToDialog, Ctrl+H=ReplaceDialog, Ctrl+I=AutoIndentChars, Ctrl+M=MacroRecord, Ctrl+N=GoNextBookmark, Ctrl+R=Redo, Ctrl+U=UpperCase, Ctrl+V=Paste, Ctrl+X=Cut, Ctrl+Z=Undo, Ctrl+Add=ZoomIn, Ctrl+Subtract=ZoomOut, Ctrl+OemMinus=NavigateBackward, Ctrl+Shift+End=GoLastLineWithSelection, Ctrl+Shift+Home=GoFirstLineWithSelection, Ctrl+Shift+Left=GoWordLeftWithSelection, Ctrl+Shift+Right=GoWordRightWithSelection, Ctrl+Shift+B=UnbookmarkLine, Ctrl+Shift+C=CommentSelected, Ctrl+Shift+N=GoPrevBookmark, Ctrl+Shift+U=LowerCase, Ctrl+Shift+OemMinus=NavigateForward, Alt+Back=Undo, Alt+Up=MoveSelectedLinesUp, Alt+Down=MoveSelectedLinesDown, Alt+F=FindChar, Alt+Shift+Left=GoLeft_ColumnSelectionMode, Alt+Shift+Up=GoUp_ColumnSelectionMode, Alt+Shift+Right=GoRight_ColumnSelectionMode, Alt+Shift+Down=GoDown_ColumnSelectionMode</value>
   </data>
-  <data name="edLog.ServiceColors" mimetype="application/x-microsoft.net.object.binary.base64">
+  <data name="edContent.ServiceColors" mimetype="application/x-microsoft.net.object.binary.base64">
     <value>
         AAEAAAD/////AQAAAAAAAAAMAgAAAERGYXN0Q29sb3JlZFRleHRCb3gsIEN1bHR1cmU9bmV1dHJhbCwg
         UHVibGljS2V5VG9rZW49ZmI4YWExMmI5OTRlZjYxYgwDAAAAUVN5c3RlbS5EcmF3aW5nLCBWZXJzaW9u
@@ -809,10 +809,10 @@
         ////CgAAAAAAAAAApAABAAH3/////P///woAAAAAAAAAAJYAAQAL
 </value>
   </data>
-  <data name="edContent.Hotkeys" xml:space="preserve">
+  <data name="edLog.Hotkeys" xml:space="preserve">
     <value>Tab=IndentIncrease, Escape=ClearHints, PgUp=GoPageUp, PgDn=GoPageDown, End=GoEnd, Home=GoHome, Left=GoLeft, Up=GoUp, Right=GoRight, Down=GoDown, Insert=ReplaceMode, Del=DeleteCharRight, F3=FindNext, Shift+Tab=IndentDecrease, Shift+PgUp=GoPageUpWithSelection, Shift+PgDn=GoPageDownWithSelection, Shift+End=GoEndWithSelection, Shift+Home=GoHomeWithSelection, Shift+Left=GoLeftWithSelection, Shift+Up=GoUpWithSelection, Shift+Right=GoRightWithSelection, Shift+Down=GoDownWithSelection, Shift+Insert=Paste, Shift+Del=Cut, Ctrl+Back=ClearWordLeft, Ctrl+Space=AutocompleteMenu, Ctrl+End=GoLastLine, Ctrl+Home=GoFirstLine, Ctrl+Left=GoWordLeft, Ctrl+Up=ScrollUp, Ctrl+Right=GoWordRight, Ctrl+Down=ScrollDown, Ctrl+Insert=Copy, Ctrl+Del=ClearWordRight, Ctrl+0=ZoomNormal, Ctrl+A=SelectAll, Ctrl+B=BookmarkLine, Ctrl+C=Copy, Ctrl+D=CloneLine, Ctrl+E=MacroExecute, Ctrl+F=FindDialog, Ctrl+G=GoToDialog, Ctrl+H=ReplaceDialog, Ctrl+I=AutoIndentChars, Ctrl+M=MacroRecord, Ctrl+N=GoNextBookmark, Ctrl+R=Redo, Ctrl+U=UpperCase, Ctrl+V=Paste, Ctrl+X=Cut, Ctrl+Z=Undo, Ctrl+Add=ZoomIn, Ctrl+Subtract=ZoomOut, Ctrl+OemMinus=NavigateBackward, Ctrl+Shift+End=GoLastLineWithSelection, Ctrl+Shift+Home=GoFirstLineWithSelection, Ctrl+Shift+Left=GoWordLeftWithSelection, Ctrl+Shift+Right=GoWordRightWithSelection, Ctrl+Shift+B=UnbookmarkLine, Ctrl+Shift+C=CommentSelected, Ctrl+Shift+N=GoPrevBookmark, Ctrl+Shift+U=LowerCase, Ctrl+Shift+OemMinus=NavigateForward, Alt+Back=Undo, Alt+Up=MoveSelectedLinesUp, Alt+Down=MoveSelectedLinesDown, Alt+F=FindChar, Alt+Shift+Left=GoLeft_ColumnSelectionMode, Alt+Shift+Up=GoUp_ColumnSelectionMode, Alt+Shift+Right=GoRight_ColumnSelectionMode, Alt+Shift+Down=GoDown_ColumnSelectionMode</value>
   </data>
-  <data name="edContent.ServiceColors" mimetype="application/x-microsoft.net.object.binary.base64">
+  <data name="edLog.ServiceColors" mimetype="application/x-microsoft.net.object.binary.base64">
     <value>
         AAEAAAD/////AQAAAAAAAAAMAgAAAERGYXN0Q29sb3JlZFRleHRCb3gsIEN1bHR1cmU9bmV1dHJhbCwg
         UHVibGljS2V5VG9rZW49ZmI4YWExMmI5OTRlZjYxYgwDAAAAUVN5c3RlbS5EcmF3aW5nLCBWZXJzaW9u
@@ -837,24 +837,24 @@
   <data name="$this.Icon" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
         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
-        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
+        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
+        3/9Gg+D2RoPh+EaD4P9Ihub/RoTi/0aD4f9Ihub/RYLf3TxyxQA8csUARoPgk0aE4v9GhOL/SIbm/0eE
+        4/9HheT/RYLf/0aD4f9Gg+D/R4Tj/0WC3/9Ihub/RYLf/0aE4og8csUAPHLFADxyxQREgNvYR4Xk/0iH
+        5/dGg+H1R4Tj/0iH5/9Gg+H/RoPh/0eE4/9HheT/RoTi/0WC39c8csUCPHLFADxyxQA8csUAPHLFFkeF
+        5OxHheW7R4Xk1EeE4/9HheT/R4Tj/0aD4P9Ih+f/RYLf/0WC3uM8csUSPHLFADxyxQA8csUAPHLFADxy
+        xQA8csUWRoPgPUaE4n5JiOn/RoPh/0aD4f9HheT/RYHd/0aD4d48csUVPHLFADxyxQA8csUAPHLFADxy
+        xQA8csUAPHLFADxyxQBKiu0eRoTi6keF5P9Ih+j/RoTi/0aD4Ms8csUJPHLFADxyxQA8csUAPHLFADxy
+        xQA8csUAPHLFADxyxQA8csUAPHLFAEN/2VtHhOP9RoPh/0aD4b08csUDPHLFADxyxQA8csUAPHLFADxy
+        xQA8csUAPHLFADxyxQA8csUAPHLFADxyxQA8csUARoPhnkeF5Lk8csUAPHLFADxyxQA8csUAPHLFADxy
+        xQA8csUA8A8AAOAHAADAAwAAgAEAAIAAAACAAQAAgAEAAIABAACAAQAAgAEAAIABAADAAwAA4AcAAPgP
         AAD8HwAA/n8AAA==
 </value>
   </data>
