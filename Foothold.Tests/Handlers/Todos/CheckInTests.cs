@@ -111,6 +111,31 @@ namespace Foothold.Tests.Handlers.Todos {
       Worked(await _tools.UpdateItemProperty(_desk, Cx.ItMaxAttempts, "2"));
     }
 
+    /// <summary>A manager's desk makes a desk and gives work to one, but can't give either more tools or open a closed one.</summary>
+    [TestMethod]
+    public async Task ManagementTools_GiveOutWorkButNoRights() {
+      await InApp.Save(_role, Cx.ItRoleCommands, Ids(ACmd.CmdAddWorkGroup, ACmd.CmdAddDeskRole, ACmd.CmdAddDesk, ACmd.CmdAddTodo,
+        ACmd.CmdSetTodoReady, ACmd.CmdAddTeam, ACmd.CmdAddTeamMember, ACmd.CmdUpdateItemProperty));
+      Worked(await _tools.CheckIn(_todo));
+      static int IdOf(JsonElement result) => result.GetProperty("Result").GetProperty("Id").GetInt32();
+
+      var todo = IdOf(Worked(await _tools.AddTodo(_desk, "Next", "Do it.", 0)));
+      Assert.AreEqual(_todo, (await TestHost.Load(todo)).PropInt(Cx.ItFromTodo));
+      Refused(await _tools.UpdateItemProperty(todo, Cx.ItConfirmedReady, "true"), "setTodoReady");
+      Worked(await _tools.SetTodoReady(todo));
+
+      var group = IdOf(Worked(await _tools.AddWorkGroup(Installed(AItemType.WorkGroupModel), "Group")));
+      var desk = IdOf(Worked(await _tools.AddDesk(group, "Desk")));
+      var role = IdOf(Worked(await _tools.AddDeskRole(Installed(AItemType.DeskRolesModel), "Role")));
+      Refused(await _tools.UpdateItemProperty(role, Cx.ItRoleCommands, Ids(ACmd.CmdAddFile)), "owner");
+      Refused(await _tools.UpdateItemProperty(desk, Cx.ItDeskRole, _role.ToString()), "owner");
+      Refused(await _tools.SetTodoReady(IdOf(Worked(await _tools.AddTodo(desk, "Not yet", "", 0)))), "owner");
+
+      var team = IdOf(Worked(await _tools.AddTeam(Installed(AItemType.TeamModel), "Team")));
+      var member = IdOf(Worked(await _tools.AddTeamMember(team, "Member")));
+      Worked(await _tools.UpdateItemProperty(desk, Cx.ItOperator, member.ToString()));
+    }
+
     private static JsonElement Worked(string json) {
       var result = JsonDocument.Parse(json).RootElement;
       Assert.IsTrue(result.GetProperty("Success").GetBoolean(), json);

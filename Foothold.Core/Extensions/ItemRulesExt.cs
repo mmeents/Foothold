@@ -8,7 +8,7 @@ namespace Foothold.Core.Extensions {
     /// <summary>The types that go under this one. Files and folders have commands of their own.</summary>
     public static AItemType[] AddableTypes(this AItemType parent) => parent switch {
       AItemType.CredentialStoreModel => [AItemType.GitHubCredentialModel],
-      AItemType.TeamModel => [AItemType.TeamMemberModel],
+      AItemType.TeamModel => [AItemType.TeamMemberModel, AItemType.TeamModel],
       AItemType.DeskRolesModel => [AItemType.DeskRoleModel],
       AItemType.WorkGroupModel => [AItemType.DeskModel, AItemType.WorkGroupModel],
       AItemType.DeskModel => [AItemType.TodoModel],
@@ -22,8 +22,8 @@ namespace Foothold.Core.Extensions {
       AItemType.GatewaysModel or AItemType.PresenceAppUiGatewayModel or AItemType.PresModelHumanModel => false,
       // These follow their switches on the Gateways item.
       AItemType.PresenceLmStudioGatewayModel or AItemType.PresenceClaudeGatewayModel or AItemType.PresenceGrokGatewayModel => false,
-      AItemType.CredentialStoreModel or AItemType.TeamModel or AItemType.DeskRolesModel or AItemType.DeskLogModel => false,
-      AItemType.WorkGroupModel => parent != AItemType.MachineModel,
+      AItemType.CredentialStoreModel or AItemType.DeskRolesModel or AItemType.DeskLogModel => false,
+      AItemType.WorkGroupModel or AItemType.TeamModel => parent != AItemType.MachineModel,
       _ => true
     };
 

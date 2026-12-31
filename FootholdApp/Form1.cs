@@ -78,6 +78,7 @@ namespace FootholdApp {
       edItemName.Text = "";
       edItemName.TextChanged += (_, _) => MarkDirty();
       edFilePath.TextChanged += (_, _) => MarkDirty();
+      edItemRank.ValueChanged += (_, _) => MarkDirty();
       edItemType.SelectedValueChanged += (_, _) => MarkDirty();
       edContent.TextChanged += (_, _) => MarkDirty();
       tsBtnDismiss_Click(this, EventArgs.Empty);
@@ -278,6 +279,7 @@ namespace FootholdApp {
       }
       _inSetupTpItems = true;
       foreach (Binding b in edFilePath.DataBindings) b.ReadValue();   // the path follows a rename
+      foreach (Binding b in edItemRank.DataBindings) b.ReadValue();   // the rank follows a change
       _inSetupTpItems = false;
       _CurrentItemBackup = item.Clone();
       ItemTabDirty = false;
@@ -359,11 +361,14 @@ namespace FootholdApp {
       edItemName.DataBindings.Add("Text", item, "Name", true, DataSourceUpdateMode.OnPropertyChanged);
       edFilePath.DataBindings.Clear();
       edFilePath.DataBindings.Add("Text", item, "FilePath", true, DataSourceUpdateMode.OnPropertyChanged);
+      edItemRank.DataBindings.Clear();
+      edItemRank.DataBindings.Add("Value", item, "Rank", true, DataSourceUpdateMode.OnPropertyChanged);
 
       var scanned = IsScanned(item);
       edItemType.Enabled = !scanned;
       edFilePath.ReadOnly = scanned;         // follows the name
       edItemName.ReadOnly = scanned && item.MachineId != _machineId;
+      edItemRank.ReadOnly = false;
 
       _shownText = null;
       edContent.DataBindings.Clear();

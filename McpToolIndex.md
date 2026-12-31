@@ -1,0 +1,46 @@
+
+
+|Mcp Tool|Description|
+|---|---|
+|[addFile](Documents/CommandHelps/AddFile.md)| Makes a new file with its text, in a project folder or a folder inside one. Never overwrites: for a file that exists use the edit tools. Returns the new item's id and the ContentHash for its first edit.|
+|[addFolder](Documents/CommandHelps/AddFolder.md)| Makes a new folder in a project folder or a folder inside one. Returns its id, which addFile takes as parentId.|
+|[appendItemContent](Documents/CommandHelps/AppendItemContent.md)| Adds lines to the end of an item's content: a file, or the notes of any other item. Returns a new ContentHash for the next edit.|
+|[deleteItemContentLines](Documents/CommandHelps/DeleteItemContentLines.md)| Deletes lines startLine to endLine from an item's content, both included. Line numbers move with every edit, so read them again first if anything changed. Returns the lines around the gap and a new ContentHash.|
+|[replaceContent](Documents/CommandHelps/ReplaceContent.md)| Replaces text in an item's content: a file, or the notes of any other item, such as a todo. oldText must match exactly one place, so include the lines around it if it repeats. Returns the changed lines and a new ContentHash for the next edit.|
+|[updateItemContent](Documents/CommandHelps/UpdateItemContent.md)| Overwrites all of an item's content. For anything smaller use replaceContent, which can't lose the rest of it.|
+|[updateItemName](Documents/CommandHelps/UpdateItemName.md)| Renames any item. A file or folder is renamed on disk too, and what is inside a folder follows. Doesn't move anything, and doesn't change the text of files that mention the old name: find those with searchContent.|
+|[updateItemProperty](Documents/CommandHelps/UpdateItemProperty.md)| Sets one of an item's properties, by the name getItem lists it under. Where the value comes from a list, such as a todo's Status, give the id. A wrong one is refused with the choices. Passwords can't be set.|
+|[addDesk](Documents/CommandHelps/AddDesk.md)| Makes a new desk in a work group. It starts without a role, and not enabled. Only the owner can set its DeskRole, in the app. Set the rest with updateItemProperty, such as Operator, SysPrompt and OnSuccessTo.|
+|[addDeskRole](Documents/CommandHelps/AddDeskRole.md)| Makes a new desk role, without any tools. Only the owner can choose those, in the app. To find the folder for it use search with byType 1020.|
+|[addTeam](Documents/CommandHelps/AddTeam.md)| Makes a new team, which is a folder for team members, inside another team. To find those use search with byType 1010.|
+|[addTeamMember](Documents/CommandHelps/AddTeamMember.md)| Adds a member to a team. Set its Presence to a model with updateItemProperty. After that it can be the Operator of a desk.|
+|[addTodo](Documents/CommandHelps/AddTodo.md)| Puts a new todo on a desk. It can't be started until it is marked ready, with setTodoReady or by the owner. To find the desks use search with byType 1245.|
+|[addWorkGroup](Documents/CommandHelps/AddWorkGroup.md)| Makes a new work group, which is a folder for desks, inside another work group. To find those use search with byType 1240.|
+|[setTodoReady](Documents/CommandHelps/SetTodoReady.md)| Marks a todo ready, so that its desk can start on it. Do this last, when the todo says all that it has to. Only for a desk that is Enabled. On any other the owner does it, in the app.|
+|[acceptDraw](Documents/CommandHelps/AcceptDraw.md)| Accepts a draw, and keeps with it which item was made from it.|
+|[addPatDimension](Documents/CommandHelps/AddPatDimension.md)| Adds a dimension to a pattern, with its options. Every dimension needs at least one option before you can draw.|
+|[addPatDimOption](Documents/CommandHelps/AddPatDimOption.md)| Adds one more option to a dimension of a pattern.|
+|[addPattern](Documents/CommandHelps/AddPattern.md)| Starts a new pattern, in the organization, a project folder or a folder inside one. A pattern has dimensions with options, and every draw takes one option of each.|
+|[getNextDraw](Documents/CommandHelps/GetNextDraw.md)| Draws from a pattern: returns one option of every dimension, to work with. Options that came up least go first. Each call makes a new draw, so call it once for each thing that you make.|
+|[rejectDraw](Documents/CommandHelps/RejectDraw.md)| Rejects a draw whose values don't work together, and returns a new one in its place.|
+|[getItem](Documents/CommandHelps/GetItem.md)| Reads any item by id: a file's text, a folder's contents, a todo, and its properties. Long items come in pages. Call again with startLine = NextLine or startNode = NextNode until they are gone. ContentHash is what the edit tools take as expectedHash.|
+|[getItemTypes](Documents/CommandHelps/GetItemTypes.md)| Lists item types, not items. 0 lists the lookup groups and the tree types with how many items each has. A group's id lists its values, such as the todo statuses. For the items of a type use search with byType.|
+|[help](Documents/CommandHelps/Help.md)| Explains how Foothold is organized and which tool to use.|
+|[listProjects](Documents/CommandHelps/ListProjects.md)| Lists the project folders on every machine, with their ids.|
+|[search](Documents/CommandHelps/Search.md)| Finds items by part of their name, by type, or both: files, folders, desks, todos. Total says how many matched. Call again with start = Next until it is gone. For text inside files use searchContent.|
+|[searchContent](Documents/CommandHelps/SearchContent.md)| Finds text inside files, and in the notes of other items, with the line numbers. Takes the text literally, as part of one line, and ignores case. Set inItemId to a project, folder or file to look only there, and nameContains to something like .cs. Pages by item: call again with start = Next until it is gone.|
+|[addAnswer](Documents/CommandHelps/AddAnswer.md)| Answers the question that your submission is at, and returns the next one. An answer can't be changed. When Status is Finished, that was the last question.|
+|[addQuestion](Documents/CommandHelps/AddQuestion.md)| Adds a question at the end of a draft survey. It either has options to pick one from, or takes any text. Add every question before the options, because an option can only branch to a question that exists.|
+|[addQuestionOption](Documents/CommandHelps/AddQuestionOption.md)| Adds an option to a choice question of a draft survey. Picking it leads to the next question, unless it names a later one or ends the survey.|
+|[addSubmission](Documents/CommandHelps/AddSubmission.md)| Start here to take a survey. Returns what it is about and the first question. Each todo has one submission, so calling it again goes on where you were.|
+|[addSurvey](Documents/CommandHelps/AddSurvey.md)| Starts a new survey, as a draft, in a project folder or a folder inside one. Then add all of its questions, then the options of the choice questions, and open it.|
+|[closeSurvey](Documents/CommandHelps/CloseSurvey.md)| Closes a survey, so that it takes no more answers. Submissions that aren't finished are marked abandoned.|
+|[openSurvey](Documents/CommandHelps/OpenSurvey.md)| Opens a survey for submissions, after checking that it can be taken to the end. Its questions can't be changed after this.|
+|[skipAnswer](Documents/CommandHelps/SkipAnswer.md)| Passes the question that your submission is at, when it isn't required, and returns the next one.|
+|[surveyResults](Documents/CommandHelps/SurveyResults.md)| Counts the answers of a closed survey: per question and option, by which model, with the texts and scores. While a survey is open it shows all the questions, but only your own answers.|
+|[runTests](Documents/CommandHelps/RunTests.md)| Builds the project of a test suite and runs its tests. Waits for the end, which can take a minute or more. Returns the counts with the failed tests or the build errors, and keeps the whole output in a test result below the suite. To find the suites use search with byType 1340.|
+|[checkIn](Documents/CommandHelps/CheckIn.md)| Start here with the id of the todo you were given. Returns your instructions and unlocks the tools you need for it. Until then every other tool is locked, except help. The tools lock again when you close the todo.|
+|[completeTodo](Documents/CommandHelps/CompleteTodo.md)| Closes the todo you are working on as done, and sends a new one with your note to the next desk. Call it once, when all the work is finished. Give producedItemId if you made one item that the next desk should work on.|
+|[rejectTodo](Documents/CommandHelps/RejectTodo.md)| Closes the todo you are working on because it can't be done as asked, and sends it back with your reason. Say what is missing or wrong, so that it can be fixed.|
+|[reviewFail](Documents/CommandHelps/ReviewFail.md)| For a review: closes the todo you are working on as not approved, and sends the original request back with your notes and what has to change.|
+|[reviewPass](Documents/CommandHelps/ReviewPass.md)| For a review: closes the todo you are working on as approved, and sends the original request on to the next desk with your notes.|
