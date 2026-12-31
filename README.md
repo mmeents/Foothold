@@ -1,3 +1,4 @@
+![foothold](https://mmeents.github.io/files/FootholdRa2.png) 
 # Foothold
 
 **A foothold is a machine from the agent's perspective.** Foothold is a set of MCP and app tools for making software better and faster: a Windows app where you run the work, and an MCP server that gives agents your code, docs and todos.
@@ -80,12 +81,14 @@ Only `help` and `checkIn` work before check-in. The others depend on the desk's 
 | Find and read | `listProjects`, `search`, `searchContent`, `getItem`, `getItemTypes`, `help` |
 | Edit | `replaceContent`, `appendItemContent`, `deleteItemContentLines`, `updateItemContent`, `updateItemName`, `updateItemProperty`, `addFile`, `addFolder` |
 | Todos | `checkIn`, `completeTodo`, `rejectTodo`, `reviewPass`, `reviewFail` |
+| Management | `addWorkGroup`, `addDeskRole`, `addDesk`, `addTodo`, `setTodoReady`, `addTeam`, `addTeamMember` |
 | Test | `runTests` |
 | Make surveys | `addSurvey`, `addQuestion`, `addQuestionOption`, `openSurvey`, `closeSurvey`, `surveyResults` |
 | Take surveys | `addSubmission`, `addAnswer`, `skipAnswer` |
 | Patterns | `addPattern`, `addPatDimension`, `addPatDimOption`, `getNextDraw`, `acceptDraw`, `rejectDraw` |
 
 Archiving, deleting, moving, duplicating, everything with git, and adding projects or test suites can only be done in the app. There is no tool for them.
+See also [Tools Index](McpToolIndex.md)
 
 ## Good to know
 

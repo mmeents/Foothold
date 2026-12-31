@@ -65,7 +65,7 @@ namespace Foothold.Core.Handlers.Items {
         (AItemType.DeskModel, Cx.ItCurrentTodo) =>
           $"It is kept by {CmdExts.CmdCheckIn} and by the tools that close a todo.",
         (AItemType.TodoModel, Cx.ItConfirmedReady) when value.AsBoolean() =>       // or it could check in to any desk
-          "It is how the owner says that a todo may be started. Only the owner can set it, in the app.",
+          $"It says that a todo may be started. If you have {CmdExts.CmdSetTodoReady} use that, or else leave it to the owner.",
         (AItemType.TodoModel, Cx.ItStatus) =>                                      // in progress would get around Ready
           $"A todo is started with {CmdExts.CmdCheckIn}. To close it use {CmdExts.CmdCompleteTodo}, {CmdExts.CmdRejectTodo}, " +
           $"{CmdExts.CmdReviewPass} or {CmdExts.CmdReviewFail}: they also free its desk and send the work on.",

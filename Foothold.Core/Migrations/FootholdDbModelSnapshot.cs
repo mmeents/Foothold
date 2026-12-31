@@ -322,6 +322,62 @@ namespace Foothold.Core.Migrations
                         },
                         new
                         {
+                            Id = 500,
+                            Code = "CmdAddWorkGroup",
+                            Description = "Makes a new work group, which is a folder for desks, inside another work group. To find those use search with byType 1240.",
+                            Group = "management",
+                            McpCode = "addWorkGroup"
+                        },
+                        new
+                        {
+                            Id = 503,
+                            Code = "CmdAddDeskRole",
+                            Description = "Makes a new desk role, without any tools. Only the owner can choose those, in the app. To find the folder for it use search with byType 1020.",
+                            Group = "management",
+                            McpCode = "addDeskRole"
+                        },
+                        new
+                        {
+                            Id = 505,
+                            Code = "CmdAddDesk",
+                            Description = "Makes a new desk in a work group. It starts without a role, and not enabled. Only the owner can set its DeskRole, in the app. Set the rest with updateItemProperty, such as Operator, SysPrompt and OnSuccessTo.",
+                            Group = "management",
+                            McpCode = "addDesk"
+                        },
+                        new
+                        {
+                            Id = 509,
+                            Code = "CmdAddTodo",
+                            Description = "Puts a new todo on a desk. It can't be started until it is marked ready, with setTodoReady or by the owner. To find the desks use search with byType 1245.",
+                            Group = "management",
+                            McpCode = "addTodo"
+                        },
+                        new
+                        {
+                            Id = 529,
+                            Code = "CmdSetTodoReady",
+                            Description = "Marks a todo ready, so that its desk can start on it. Do this last, when the todo says all that it has to. Only for a desk that is Enabled. On any other the owner does it, in the app.",
+                            Group = "management",
+                            McpCode = "setTodoReady"
+                        },
+                        new
+                        {
+                            Id = 600,
+                            Code = "CmdAddTeam",
+                            Description = "Makes a new team, which is a folder for team members, inside another team. To find those use search with byType 1010.",
+                            Group = "management",
+                            McpCode = "addTeam"
+                        },
+                        new
+                        {
+                            Id = 611,
+                            Code = "CmdAddTeamMember",
+                            Description = "Adds a member to a team. Set its Presence to a model with updateItemProperty. After that it can be the Operator of a desk.",
+                            Group = "management",
+                            McpCode = "addTeamMember"
+                        },
+                        new
+                        {
                             Id = 744,
                             Code = "CmdAddFile",
                             Description = "Makes a new file with its text, in a project folder or a folder inside one. Never overwrites: for a file that exists use the edit tools. Returns the new item's id and the ContentHash for its first edit.",

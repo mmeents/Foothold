@@ -27,6 +27,15 @@ All of this is in the tree's right-click menu.
 
 `SysPrompt` on a desk and `UserPrompt` on a todo are Scriban templates, so they can use values such as `{{model.todo.id}}` and `{{model.todo.name}}`. The editor has a preview.
 
+## Letting an agent do it
+
+A role can have the management tools: `addWorkGroup`, `addDeskRole`, `addDesk`, `addTodo`, `setTodoReady`, `addTeam` and `addTeamMember`. Some things stay yours, in the app:
+
+- **Which tools a role has, and which role a desk has.** A new role has no tools, and a new desk has no role.
+- **Starting a line.** Agents can add todos and mark them ready, but nothing runs until you start the line.
+
+`setTodoReady` only works on a desk that is `Enabled`. A role that also has `updateItemProperty` can enable a desk itself, which is what you want for an agent that helps to set up desks. Leave that tool out for one that should only hand out work. With both, an agent can ready a todo on any desk and check in there.
+
 ## Two ways to work
 
 **By hand, with `Enabled` off.** Give an agent in any MCP client the todo's id and ask it to check in. Lines leave this desk alone. If the role has no closing tools, the todo stays open, which makes it a standing pass for a long session.

@@ -2,10 +2,16 @@
 ### Note: General Buildout Branch x2 - nearing completion of first build out.
 Although nothing is ever finished, being so means changes will slow and stabilize. 
 
-## Foothold 1.6.16 12/30/2026 
+## Foothold 1.6.17 12/31/2026
  - ### Migration Added Update Database Required.
-	- ### use Package Manager Console to run `Update-Database -Context FootholdDb`
+   - use Package Manager Console to run `Update-Database -Context FootholdDb`
  - ### Republish Mcp is needed for new tools.
+ - Adds Managment Tools to MCP so now agents can help make Workgroups and Teams.
+ - Adds CommandDefs with tool defs in the Documents folder.
+ - Adds Index for the tools at [Tools Index](McpToolIndex.md)
+ 
+ 
+## Foothold 1.6.16 12/30/2026 
  - Adds Patterns to the app, with the tools so we can get multiple opinions.
    - Pattern: is a collection of dimensions, options and draws.
    App menu: folders get "Add pattern...". patterns get "Add dimension...", "Add option...", "Get next draw..." and "Open pattern", and dimensions get "Add option...". An open pattern gets "Close pattern...". Dimension numbers and option codes fill themselves in.

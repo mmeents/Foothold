@@ -3,6 +3,7 @@ using Foothold.Core.Extensions;
 using Foothold.Core.Handlers.Documentation;
 using Foothold.Core.Handlers.Items;
 using Foothold.Core.Handlers.ItemTypes;
+using Foothold.Core.Handlers.Management;
 using Foothold.Core.Handlers.Patterns;
 using Foothold.Core.Handlers.Surveys;
 using Foothold.Core.Handlers.Testing;
@@ -51,6 +52,13 @@ namespace Foothold.Core.Tools {
     Task<string> GetNextDraw(int patternId);
     Task<string> AcceptDraw(int drawId, int producedItemId);
     Task<string> RejectDraw(int drawId);
+    Task<string> AddWorkGroup(int workGroupId, string name);
+    Task<string> AddDeskRole(int deskRolesId, string name);
+    Task<string> AddDesk(int workGroupId, string name);
+    Task<string> AddTodo(int deskId, string name, string prompt, int refItemId);
+    Task<string> SetTodoReady(int todoId);
+    Task<string> AddTeam(int teamId, string name);
+    Task<string> AddTeamMember(int teamId, string name);
   }
 
   public class SummaryToolsHandler(IServiceScopeFactory scopeFactory, ToolGuard guard, ILogger<SummaryToolsHandler> logger) : ISummaryToolsHandler {
@@ -154,6 +162,27 @@ namespace Foothold.Core.Tools {
 
     public Task<string> RejectDraw(int drawId) =>
       RunTool(ACmd.CmdRejectDraw, new RejectDrawCommand(drawId, guard.TodoId, (int)ACmd.CmdRejectDraw));
+
+    public Task<string> AddWorkGroup(int workGroupId, string name) =>
+      RunTool(ACmd.CmdAddWorkGroup, new AddWorkGroupCommand(workGroupId, name, (int)ACmd.CmdAddWorkGroup));
+
+    public Task<string> AddDeskRole(int deskRolesId, string name) =>
+      RunTool(ACmd.CmdAddDeskRole, new AddDeskRoleCommand(deskRolesId, name, (int)ACmd.CmdAddDeskRole));
+
+    public Task<string> AddDesk(int workGroupId, string name) =>
+      RunTool(ACmd.CmdAddDesk, new AddDeskCommand(workGroupId, name, (int)ACmd.CmdAddDesk));
+
+    public Task<string> AddTodo(int deskId, string name, string prompt, int refItemId) =>
+      RunTool(ACmd.CmdAddTodo, new AddTodoCommand(deskId, name, prompt, refItemId, guard.TodoId, (int)ACmd.CmdAddTodo));
+
+    public Task<string> SetTodoReady(int todoId) =>
+      RunTool(ACmd.CmdSetTodoReady, new SetTodoReadyCommand(todoId, (int)ACmd.CmdSetTodoReady));
+
+    public Task<string> AddTeam(int teamId, string name) =>
+      RunTool(ACmd.CmdAddTeam, new AddTeamCommand(teamId, name, (int)ACmd.CmdAddTeam));
+
+    public Task<string> AddTeamMember(int teamId, string name) =>
+      RunTool(ACmd.CmdAddTeamMember, new AddTeamMemberCommand(teamId, name, (int)ACmd.CmdAddTeamMember));
 
     /// <summary>
     /// Every tool goes through here: one scope, one envelope, one place for errors, and the guard that keeps an agent

@@ -131,35 +131,21 @@ namespace Foothold.Core.Entities {
     /// <summary>386 ("86'd" / Legacy) — Reject and discard the current draw.</summary>
     CmdRejectDraw = 386,
 
-    /*
-    // Todo Workflow & Quality Gates (4xx Approvals & Rejections)
-    /// <summary>Base 400 — Mark a todo item as ready for execution.</summary>
-    CmdSetTodoReady = 400,
-
     // Org, Desks & Teams (5xx Workday & 6xx Rosters)
-    /// <summary>Base 500 — Define a role on an organization desk.</summary>
-    CmdAddDeskRole = 500,
+    /// <summary>Base 500 — Define a Workgroup.(a folder that holds desks) </summary>
+    CmdAddWorkGroup = 500,
+    /// <summary>503 — Define a role for desks. The owner gives it its tools.</summary>
+    CmdAddDeskRole = 503,
     /// <summary>505 Workspace — Create an organization desk.</summary>
-    CmdAddOrgDesk = 505,
+    CmdAddDesk = 505,
     /// <summary>509 ("9-to-5" / "5-to-9") — Assign a todo to a desk.</summary>
     CmdAddTodo = 509,
-    /// <summary>Base 600 — Create a new agent team.</summary>
+    /// <summary>529 — Mark a todo item as ready for execution.</summary>
+    CmdSetTodoReady = 529,
+    /// <summary>Base 600 — Create a new agent team.(folder for Team Members)</summary>
     CmdAddTeam = 600,
     /// <summary>611 (11 players on a squad) — Add a member to a team.</summary>
     CmdAddTeamMember = 611,
-
-    // Filesystem & Git Operations (7xx Unix Permissions & Repo Ops)
-    /// <summary>chmod 700 — Register a project root directory.</summary>
-    CmdAddProjectRoot = 700,
-
-    /// <summary>790 Repo Init — Link a GitHub repository.</summary>
-    CmdAddGithubRepo = 790,
-    /// <summary>791 Copy — Clone a repository locally.</summary>
-    CmdDoGitClone = 791,
-    /// <summary>792 Sync — Refresh local Git working tree status.</summary>
-    CmdDoGitRefreshStatus = 792,
-    /// <summary>793 Branch — Checkout a Git branch or commit.</summary>
-    CmdDoGitCheckout = 793,  */
   }
 
   public static class ACmdExts {
@@ -200,6 +186,13 @@ namespace Foothold.Core.Entities {
       ACmd.CmdGetNextDraw => (CmdExts.CmdGetNextDraw, CmdExts.CmdGroupPattern, CmdExts.CmdGetNextDrawDesc),
       ACmd.CmdAcceptDraw => (CmdExts.CmdAcceptDraw, CmdExts.CmdGroupPattern, CmdExts.CmdAcceptDrawDesc),
       ACmd.CmdRejectDraw => (CmdExts.CmdRejectDraw, CmdExts.CmdGroupPattern, CmdExts.CmdRejectDrawDesc),
+      ACmd.CmdAddWorkGroup => (CmdExts.CmdAddWorkGroup, CmdExts.CmdGroupManagement, CmdExts.CmdAddWorkGroupDesc),
+      ACmd.CmdAddDeskRole => (CmdExts.CmdAddDeskRole, CmdExts.CmdGroupManagement, CmdExts.CmdAddDeskRoleDesc),
+      ACmd.CmdAddDesk => (CmdExts.CmdAddDesk, CmdExts.CmdGroupManagement, CmdExts.CmdAddDeskDesc),
+      ACmd.CmdAddTodo => (CmdExts.CmdAddTodo, CmdExts.CmdGroupManagement, CmdExts.CmdAddTodoDesc),
+      ACmd.CmdSetTodoReady => (CmdExts.CmdSetTodoReady, CmdExts.CmdGroupManagement, CmdExts.CmdSetTodoReadyDesc),
+      ACmd.CmdAddTeam => (CmdExts.CmdAddTeam, CmdExts.CmdGroupManagement, CmdExts.CmdAddTeamDesc),
+      ACmd.CmdAddTeamMember => (CmdExts.CmdAddTeamMember, CmdExts.CmdGroupManagement, CmdExts.CmdAddTeamMemberDesc),
       _ => throw new InvalidOperationException($"{cmd} is missing from ACmdExts.Info.")
     };
 
@@ -323,6 +316,26 @@ namespace Foothold.Core.Entities {
     public const string CmdAcceptDrawDesc = "Accepts a draw, and keeps with it which item was made from it.";
     public const string CmdRejectDraw = "rejectDraw";
     public const string CmdRejectDrawDesc = "Rejects a draw whose values don't work together, and returns a new one in its place.";
+
+    public const string CmdGroupManagement = "management";
+    public const string CmdAddWorkGroup = "addWorkGroup";
+    public const string CmdAddWorkGroupDesc = "Makes a new work group, which is a folder for desks, inside another work group. To find those use search with byType 1240.";
+    public const string CmdAddDeskRole = "addDeskRole";
+    public const string CmdAddDeskRoleDesc = "Makes a new desk role, without any tools. Only the owner can choose those, in the app. " +
+      "To find the folder for it use search with byType 1020.";
+    public const string CmdAddDesk = "addDesk";
+    public const string CmdAddDeskDesc = "Makes a new desk in a work group. It starts without a role, and not enabled. Only the owner can set its DeskRole, in the app. " +
+      "Set the rest with updateItemProperty, such as Operator, SysPrompt and OnSuccessTo.";
+    public const string CmdAddTodo = "addTodo";
+    public const string CmdAddTodoDesc = "Puts a new todo on a desk. It can't be started until it is marked ready, with setTodoReady or by the owner. " +
+      "To find the desks use search with byType 1245.";
+    public const string CmdSetTodoReady = "setTodoReady";
+    public const string CmdSetTodoReadyDesc = "Marks a todo ready, so that its desk can start on it. Do this last, when the todo says all that it has to. " +
+      "Only for a desk that is Enabled. On any other the owner does it, in the app.";
+    public const string CmdAddTeam = "addTeam";
+    public const string CmdAddTeamDesc = "Makes a new team, which is a folder for team members, inside another team. To find those use search with byType 1010.";
+    public const string CmdAddTeamMember = "addTeamMember";
+    public const string CmdAddTeamMemberDesc = "Adds a member to a team. Set its Presence to a model with updateItemProperty. After that it can be the Operator of a desk.";
 
   }
 

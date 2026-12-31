@@ -60,6 +60,8 @@
       btnRefreshTree2 = new Button();
       button1 = new Button();
       tLog = new System.Windows.Forms.Timer(components);
+      edItemRank = new NumericUpDown();
+      labelRank = new Label();
       ((System.ComponentModel.ISupportInitialize)scLogRoot).BeginInit();
       scLogRoot.Panel1.SuspendLayout();
       scLogRoot.Panel2.SuspendLayout();
@@ -79,6 +81,7 @@
       tpSettings.SuspendLayout();
       ((System.ComponentModel.ISupportInitialize)edLog).BeginInit();
       pnlLogTop.SuspendLayout();
+      ((System.ComponentModel.ISupportInitialize)edItemRank).BeginInit();
       SuspendLayout();
       // 
       // scLogRoot
@@ -232,6 +235,8 @@
       // 
       // tpItem
       // 
+      tpItem.Controls.Add(labelRank);
+      tpItem.Controls.Add(edItemRank);
       tpItem.Controls.Add(btnBrowse);
       tpItem.Controls.Add(btnAbortItem);
       tpItem.Controls.Add(btnUpdateItem);
@@ -302,14 +307,13 @@
       // 
       // edItemType
       // 
-      edItemType.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
       edItemType.DisplayMember = "Name";
       edItemType.FormattingEnabled = true;
       edItemType.Location = new Point(98, 105);
       edItemType.Margin = new Padding(3, 2, 3, 2);
       edItemType.MinimumSize = new Size(176, 0);
       edItemType.Name = "edItemType";
-      edItemType.Size = new Size(432, 28);
+      edItemType.Size = new Size(192, 28);
       edItemType.TabIndex = 56;
       edItemType.ValueMember = "Id";
       // 
@@ -399,6 +403,7 @@
       edContent.DisabledColor = Color.FromArgb(100, 180, 180, 180);
       edContent.Dock = DockStyle.Fill;
       edContent.FindForm = null;
+      edContent.Font = new Font("Courier New", 9.75F);
       edContent.GoToForm = null;
       edContent.Hotkeys = resources.GetString("edContent.Hotkeys");
       edContent.IsReplaceMode = false;
@@ -537,7 +542,6 @@
       edLog.DisabledColor = Color.FromArgb(100, 180, 180, 180);
       edLog.Dock = DockStyle.Fill;
       edLog.FindForm = null;
-      edLog.Font = new Font("Courier New", 9.75F);
       edLog.GoToForm = null;
       edLog.Hotkeys = resources.GetString("edLog.Hotkeys");
       edLog.IsReplaceMode = false;
@@ -592,6 +596,23 @@
       tLog.Interval = 997;
       tLog.Tick += tLog_Tick;
       // 
+      // edItemRank
+      // 
+      edItemRank.Location = new Point(354, 107);
+      edItemRank.Maximum = new decimal(new int[] { 1000000000, 0, 0, 0 });
+      edItemRank.Name = "edItemRank";
+      edItemRank.Size = new Size(102, 27);
+      edItemRank.TabIndex = 61;
+      // 
+      // labelRank
+      // 
+      labelRank.AutoSize = true;
+      labelRank.Location = new Point(300, 108);
+      labelRank.Name = "labelRank";
+      labelRank.Size = new Size(41, 20);
+      labelRank.TabIndex = 62;
+      labelRank.Text = "Rank";
+      // 
       // Form1
       // 
       AutoScaleDimensions = new SizeF(8F, 20F);
@@ -624,6 +645,7 @@
       tpSettings.PerformLayout();
       ((System.ComponentModel.ISupportInitialize)edLog).EndInit();
       pnlLogTop.ResumeLayout(false);
+      ((System.ComponentModel.ISupportInitialize)edItemRank).EndInit();
       ResumeLayout(false);
     }
 
@@ -664,5 +686,7 @@
     private Label label5;
     private LinkLabel lbClaudeLaunch;
     private Microsoft.Web.WebView2.WinForms.WebView2 wvContent;
+    private NumericUpDown edItemRank;
+    private Label labelRank;
   }
 }

@@ -30,6 +30,7 @@ namespace FootholdApp.Components {
       [AItemType.WorkGroupModel] = "work group",
       [AItemType.DeskRoleModel] = "desk role",
       [AItemType.TeamMemberModel] = "team member",
+      [AItemType.TeamModel] = "team",
       [AItemType.GitHubCredentialModel] = "GitHub credential",
       [AItemType.PresModelClaudeModel] = "Claude model"
     };
