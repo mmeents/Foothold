@@ -34,6 +34,7 @@ namespace Foothold.Core.Service {
       MCPServer.Register<TestTools>();
       MCPServer.Register<SurveyTools>();
       MCPServer.Register<PatternTools>();
+      MCPServer.Register<ManagementTools>();
 
       var mcpDriver = _configuration[Cx.McpStartupParamProviderKey] ?? "McpPilotNameNotSet";
       using var scope = _scopeFactory.CreateScope();
