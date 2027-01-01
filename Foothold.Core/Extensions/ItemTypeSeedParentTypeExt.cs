@@ -112,6 +112,8 @@ namespace Foothold.Core.Extensions {
         AItemType.PatternDimensionModel => AItemType.PatternModel,
         AItemType.PatternOptionModel => AItemType.PatternDimensionModel,
         AItemType.PatternDrawModel => AItemType.PatternModel,
+        AItemType.PdfModel => AItemType.RelativeFileModel,
+        AItemType.PdfPageModel => AItemType.PdfModel,
 
         _ => itemType
       };

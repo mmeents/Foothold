@@ -115,5 +115,8 @@ namespace Foothold.Core.Enums {
           PatternOptionModel = 1523,
         PatternDrawModel = 1525,
 
+      PdfModel = 1600,       // what was read from a pdf, under the file. Filled by apps that parse them, such as Kindling.
+        PdfPageModel = 1601, // one page, its text as markdown in Content. 1602 is kept for sections.
+
   }
 }

@@ -5,7 +5,7 @@
 
     // The Org details.
     public static string AppName => "Foothold";  // repo, root org like name.
-    public static string AppVersion => "1.6.18";    // version of the: era.database.commit 
+    public static string AppVersion => "1.6.19";    // version of the: era.database.commit 
 
     public static string AppDescription => "A agentic oriented collection of tools and services to consolidate code, docs, "+
       "and data together in a structured agentic manner.";    
@@ -155,6 +155,17 @@
     public const string ItUntrackedFiles = "UntrackedFiles";
     public const string ItVersion = "Version";
     public const string ItWaitingOn = "WaitingOn";
+
+    // pdf files
+    public const string ItAuthors = "Authors";
+    public const string ItKind = "Kind";
+    public const string ItPageCount = "PageCount";
+    public const string ItParsePdfs = "ParsePdfs";
+    public const string ItPictureCount = "PictureCount";
+    public const string ItSha256 = "Sha256";
+    public const string ItSourceDoc = "SourceDoc";
+    public const string ItSourceUrl = "SourceUrl";
+    public const string ItYear = "Year";
 
   }
 

@@ -60,6 +60,28 @@ namespace Foothold.Tests.Handlers.Items {
       Assert.AreEqual(1, (await Search(word)).Total);        // in the project: only the file
     }
 
+    /// <summary>Items can be below a file or a folder, such as a survey, and a search there finds their text as well.</summary>
+    [TestMethod]
+    public async Task Search_InAnItem_IncludesTheNotesBelowIt() {
+      var file = await _project.Add("a.bin.txt", "nothing");
+      var top = await AddNote(file, AItemType.SurveyModel, "Top", "needle 100% [x]_");
+      var deep = await AddNote(top, AItemType.QuestionModel, "Deep", "one\r\nNeedle 100% [x]_");
+      await AddNote(_project.ProjectId, AItemType.TestResultModel, "Run 1", "needle 100% [x]_");
+
+      foreach (var scope in new[] { _project.ProjectId, file, top }) {
+        var found = await Search("needle 100% [x]_", scope);
+        CollectionAssert.AreEquivalent(new[] { top, deep }, found.Items.Select(i => i.Id).ToArray(), $"In {scope}.");
+        Assert.AreEqual($"{top} Top", found.Items.Single(i => i.Id == deep).Parent);
+      }
+      Assert.AreEqual(deep, (await Search("needle", deep)).Items.Single().Id);
+      Assert.AreEqual(deep, (await Search("needle", name: "eep")).Items.Single().Id);
+      Assert.AreEqual(deep, (await Search("Needle", matchCase: true)).Items.Single().Id);
+      Assert.AreEqual(0, (await Search("100% x", file)).Total);
+    }
+
+    private static async Task<int> AddNote(int parentId, AItemType type, string name, string content) =>
+      (await TestHost.Send(new CreateItemCommand(parentId, (int)type, name, null, content)))!.Id;
+
     [TestMethod]
     public async Task Search_PagesAndStaysWithinOneResponse() {
       var line = new string('x', 300) + "needle" + new string('"', 300);

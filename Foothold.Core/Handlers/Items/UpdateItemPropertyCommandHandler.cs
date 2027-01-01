@@ -83,6 +83,8 @@ namespace Foothold.Core.Handlers.Items {
         (AItemType.PatternDrawModel, not (Cx.ItDrawStatus or Cx.ItProduced)) =>    // or it could pick what it likes
           $"It is what was drawn. To get other values use {CmdExts.CmdRejectDraw}.",
         (AItemType.PatternOptionModel, Cx.ItIssuedCount) => $"It is kept by {CmdExts.CmdGetNextDraw}.",
+        (AItemType.PdfModel, Cx.ItSourceDoc or Cx.ItPageCount or Cx.ItSha256) or (AItemType.PdfPageModel, not Cx.ItNotes) =>
+          "It is read from the pdf.",
         _ => null
       };
       if (problem != null) throw new InvalidOperationException($"'{name}' can't be set to that here. {problem}");

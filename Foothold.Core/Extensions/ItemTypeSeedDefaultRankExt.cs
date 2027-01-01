@@ -113,6 +113,8 @@ namespace Foothold.Core.Extensions {
         AItemType.PatternDimensionModel => 1521,
         AItemType.PatternOptionModel => 1523,
         AItemType.PatternDrawModel => 1525,
+        AItemType.PdfModel => 1600,
+        AItemType.PdfPageModel => 1601,
         _ => 0
       };
     }

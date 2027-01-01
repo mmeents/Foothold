@@ -61,6 +61,9 @@ namespace Foothold.Core.Extensions {
         AItemType.PatternOptionModel => 14,
         AItemType.PatternDrawModel => 8,
 
+        AItemType.PdfModel => 21,
+        AItemType.PdfPageModel => 17,
+
         _ => -1
       };
     }     

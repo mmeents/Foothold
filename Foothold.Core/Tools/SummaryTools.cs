@@ -25,7 +25,7 @@ namespace Foothold.Core.Tools {
     [McpTool(CmdExts.CmdSearchContent, CmdExts.CmdSearchContentDesc)]
     public static async Task<string> SearchContent(
       [Description("Text to find, part of one line")] string text,
-      [Description("Item id of a project folder, folder or file to look in, 0 means everywhere")] int inItemId = 0,
+      [Description("Item id of a project folder, folder, file or other item to look in and below, 0 means everywhere")] int inItemId = 0,
       [Description("Only items with this in their name, such as .cs. Empty for all")] string nameContains = "",
       [Description("True to tell capitals from small letters")] bool matchCase = false,
       [Description("Most items to return, up to 100")] int maxResults = 20,

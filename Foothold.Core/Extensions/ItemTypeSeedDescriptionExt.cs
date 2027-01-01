@@ -117,6 +117,8 @@ namespace Foothold.Core.Extensions {
         AItemType.PatternDimensionModel => "Pattern Dimension Model",
         AItemType.PatternOptionModel => "Pattern Option Model",
         AItemType.PatternDrawModel => "Pattern Draw Model",
+        AItemType.PdfModel => "Pdf holds the details of a parsed pdf file, and its pages",
+        AItemType.PdfPageModel => "Pdf Page holds the text of one page as markdown",
 
         _ => itemType.ToString()
       };

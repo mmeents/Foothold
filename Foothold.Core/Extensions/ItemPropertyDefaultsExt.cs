@@ -141,6 +141,7 @@ namespace Foothold.Core.Extensions {
         new() {Rank = 4, Key = Cx.ItIgnoreFolders, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.Memo },
         new() {Rank = 5, Key = Cx.ItIgnoreFiles, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.Memo },
         new() {Rank = 6, Key = Cx.ItIgnoreExts, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.Memo },
+        new() {Rank = 7, Key = Cx.ItParsePdfs, DefaultValue = "0", ValueDataTypeId=(int)ADataType.Boolean, EditorTypeId=(int)AEditorType.Boolean },
         }
       },     
 //    { AItemType.RelativeFolderModel, new List<ItemPropertyDefault>(){ } },      
@@ -234,6 +235,25 @@ namespace Foothold.Core.Extensions {
           new() {Rank = 700007, Key = Cx.ItDrawStatus,  DefaultValue = AItemType.DrawIssued.AsIntString(), ValueDataTypeId=(int)ADataType.Int, ReferenceItemTypeId=(int)AItemType.DrawStatus, EditorTypeId=(int)AEditorType.LookupType },
           new() {Rank = 700008, Key = Cx.ItReplacedBy, DefaultValue = "", ValueDataTypeId=(int)ADataType.Int, ReferenceItemTypeId=(int)AItemType.PatternDrawModel, EditorTypeId=(int)AEditorType.LookupType },
           new() {Rank = 700009, Key = Cx.ItProduced, DefaultValue = "", ValueDataTypeId=(int)ADataType.Int, EditorTypeId=(int)AEditorType.Reference },          
+        }
+      },
+      #endregion
+
+      #region Pdf files
+      { AItemType.PdfModel, new List<ItemPropertyDefault>() {
+          new() {Rank = 10, Key = Cx.ItAuthors, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.String },
+          new() {Rank = 9, Key = Cx.ItYear, DefaultValue = "", ValueDataTypeId=(int)ADataType.Int, EditorTypeId=(int)AEditorType.Integer },
+          new() {Rank = 8, Key = Cx.ItSourceUrl, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.String },
+          new() {Rank = 7, Key = Cx.ItSourceDoc, DefaultValue = "", ValueDataTypeId=(int)ADataType.Int, EditorTypeId=(int)AEditorType.Reference },
+          new() {Rank = 6, Key = Cx.ItPageCount, DefaultValue = "0", ValueDataTypeId=(int)ADataType.Int, EditorTypeId=(int)AEditorType.Integer },
+          new() {Rank = 5, Key = Cx.ItSha256, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.String },
+        }
+      },
+      { AItemType.PdfPageModel, new List<ItemPropertyDefault>() {
+          new() {Rank = 10, Key = Cx.ItSourceDoc, DefaultValue = "", ValueDataTypeId=(int)ADataType.Int, EditorTypeId=(int)AEditorType.Reference },
+          new() {Rank = 9, Key = Cx.ItKind, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.String },
+          new() {Rank = 8, Key = Cx.ItPictureCount, DefaultValue = "0", ValueDataTypeId=(int)ADataType.Int, EditorTypeId=(int)AEditorType.Integer },
+          new() {Rank = 7, Key = Cx.ItNotes, DefaultValue = "", ValueDataTypeId=(int)ADataType.String, EditorTypeId=(int)AEditorType.Memo },
         }
       },
       #endregion

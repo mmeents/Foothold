@@ -404,7 +404,7 @@ namespace Foothold.Core.Migrations
                         {
                             Id = 778,
                             Code = "CmdSearchContent",
-                            Description = "Finds text inside files, and in the notes of other items, with the line numbers. Takes the text literally, as part of one line, and ignores case. Set inItemId to a project, folder or file to look only there, and nameContains to something like .cs. Pages by item: call again with start = Next until it is gone.",
+                            Description = "Finds text inside files, and in the notes of other items, with the line numbers. Takes the text literally, as part of one line, and ignores case. Set inItemId to a project, folder, file or other item to look only there and below it, and nameContains to something like .cs. Pages by item: call again with start = Next until it is gone.",
                             Group = "query",
                             McpCode = "searchContent"
                         },
@@ -1491,6 +1491,16 @@ namespace Foothold.Core.Migrations
                         },
                         new
                         {
+                            Id = 596679334L,
+                            DefaultValue = "0",
+                            EditorTypeId = 2,
+                            ItemTypeId = 1300,
+                            Key = "ParsePdfs",
+                            Rank = 7,
+                            ValueDataTypeId = 3
+                        },
+                        new
+                        {
                             Id = 1856489307L,
                             DefaultValue = "",
                             EditorTypeId = 4,
@@ -2043,6 +2053,106 @@ namespace Foothold.Core.Migrations
                             Key = "Produced",
                             Rank = 700009,
                             ValueDataTypeId = 5
+                        },
+                        new
+                        {
+                            Id = 2022660489L,
+                            DefaultValue = "",
+                            EditorTypeId = 4,
+                            ItemTypeId = 1600,
+                            Key = "Authors",
+                            Rank = 10,
+                            ValueDataTypeId = 2
+                        },
+                        new
+                        {
+                            Id = 1175799051L,
+                            DefaultValue = "",
+                            EditorTypeId = 3,
+                            ItemTypeId = 1600,
+                            Key = "Year",
+                            Rank = 9,
+                            ValueDataTypeId = 5
+                        },
+                        new
+                        {
+                            Id = 683599998L,
+                            DefaultValue = "",
+                            EditorTypeId = 4,
+                            ItemTypeId = 1600,
+                            Key = "SourceUrl",
+                            Rank = 8,
+                            ValueDataTypeId = 2
+                        },
+                        new
+                        {
+                            Id = 1779091474L,
+                            DefaultValue = "",
+                            EditorTypeId = 16,
+                            ItemTypeId = 1600,
+                            Key = "SourceDoc",
+                            Rank = 7,
+                            ValueDataTypeId = 5
+                        },
+                        new
+                        {
+                            Id = 1173983638L,
+                            DefaultValue = "0",
+                            EditorTypeId = 3,
+                            ItemTypeId = 1600,
+                            Key = "PageCount",
+                            Rank = 6,
+                            ValueDataTypeId = 5
+                        },
+                        new
+                        {
+                            Id = 658992904L,
+                            DefaultValue = "",
+                            EditorTypeId = 4,
+                            ItemTypeId = 1600,
+                            Key = "Sha256",
+                            Rank = 5,
+                            ValueDataTypeId = 2
+                        },
+                        new
+                        {
+                            Id = 838664404L,
+                            DefaultValue = "",
+                            EditorTypeId = 16,
+                            ItemTypeId = 1601,
+                            Key = "SourceDoc",
+                            Rank = 10,
+                            ValueDataTypeId = 5
+                        },
+                        new
+                        {
+                            Id = 735978135L,
+                            DefaultValue = "",
+                            EditorTypeId = 4,
+                            ItemTypeId = 1601,
+                            Key = "Kind",
+                            Rank = 9,
+                            ValueDataTypeId = 2
+                        },
+                        new
+                        {
+                            Id = 1121157238L,
+                            DefaultValue = "0",
+                            EditorTypeId = 3,
+                            ItemTypeId = 1601,
+                            Key = "PictureCount",
+                            Rank = 8,
+                            ValueDataTypeId = 5
+                        },
+                        new
+                        {
+                            Id = 1419391040L,
+                            DefaultValue = "",
+                            EditorTypeId = 12,
+                            ItemTypeId = 1601,
+                            Key = "Notes",
+                            Rank = 7,
+                            ValueDataTypeId = 2
                         });
                 });
 
@@ -2722,6 +2832,22 @@ namespace Foothold.Core.Migrations
                             Name = "PatternDrawModel",
                             ParentTypeId = 1520,
                             Rank = 1525
+                        },
+                        new
+                        {
+                            Id = 1600,
+                            Description = "Pdf holds the details of a parsed pdf file, and its pages",
+                            Name = "PdfModel",
+                            ParentTypeId = 1315,
+                            Rank = 1600
+                        },
+                        new
+                        {
+                            Id = 1601,
+                            Description = "Pdf Page holds the text of one page as markdown",
+                            Name = "PdfPageModel",
+                            ParentTypeId = 1600,
+                            Rank = 1601
                         });
                 });
 

@@ -5,6 +5,8 @@ namespace Foothold.Core.Models {
     public int Id { get; set; }
     public string Name { get; set; } = string.Empty;
     public string? FilePath { get; set; }
+    /// <summary>Id and name of what it is under, for an item in the database. A file has its path.</summary>
+    public string? Parent { get; set; }
     /// <summary>How many lines have it, which can be more than Lines shows.</summary>
     public int LineCount { get; set; }
     public List<ContentLineDto> Lines { get; set; } = [];

@@ -2,14 +2,17 @@
 ### Note: General Buildout Branch x2 - nearing completion of first build out.
 Although nothing is ever finished, being so means changes will slow and stabilize. 
 
+## Foothold 1.6.19 12/31/2026
+ - ### Migration Added Update Database Required.
+   - use Package Manager Console to run `Update-Database -Context FootholdDb` 
+ - Adds support to the enum and tools for downstream app Kindling Pdf Specialization. 
+
 ## Foothold 1.6.18 12/31/2026
  - ### Republish Mcp is needed for new tools.
  - Updates adds missed DI registry for management tools.
  - FootholdMcp update only. 
 
 ## Foothold 1.6.17 12/31/2026
- - ### Migration Added Update Database Required.
-   - use Package Manager Console to run `Update-Database -Context FootholdDb` 
  - Adds Managment Tools to MCP so now agents can help make Workgroups and Teams.
  - Adds CommandDefs with tool defs in the Documents folder.
  - Adds Index for the tools at [Tools Index](McpToolIndex.md)

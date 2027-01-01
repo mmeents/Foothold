@@ -1,3 +1,4 @@
+using Foothold.Core.Constants;
 using Foothold.Core.Service;
 using System.Text.Json;
 
@@ -34,7 +35,7 @@ namespace Foothold.Tests.Service {
       Assert.AreEqual("Check in with \"5\".", root.GetProperty("input").GetString());
       Assert.AreEqual(4096, root.GetProperty("context_length").GetInt32());
       Assert.AreEqual("plugin", root.GetProperty("integrations")[0].GetProperty("type").GetString());
-      Assert.AreEqual("mcp/footholdmcp", root.GetProperty("integrations")[0].GetProperty("id").GetString());
+      Assert.AreEqual(Cx.McpToolName, root.GetProperty("integrations")[0].GetProperty("id").GetString());
       Assert.IsFalse(LmStudioGateway.ChatBody("maker/one", 0, "x").Contains("context_length"));
 
       Assert.AreEqual("Done.", LmStudioGateway.ParseAnswer("""
@@ -49,7 +50,7 @@ namespace Foothold.Tests.Service {
         var arguments = ClaudeGateway.ChatArguments("some-model", "x.json", skip).ToList();
         Assert.AreEqual("", arguments[arguments.IndexOf("--tools") + 1]);
         Assert.IsTrue(arguments.Contains("--strict-mcp-config"));
-        Assert.AreEqual("mcp__footholdmcp__*", arguments[arguments.IndexOf("--allowedTools") + 1]);
+        Assert.AreEqual($"mcp__{Cx.McpServerName}__*", arguments[arguments.IndexOf("--allowedTools") + 1]);
         Assert.AreEqual(skip, arguments.Contains("--dangerously-skip-permissions"));
       }
     }

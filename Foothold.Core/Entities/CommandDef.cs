@@ -214,7 +214,7 @@ namespace Foothold.Core.Entities {
       "Total says how many matched. Call again with start = Next until it is gone. For text inside files use searchContent.";
     public const string CmdSearchContent = "searchContent";
     public const string CmdSearchContentDesc = "Finds text inside files, and in the notes of other items, with the line numbers. " +
-      "Takes the text literally, as part of one line, and ignores case. Set inItemId to a project, folder or file to look only there, and " +
+      "Takes the text literally, as part of one line, and ignores case. Set inItemId to a project, folder, file or other item to look only there and below it, and " +
       "nameContains to something like .cs. Pages by item: call again with start = Next until it is gone.";
 
     public const string CmdGetItem = "getItem";

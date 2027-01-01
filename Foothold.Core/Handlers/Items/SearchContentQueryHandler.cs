@@ -12,9 +12,9 @@ namespace Foothold.Core.Handlers.Items {
 
   /// <summary>
   /// Finds the lines that have a text, taken literally. Files are read from disk, so an edit made a moment ago
-  /// counts. Without InItemId the notes of items in the database are searched too.
+  /// counts. The notes of items in the database are searched too: all of them, or those at and below InItemId.
   /// </summary>
-  /// <param name="InItemId">A project folder, a folder or a single file. 0 for everything on this machine.</param>
+  /// <param name="InItemId">A project folder, a folder, a file or any other item. 0 for everything on this machine.</param>
   /// <param name="NameContains">Only items with this in their name, such as .cs</param>
   /// <param name="MaxResults">Items, not lines. Up to 100. 0 means 20: MCPSharp sends 0 for what the agent left out.</param>
   /// <param name="Start">First matching item to return, counted from 1.</param>
@@ -33,6 +33,14 @@ namespace Foothold.Core.Handlers.Items {
 
     private sealed record Candidate(int Id, string Name, string FilePath, long? SizeInBytes);
 
+    private sealed class Note {
+      public int Id { get; set; }
+      public string Name { get; set; } = "";
+      public string? Content { get; set; }
+      public int? ParentId { get; set; }
+      public string? ParentName { get; set; }
+    }
+
     public async Task<ContentHitsDto> Handle(SearchContentQuery request, CancellationToken cancellationToken) {
       var text = request.Text ?? "";
       if (string.IsNullOrWhiteSpace(text)) throw new ArgumentException("text is empty.");
@@ -43,7 +51,14 @@ namespace Foothold.Core.Handlers.Items {
       var (files, isOneFile) = await FindFiles(request.InItemId, name, cancellationToken);
       var maxLines = isOneFile ? LinesInOneFile : LinesPerItem;
       var (hits, tooBig) = await ReadFiles(files, text, comparison, maxLines, cancellationToken);
-      if (request.InItemId == 0) hits.AddRange(await FindNotes(text, name, comparison, maxLines, cancellationToken));
+      var notes = request.InItemId == 0 ? await FindNotes(text, name, cancellationToken) : await FindNotesIn(request.InItemId, text, name, cancellationToken);
+      foreach (var note in notes) {
+        if (Find(note.Content ?? "", text, comparison, note.Id == request.InItemId ? LinesInOneFile : LinesPerItem) is not { } hit) continue;   // SQL Server ignores case
+        hit.Id = note.Id;
+        hit.Name = note.Name;
+        hit.Parent = note.ParentId == null ? null : $"{note.ParentId} {note.ParentName}";
+        hits.Add(hit);
+      }
 
       return ToPage(hits, tooBig, Math.Max(request.Start, 1), request.MaxResults <= 0 ? 20 : Math.Min(request.MaxResults, 100));
     }
@@ -61,8 +76,9 @@ namespace Foothold.Core.Handlers.Items {
           .FirstOrDefaultAsync(cancellationToken)
           ?? throw new InvalidOperationException($"Item {inItemId} was not found.");
         isOneFile = scope.ItemTypeId == (int)AItemType.RelativeFileModel;
-        if (!isOneFile && scope.ItemTypeId is not ((int)AItemType.ProjectFolderModel or (int)AItemType.RelativeFolderModel))
-          throw new InvalidOperationException($"Item {inItemId} is a {scope.Type}. Search in a project folder, a folder or a file, or leave inItemId out.");
+        if (scope.ItemTypeId is (int)AItemType.OrganizationModel or (int)AItemType.MachineModel)
+          throw new InvalidOperationException($"Item {inItemId} is a {scope.Type}. Search in something below it, or leave inItemId out.");
+        if (!isOneFile && scope.ItemTypeId is not ((int)AItemType.ProjectFolderModel or (int)AItemType.RelativeFolderModel)) return ([], false);   // no files below it
         if (scope.MachineId != session.MachineId || string.IsNullOrWhiteSpace(scope.FilePath))
           throw new InvalidOperationException($"Item {inItemId} is not on this machine.");
 
@@ -110,25 +126,36 @@ namespace Foothold.Core.Handlers.Items {
       return (files.Where(f => found.ContainsKey(f.Id)).Select(f => found[f.Id]).ToList(), tooBig);
     }
 
-    private async Task<List<ContentHitDto>> FindNotes(string text, string name, StringComparison comparison, int maxLines,
-        CancellationToken cancellationToken) {
-
+    private async Task<List<Note>> FindNotes(string text, string name, CancellationToken cancellationToken) {
       var query = context.Items.AsNoTracking()
         .Where(i => !i.IsArchived && i.ItemTypeId != (int)AItemType.RelativeFileModel
           && i.Content != null && i.Content.Contains(text));
       if (name.Length > 0) query = query.Where(i => i.Name.Contains(name));
-      var rows = await query.OrderBy(i => i.Id)
-        .Select(i => new { i.Id, i.Name, i.Content })
+      return await query.OrderBy(i => i.Id)
+        .Select(i => new Note { Id = i.Id, Name = i.Name, Content = i.Content, ParentId = i.ParentId, ParentName = i.Parent == null ? null : i.Parent.Name })
         .ToListAsync(cancellationToken);
+    }
 
-      var hits = new List<ContentHitDto>();
-      foreach (var row in rows) {
-        if (Find(row.Content!, text, comparison, maxLines) is not { } hit) continue;   // SQL Server ignores case
-        hit.Id = row.Id;
-        hit.Name = row.Name;
-        hits.Add(hit);
-      }
-      return hits;
+    /// <summary>
+    /// The same for an item and all that is below it. What a test run printed is left out, unless the search starts at
+    /// the tests: it repeats the code, so a search in the project would mostly find old runs.
+    /// </summary>
+    private async Task<List<Note>> FindNotesIn(int itemId, string text, string name, CancellationToken cancellationToken) {
+      const int file = (int)AItemType.RelativeFileModel, suite = (int)AItemType.TestSuiteModel, result = (int)AItemType.TestResultModel;
+      var type = await context.Items.Where(i => i.Id == itemId).Select(i => i.ItemTypeId).FirstOrDefaultAsync(cancellationToken);
+      var leftOut = type is suite or result ? 0 : result;
+      return await context.Database.SqlQuery<Note>($"""
+        WITH Below AS (
+          SELECT Id FROM Items WHERE Id = {itemId}
+          UNION ALL
+          SELECT i.Id FROM Items i JOIN Below b ON i.ParentId = b.Id WHERE i.IsArchived = 0
+        )
+        SELECT i.Id, i.Name, i.Content, i.ParentId, p.Name AS ParentName
+        FROM Below b JOIN Items i ON i.Id = b.Id LEFT JOIN Items p ON p.Id = i.ParentId
+        WHERE i.ItemTypeId <> {file} AND i.ItemTypeId <> {leftOut}
+          AND CHARINDEX({text}, i.Content) > 0 AND ({name} = '' OR CHARINDEX({name}, i.Name) > 0)
+        ORDER BY i.ParentId, i.Rank, i.Id
+        """).ToListAsync(cancellationToken);
     }
 
     private static ContentHitDto? Find(string content, string text, StringComparison comparison, int maxLines) {
