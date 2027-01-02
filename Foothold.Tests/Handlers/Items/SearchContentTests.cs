@@ -102,6 +102,25 @@ namespace Foothold.Tests.Handlers.Items {
       Assert.AreEqual((60, 60), (ids.Count, ids.Distinct().Count()));
     }
 
+    /// <summary>The Find tab shows a person what the agents find, only more of it at a time.</summary>
+    [TestMethod]
+    public async Task Search_ForTheApp_FindsTheSameWithLongerPages() {
+      for (var n = 0; n < 30; n++) _project.Write($"f{n:00}.txt", string.Join("\n", Enumerable.Repeat("needle", 12)));
+      var many = await _project.Add("many.txt", string.Join("\n", Enumerable.Repeat("needle", 120)));
+      await _project.Scan();
+
+      var forAgent = await Search("needle");
+      var forApp = await TestHost.Send(new SearchContentQuery("needle", _project.ProjectId, ForApp: true));
+      Assert.AreEqual((31, 31, (int?)null), (forApp.Total, forApp.Items.Count, forApp.Next));
+      Assert.AreEqual((31, 20, (int?)21), (forAgent.Total, forAgent.Items.Count, forAgent.Next));
+      CollectionAssert.AreEqual(forAgent.Items.Select(i => i.Id).ToArray(), forApp.Items.Take(20).Select(i => i.Id).ToArray());
+      Assert.AreEqual(10, forAgent.Items[0].Lines.Count);
+      Assert.AreEqual(12, forApp.Items[0].Lines.Count);
+
+      var inOne = await TestHost.Send(new SearchContentQuery("needle", many, ForApp: true));
+      Assert.AreEqual((120, (string?)null), (inOne.Items.Single().Lines.Count, inOne.Note));
+    }
+
     [TestMethod]
     public async Task WhatCannotBeSearched_IsRefused() {
       foreach (var text in new[] { null, "", "  ", "a\nb" })

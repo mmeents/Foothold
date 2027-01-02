@@ -98,6 +98,19 @@ namespace Foothold.Tests.Handlers.Items {
       for (var n = 0; n < 25; n++) _project.Write($"{word}-{n:00}.txt", "x");
       await _project.Scan();
       Assert.AreEqual(20, (await TestHost.Send(new SearchItemsQuery(word, 0, 0, 0))).Items.Count);
+      Assert.AreEqual(25, (await TestHost.Send(new SearchItemsQuery(word, ForApp: true))).Items.Count);
+    }
+
+    /// <summary>What the Find tab shows for an id, to tell where the item is.</summary>
+    [TestMethod]
+    public async Task ItemPath_NamesAllThatItIsUnder() {
+      var id = await _project.Add("src/a.txt", "a");
+      var folder = await _project.IdOf("src");
+      var path = await TestHost.Query(db => db.GetItemPath(id));
+      var project = $"{_project.ProjectId} {Path.GetFileName(_project.Root)}";
+      StringAssert.EndsWith(path, $" > {project} > {folder} src > {id} a.txt");
+      StringAssert.Contains(path, $"{TestHost.Session.MachineId} ");
+      Assert.AreEqual("", await TestHost.Query(db => db.GetItemPath(-1)));
     }
 
     [TestMethod]

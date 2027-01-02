@@ -18,16 +18,20 @@ namespace Foothold.Core.Handlers.Items {
   /// <param name="NameContains">Only items with this in their name, such as .cs</param>
   /// <param name="MaxResults">Items, not lines. Up to 100. 0 means 20: MCPSharp sends 0 for what the agent left out.</param>
   /// <param name="Start">First matching item to return, counted from 1.</param>
+  /// <param name="ForApp">For a person in the app's Find tab: the same hits in the same order, but longer pages.</param>
   public record SearchContentQuery(string? Text, int InItemId = 0, string? NameContains = null, bool MatchCase = false,
-    int MaxResults = 0, int Start = 1) : IMcpRequest, IRequest<ContentHitsDto>;
+    int MaxResults = 0, int Start = 1, bool ForApp = false) : IMcpRequest, IRequest<ContentHitsDto>;
 
   public class SearchContentQueryHandler(FootholdDb context, IAppSessionService session)
     : IRequestHandler<SearchContentQuery, ContentHitsDto> {
 
-    private const int Reserve = 2000;             // room for the tool's envelope, as in ItemPageExt
     private const int MaxBytes = 2 * 1024 * 1024; // bigger than any source file: data, or something generated
-    private const int LinesPerItem = 10;
-    private const int LinesInOneFile = 50;
+
+    /// <param name="LinesPerItem">How many lines of each item to list.</param>
+    /// <param name="LinesInOneItem">The same when the search is in just that item.</param>
+    private sealed record Limits(int Items, int MaxItems, int LinesPerItem, int LinesInOneItem, int Chars);
+    private static readonly Limits ForMcp = new(20, 100, 10, 50, ItemHitExt.McpChars);
+    private static readonly Limits ForApp = new(100, 100, 50, 500, ItemHitExt.AppChars);
     private const int LineLength = 200;
     private const int BeforeMatch = 60;
 
@@ -49,18 +53,20 @@ namespace Foothold.Core.Handlers.Items {
       var name = request.NameContains?.Trim() ?? "";
 
       var (files, isOneFile) = await FindFiles(request.InItemId, name, cancellationToken);
-      var maxLines = isOneFile ? LinesInOneFile : LinesPerItem;
+      var limits = request.ForApp ? ForApp : ForMcp;
+      var maxLines = isOneFile ? limits.LinesInOneItem : limits.LinesPerItem;
       var (hits, tooBig) = await ReadFiles(files, text, comparison, maxLines, cancellationToken);
       var notes = request.InItemId == 0 ? await FindNotes(text, name, cancellationToken) : await FindNotesIn(request.InItemId, text, name, cancellationToken);
       foreach (var note in notes) {
-        if (Find(note.Content ?? "", text, comparison, note.Id == request.InItemId ? LinesInOneFile : LinesPerItem) is not { } hit) continue;   // SQL Server ignores case
+        if (Find(note.Content ?? "", text, comparison, note.Id == request.InItemId ? limits.LinesInOneItem : limits.LinesPerItem) is not { } hit) continue;   // SQL Server ignores case
         hit.Id = note.Id;
         hit.Name = note.Name;
         hit.Parent = note.ParentId == null ? null : $"{note.ParentId} {note.ParentName}";
         hits.Add(hit);
       }
 
-      return ToPage(hits, tooBig, Math.Max(request.Start, 1), request.MaxResults <= 0 ? 20 : Math.Min(request.MaxResults, 100));
+      var max = request.MaxResults <= 0 ? limits.Items : Math.Min(request.MaxResults, limits.MaxItems);
+      return ToPage(hits, tooBig, Math.Max(request.Start, 1), max, limits);
     }
 
     private async Task<(List<Candidate> Files, bool IsOneFile)> FindFiles(int inItemId, string name, CancellationToken cancellationToken) {
@@ -179,8 +185,8 @@ namespace Foothold.Core.Handlers.Items {
       return (from > 0 ? "..." : "") + part + (from + part.Length < line.Length ? "..." : "");
     }
 
-    private static ContentHitsDto ToPage(List<ContentHitDto> hits, int tooBig, int start, int max) {
-      var budget = new PageBudget(Cx.resultMcpMaxCharLength - Reserve);
+    private static ContentHitsDto ToPage(List<ContentHitDto> hits, int tooBig, int start, int max, Limits limits) {
+      var budget = new PageBudget(limits.Chars);
       var items = new List<ContentHitDto>();
       foreach (var hit in hits.Skip(start - 1).Take(max)) {
         var fits = budget.TryTake(hit);
@@ -195,7 +201,8 @@ namespace Foothold.Core.Handlers.Items {
       var next = start + items.Count;
       var notes = new List<string>();
       if (items.Any(i => i.LineCount > i.Lines.Count))
-        notes.Add("Where LineCount is higher than the lines shown, narrow the text or read the file with getItem.");
+        notes.Add(limits == ForApp ? "Some have more lines with it than are listed."
+          : "Where LineCount is higher than the lines shown, narrow the text or read the file with getItem.");
       if (tooBig > 0) notes.Add($"Not searched because they are over {MaxBytes / 1024 / 1024} MB: {tooBig}.");
       return new ContentHitsDto {
         Total = hits.Count,

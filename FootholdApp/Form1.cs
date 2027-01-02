@@ -53,6 +53,7 @@ namespace FootholdApp {
       await _tree.InitializeAsync();
       _changesTab.Start();
       _linesTab.Start();
+      _findTab.Start(_machineId);
       _logViewer.Start();
     }
 
@@ -89,6 +90,9 @@ namespace FootholdApp {
       tcRoot.TabPages.Add(_changesTab);
       _linesTab = new LinesTab(_ssf, DoLogMessage);
       tcRoot.TabPages.Add(_linesTab);
+      _findTab = new FindTab(() => _selectedNode?.Item);
+      _findTab.Error += ex => DoLogMessage("Find: " + ex.Message);
+      tcRoot.TabPages.Add(_findTab);
       _changesTab.ItemsChanged += (ids, isRenamed) => _ = isRenamed ? _tree.RefreshAsync() : _tree.RefreshItemsAsync(ids);
       _logViewer.Error += ex => DoLogMessage("Log viewer: " + ex.Message);
       tpLogViewer.Controls.Add(_logViewer);
@@ -310,6 +314,7 @@ namespace FootholdApp {
     private PropertiesTab _itemPropertiesTab = null!;
     private readonly ChangesTab _changesTab = new();
     private LinesTab _linesTab = null!;
+    private FindTab _findTab = null!;
     private readonly LogViewer _logViewer = new();
     private ItemHtmlView _htmlView = null!;
     private bool HasEdits => ItemTabDirty || _itemPropertiesTab.IsEditing;

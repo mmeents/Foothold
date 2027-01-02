@@ -5,7 +5,7 @@
 
     // The Org details.
     public static string AppName => "Foothold";  // repo, root org like name.
-    public static string AppVersion => "1.6.19";    // version of the: era.database.commit 
+    public static string AppVersion => "1.6.20";    // version of the: era.database.commit 
 
     public static string AppDescription => "A agentic oriented collection of tools and services to consolidate code, docs, "+
       "and data together in a structured agentic manner.";    

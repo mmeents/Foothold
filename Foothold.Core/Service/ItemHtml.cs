@@ -29,7 +29,7 @@ namespace Foothold.Core.Service {
       .UseEmphasisExtras().UseFootnotes().Build();
 
     public static FileView ViewOf(string? fileName) => Path.GetExtension(fileName)?.ToLowerInvariant() switch {
-      ".md" or ".markdown" => FileView.Markdown,
+      ".md" or ".markdown" or ".pdf" => FileView.Markdown,      // a pdf's text was written as markdown
       ".html" or ".htm" => FileView.Html,
       ".png" or ".jpg" or ".jpeg" or ".gif" or ".webp" or ".bmp" or ".svg" or ".ico" => FileView.Image,
       _ => FileView.Text

@@ -40,6 +40,12 @@ namespace FootholdApp.Extensions {
       return item;
     }
 
+    public static async Task<string> GetItemPathAsync(int itemId, CancellationToken ct = default) {
+      if (_serviceScopeFactory is null) throw new InvalidOperationException("Call Initialize first.");
+      await using var scope = _serviceScopeFactory.CreateAsyncScope();
+      return await scope.ServiceProvider.GetRequiredService<FootholdDb>().GetItemPath(itemId, ct);
+    }
+
     public static async Task<List<ItemDto>> GetItemsByIds(List<int> itemIds, CancellationToken ct = default) {
       if (_serviceScopeFactory is null) throw new InvalidOperationException("Call Initialize first.");
       if (itemIds == null || itemIds.Count == 0) return new List<ItemDto>();

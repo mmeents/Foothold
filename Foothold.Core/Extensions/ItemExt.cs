@@ -74,6 +74,21 @@ namespace Foothold.Core.Extensions {
       return result;
     }
 
+    /// <summary>The item and all that it is under, from the top down: "1 Org > 2 Machine > 17 Foothold". Empty when there is none.</summary>
+    public static async Task<string> GetItemPath(this FootholdDb context, int itemId, CancellationToken cancellationToken = default) {
+      var names = new List<string>();
+      for (int? id = itemId; id != null && names.Count < 100;) {          // ends even if an item were below itself
+        var item = await context.Items.AsNoTracking()
+          .Where(i => i.Id == id)
+          .Select(i => new { i.Id, i.Name, i.ParentId })
+          .FirstOrDefaultAsync(cancellationToken);
+        if (item == null) break;
+        names.Insert(0, $"{item.Id} {item.Name}");
+        id = item.ParentId;
+      }
+      return string.Join(" > ", names);
+    }
+
     public static ItemDto? Clone(this ItemDto? item) {
       if (item == null) return null;
       var props = item.Properties?.Select(p => new ItemPropertyDto {

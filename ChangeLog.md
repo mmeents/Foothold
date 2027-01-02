@@ -2,6 +2,11 @@
 ### Note: General Buildout Branch x2 - nearing completion of first build out.
 Although nothing is ever finished, being so means changes will slow and stabilize. 
 
+## Foothold 1.6.20 1/2/2026
+ - Adds Find Tab to allow humans to be able to search with same tools as agents. 
+ - Same filters, app gets a fast colored text boxt to show the find in a read only full source page text.
+ - App only change, no database migration needed since 1.6.19. 
+
 ## Foothold 1.6.19 12/31/2026
  - ### Migration Added Update Database Required.
    - use Package Manager Console to run `Update-Database -Context FootholdDb` 

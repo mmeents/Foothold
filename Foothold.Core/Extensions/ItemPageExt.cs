@@ -62,7 +62,7 @@ namespace Foothold.Core.Extensions {
         (stored, page.ContentNote) = await context.ReadFile(page, machineId, cancellationToken);
       }
       var hasLines = wantsLines && !string.IsNullOrEmpty(stored);
-      if (wantsLines && stored != null) page.ContentHash = ContentHash.Of(stored);
+      if (wantsLines && stored != null && page.ContentNote == null) page.ContentHash = ContentHash.Of(stored);
 
       if (startLine == 1 && startNode == 1) await context.TakeProperties(page, budget, cancellationToken);
       if (wantsNodes) {
@@ -163,7 +163,20 @@ namespace Foothold.Core.Extensions {
     private static async Task<(string? Text, string? Problem)> ReadFile(
         this FootholdDb context, ItemPageDto file, int machineId, CancellationToken cancellationToken) {
       var blocked = await context.WhyFileBlocked(file, machineId, cancellationToken);
-      return blocked != null ? (null, blocked) : await TextFileReader.ReadAsync(file.FilePath!, cancellationToken);
+      if (blocked != null) return (null, blocked);
+      if (file.FilePath!.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase) && await context.ReadPdfText(file.Id, cancellationToken) is { } text)
+        return (text, "This is the text of its pages. To change it, edit the page items named in it.");
+      return await TextFileReader.ReadAsync(file.FilePath!, cancellationToken);
+    }
+
+    /// <summary>What was read from a pdf, in one piece. Null when its pages are not in the tree.</summary>
+    public static async Task<string?> ReadPdfText(this FootholdDb context, int fileId, CancellationToken cancellationToken) {
+      var pages = await context.Items.AsNoTracking()
+        .Where(i => i.ItemTypeId == (int)AItemType.PdfPageModel && !i.IsArchived && i.Parent!.ParentId == fileId && !i.Parent.IsArchived)
+        .OrderBy(i => i.Rank).ThenBy(i => i.Id)
+        .Select(i => new { i.Id, i.Name, i.Content })
+        .ToListAsync(cancellationToken);
+      return pages.Count == 0 ? null : string.Join("\n", pages.Select(p => $"<!-- {p.Name}, item {p.Id} -->\n{p.Content}"));
     }
 
     /// <summary>Null when an agent may read and edit the file, otherwise the reason it may not.</summary>
